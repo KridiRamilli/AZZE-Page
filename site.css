@@ -1,0 +1,113 @@
+* { box-sizing: border-box; }
+:root { font-family: Arial, Helvetica, sans-serif; color: #fff; background: #9caaed; }
+body { margin: 0; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #28226d; outline-offset: 5px; }
+.viewport {
+  position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate;
+  background: radial-gradient(ellipse at 54% 61%, #c2c6fa 0%, transparent 58%),
+    linear-gradient(120deg, #97a6ec, #a3aef2 52%, #a0a8ea);
+}
+.floor {
+  position: absolute; inset: 43% 0 0;
+  clip-path: polygon(0 20%, 21% 5%, 78% 0, 100% 19%, 100% 100%, 0 100%);
+  background: radial-gradient(ellipse at 55% 61%, #dfdafb 0%, #c6c6f5 40%, #a0a4de 95%);
+}
+.lab, .lab canvas, .fallback { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lab canvas { display: block; }
+.fallback { transform-origin: 50% 50%; }
+.fallback > img, .fallback .chip {
+  position: absolute; top: var(--y); left: var(--x); width: var(--w);
+  transform: translate(-50%, -100%); filter: drop-shadow(-7px 9px 5px #5e509249);
+}
+.neural { --x: 27%; --y: 66%; --w: 13%; }
+.monitor { --x: 50%; --y: 68%; --w: 29%; }
+.cnn { --x: 75%; --y: 66%; --w: 18%; }
+.plant { --x: 89%; --y: 63%; --w: 7%; }
+.flask { --x: 16%; --y: 74%; --w: 8%; }
+.tubes { --x: 32%; --y: 79%; --w: 10%; }
+.books { --x: 22%; --y: 86%; --w: 14%; }
+.orb { --x: 66%; --y: 79%; --w: 9%; }
+.notebook { --x: 83%; --y: 85%; --w: 16%; }
+.molecule { --x: 63%; --y: 90%; --w: 12%; }
+.chip { --x: 50%; --y: 85%; --w: 18%; aspect-ratio: 1.95; }
+.chip img { position: absolute; inset: auto 0 0; width: 100%; }
+.chip img:nth-child(2) { bottom: 15%; }
+.chip img:nth-child(3) { bottom: 29%; }
+.chip-brand, .brand-icon {
+  background: linear-gradient(40deg, #dc8aff 12%, #8178fa 48%, #58e0f8 90%);
+  mask: url('./brand/logoicon.svg') center / contain no-repeat;
+}
+.chip-brand { position: absolute; width: 17%; height: 22%; left: 41%; bottom: 70%; transform: skewX(-13deg) rotate(-8deg); }
+.header { position: absolute; inset: 3% 2.65% auto; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: inline-flex; align-items: center; gap: .24em; font-size: clamp(36px, 4.15vw, 76px); font-weight: 800; letter-spacing: .035em; text-shadow: 0 5px 12px #45499155; }
+.brand-icon { display: none; }
+.menu { display: none; position: relative; }
+.menu summary { display: grid; place-items: center; cursor: pointer; list-style: none; width: 44px; height: 44px; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu nav { position: absolute; z-index: 2; top: 100%; right: 0; padding: .45rem; min-width: 10rem; border-radius: 1rem; background: #383878; box-shadow: 0 .6rem 2rem #34346b55; }
+.menu nav a { display: block; padding: .7rem; border-radius: .55rem; }
+.menu nav a:hover { background: #ffffff29; }
+.intro { position: absolute; top: 11.6%; left: 2.65%; text-shadow: 0 3px 9px #464f9b55; }
+.intro h1 { margin: 0; font-size: clamp(23px, 2.25vw, 45px); font-weight: 750; letter-spacing: -.022em; }
+.intro br, .intro h1 span { display: none; }
+.intro p { margin: .35em 0 1.05em; font-size: clamp(16px, 1.47vw, 29px); }
+.intro p b { margin-inline: .32em; }
+.actions { display: flex; gap: .75em; }
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 44px;
+  padding: .73em 1.7em; border: 2px solid #fff; border-radius: 100vmax; text-shadow: none;
+  white-space: nowrap; font-size: clamp(13px, 1.08vw, 21px); font-weight: 700;
+  box-shadow: 0 6px 14px #4e55a329; transition: background .18s, color .18s;
+}
+.pill:hover { background: #fff; color: #353383; }
+.cue, .wave { display: none; }
+.back { position: absolute; bottom: 6%; left: 50%; translate: -50% 0; border: 1px solid white; border-radius: 3em; padding: .7em 1.2em; color: #242366; background: #f3f0ff; font-weight: 700; }
+.scroll-track { height: 135svh; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+@media (max-width: 720px) {
+  .viewport { background: radial-gradient(ellipse at 4% 54%, #d8c9ff, transparent 58%), linear-gradient(138deg, #8e84e9, #7199df 33%, #a0b5f6 70%, #c4c5f7); }
+  .floor { inset: 48% 0 0; clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse at 50% 39%, #e6ddff, #b8bdf1 52%, #9eaceb 100%); }
+  .wave { display: block; position: absolute; bottom: 0; width: 100%; height: 15%; }
+  .header { inset: 2.7% 7.4% auto 8%; z-index: 2; }
+  .brand { font-size: clamp(23px, 6.35vw, 46px); letter-spacing: .008em; text-shadow: none; }
+  .brand-icon {
+    display: block; width: 1.42em; height: 1.13em;
+  }
+  .menu { display: block; }
+  .intro { top: 12.6%; left: 3%; right: 3%; text-align: center; }
+  .intro h1 { font-size: clamp(28px, min(10vw, 6.1svh), 63px); line-height: 1.05; letter-spacing: -.029em; }
+  .intro br, .intro h1 span { display: initial; }
+  .intro p { margin: .85em 0 1.55em; font-size: clamp(12px, 3.35vw, 23px); }
+  .actions { justify-content: center; gap: 3vw; }
+  .pill { padding: .6em 1.34em; min-height: 36px; font-size: clamp(12px, 3.05vw, 20px); }
+  .primary { background: #fff; color: #353383; }
+  .cue { position: absolute; display: grid; justify-items: center; gap: .55em; bottom: 7.8%; left: 50%; translate: -50% 0; white-space: nowrap; font-size: clamp(12px, 3.07vw, 21px); }
+  .cue span { border: 1.6px solid white; border-radius: 50%; width: 2.65em; height: 2.65em; display: grid; place-items: center; }
+  .cue::before { grid-row: 2; content: ''; width: 1px; height: 2.4svh; background: white; margin-bottom: -.5em; }
+  .neural { --x: 16%; --y: 61%; --w: 21%; }
+  .monitor { --x: 47%; --y: 64%; --w: 46%; }
+  .cnn { --x: 85%; --y: 63%; --w: 26%; }
+  .plant { --x: 94%; --y: 52%; --w: 11%; }
+  .flask { --x: 9%; --y: 68%; --w: 13%; }
+  .tubes { --x: 26%; --y: 68%; --w: 16%; }
+  .books { --x: 19%; --y: 76%; --w: 29%; }
+  .orb { --x: 74%; --y: 70%; --w: 16%; }
+  .notebook { --x: 90%; --y: 75%; --w: 28%; }
+  .molecule { --x: 66%; --y: 78%; --w: 19%; }
+  .chip { --x: 50%; --y: 73.5%; --w: 30%; }
+}
+@media (max-width: 720px) and (min-aspect-ratio: 3/5) {
+  .intro { top: 12%; }
+  .intro p { margin: .45em 0 .65em; }
+  .cue { bottom: 4%; }
+  .cue::before { height: 1.3svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill { transition: none; }
+}
+
+html { scrollbar-width: none; }
+@media (max-width: 720px) {
+  .pill { min-height: 44px; }
+}

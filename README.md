@@ -1,8 +1,7 @@
-# AZZE V3 — independent hero assets
-Open index.html with a local static server (python -m http.server). Standalone azze-v3.html embeds all vector assets and the 3D renderer.
+# AZZE Research Lab
 
-- HTML/CSS: branding, headings, navigation, responsive layout, controls.
-- assets/: original SVG objects, independently placed; the reference screenshot is not included.
-- world.html: WebGL2 geometry with CPU Canvas2D fallback from Milestone 01.
-- Chip layers and camera-like zoom are CSS in the hero; a light transition hands off to the 3D environment.
-- No CDN, npm, or external services. SVG objects are illustrative, not GLB meshes. Next.js/R3F migration and production-quality 3D assets remain future work.
+Run `npm ci` and `npm run dev` to open the laboratory locally. Use `npm run build` to produce the static site in `dist/`, then `npm run preview` to check the bundle.
+
+The desktop and mobile references are in `mockups/`. Brand assets are in `brand/`. The interface is native HTML and CSS, and Three.js renders the laboratory from individual meshes. Scroll or choose **Explore AZZE** to approach the closed processor. **Our Products** opens the existing AZZE Vision destination directly.
+
+The SVG assets provide the laboratory preview during load and the fallback for browsers without WebGL2. With reduced motion enabled, scrolling switches between the two camera frames without interpolating and the monitor graphics stay still.
