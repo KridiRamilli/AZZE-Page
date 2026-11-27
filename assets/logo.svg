@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 48" width="58" height="48"><defs>
+ <linearGradient id="metal" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f9f8ff"/><stop offset=".32" stop-color="#d8d8f1"/><stop offset=".7" stop-color="#a8a8d2"/><stop offset="1" stop-color="#777ba8"/></linearGradient>
+ <linearGradient id="top" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c6c5ed"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#c5b2ff"/><stop offset="1" stop-color="#6757ca"/></linearGradient>
+ <radialGradient id="ball" cx=".3" cy=".2" r=".85"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e4dcff"/><stop offset="1" stop-color="#a190db"/></radialGradient>
+ <filter id="shadow" x="-70%" y="-100%" width="240%" height="300%"><feGaussianBlur stdDeviation="7"/></filter><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+ <linearGradient id="brand" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#9e69ed"/><stop offset=".55" stop-color="#66b6fc"/><stop offset="1" stop-color="#66f1f0"/></linearGradient></defs><path d="M3 42 24 5Q29 -2 35 6L54 39Q57 46 48 46H43L27 18 14 40Q9 47 3 42Z" fill="url(#brand)"/><path d="M5 39 27 18 36 32 15 45Q5 49 5 39Z" fill="#b388fa" opacity=".85"/></svg>
