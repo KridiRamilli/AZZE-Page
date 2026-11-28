@@ -1,81 +1,91 @@
 const viewport = document.querySelector('.viewport');
-const container = document.querySelector('#lab');
-const fallback = document.querySelector('#fallback');
+const lab = document.querySelector('#lab');
+const art = document.querySelector('#lab-art');
+const passage = document.querySelector('.azze-passage');
+const emblem = art.querySelector('.azze-object');
 const track = document.querySelector('.scroll-track');
 const intro = document.querySelector('.intro');
 const cue = document.querySelector('.cue');
+const wave = document.querySelector('.wave');
 const back = document.querySelector('.back');
 const menu = document.querySelector('.menu');
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-let lab;
 let frame = 0;
-let visible = !document.hidden;
-let lastTime = -Infinity;
+let framing;
+let scene;
+let lastDraw = -Infinity;
 let lastProgress;
-let lastAnimate;
-let layoutDirty = true;
-let width;
-let height;
 const clamp = value => Math.max(0, Math.min(1, value));
-const easing = value => value * value * (3 - 2 * value);
 
 function schedule() {
-  if (!frame && visible) frame = requestAnimationFrame(render);
+  if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
 
 function render(time) {
   frame = 0;
   const raw = clamp(scrollY / Math.max(1, track.offsetHeight));
-  const progress = motion.matches ? Number(raw >= .5) : easing(raw);
-  const showIntro = progress < .44;
-  const opacity = 1 - clamp(progress / .44);
-  for (const item of [intro, cue]) {
-    item.inert = !showIntro;
-    item.style.opacity = opacity;
-    item.style.visibility = showIntro ? 'visible' : 'hidden';
-  }
-  back.hidden = progress < .9;
-
-  const resized = layoutDirty;
-  if (resized) {
-    width = container.clientWidth;
-    height = container.clientHeight;
-    lab?.resize(width, height);
-    layoutDirty = false;
-  }
-
-  if (lab) {
-    const animate = !motion.matches && progress < .95;
-    const redraw = animate && time - lastTime > 55;
-    if (redraw) lastTime = time;
-    if (resized || redraw || progress !== lastProgress || animate !== lastAnimate) {
-      lab.render(progress, time / 1000, animate, redraw);
-      lastProgress = progress;
-      lastAnimate = animate;
+  const progress = motion.matches ? Number(raw >= .5) : raw;
+  const moved = progress !== lastProgress;
+  if (moved) {
+    const opacity = 1 - clamp(progress / .38);
+    for (const item of [intro, cue]) {
+      item.inert = opacity === 0;
+      item.style.opacity = opacity;
+      item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
     }
-    fallback.hidden = true;
-    if (animate) schedule();
-  } else {
-    const mobile = width <= 720;
-    const zoom = 1 + progress * (mobile ? 2.03 : 3.05);
-    const chipY = height * (mobile ? .698 : .79);
-    const offset = -(chipY - height / 2) * zoom * progress;
-    fallback.style.transform = 'translateY(' + offset + 'px) scale(' + zoom + ')';
+    back.hidden = progress < .9;
+    wave.style.opacity = opacity;
+    lastProgress = progress;
   }
+
+  if (scene) {
+    if (moved || time - lastDraw >= 24 || motion.matches) {
+      scene.render(progress, motion.matches ? 0 : time / 1000);
+      const entry = clamp((progress - .57) / .18);
+      passage.style.opacity = entry * entry * (3 - 2 * entry);
+      lab.classList.add('has-emblem-scene');
+      lastDraw = time;
+    }
+    if (!motion.matches) schedule();
+    return;
+  }
+
+  if (progress === 0) {
+    art.style.transform = 'none';
+    return;
+  }
+  const { centerX, centerY, emblemX, emblemY, maxZoom } = framing;
+  const zoom = 1 + progress * (maxZoom - 1);
+  const aimX = centerX + progress * (emblemX - centerX);
+  const aimY = centerY + progress * (emblemY - centerY);
+  art.style.transform = 'translate(' + (centerX - aimX * zoom) + 'px, '
+    + (centerY - aimY * zoom) + 'px) scale(' + zoom + ')';
 }
 
-new ResizeObserver(() => {
-  layoutDirty = true;
+function measure() {
+  const { offsetWidth: width, offsetHeight: height } = art;
+  const emblemWidth = Math.max(1, emblem.offsetWidth);
+  const emblemHeight = Math.max(1, emblem.offsetHeight);
+  const maxZoom = Math.max(1, Math.min(width * .95 / emblemWidth, height * .81 / emblemHeight));
+  framing = {
+    centerX: width / 2,
+    centerY: height / 2,
+    emblemX: emblem.offsetLeft,
+    emblemY: emblem.offsetTop - emblemHeight / 2,
+    maxZoom,
+  };
+  scene?.resize(width, height);
+  lastDraw = -Infinity;
   schedule();
-}).observe(viewport);
+}
+
+new ResizeObserver(measure).observe(viewport);
 addEventListener('scroll', schedule, { passive: true });
 motion.addEventListener('change', schedule);
-document.addEventListener('visibilitychange', () => {
-  visible = !document.hidden;
-  if (visible) schedule();
-});
+document.addEventListener('visibilitychange', schedule);
+measure();
 
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="#processor"], a[href="#home"]');
@@ -101,28 +111,26 @@ document.addEventListener('pointerdown', event => {
 if (location.hash === '#processor') scrollTo(0, track.offsetHeight);
 schedule();
 
-async function startLab() {
-  const context = document.createElement('canvas').getContext('webgl2', { alpha: true, antialias: true });
-  if (!context) return;
-  try {
-    const { createLab } = await import('./lab.js');
-    lab = createLab(container, context, () => {
-      layoutDirty = true;
-      schedule();
-    });
-    lab.canvas.addEventListener('webglcontextlost', event => {
+lab.classList.add('loading-emblem');
+import('./emblem-scene.js')
+  .then(({ createEmblemScene }) => createEmblemScene(lab))
+  .then(world => {
+    if (!world) {
+      lab.classList.remove('loading-emblem');
+      return;
+    }
+    scene = world;
+    world.canvas.addEventListener('webglcontextlost', event => {
       event.preventDefault();
-      lab.dispose();
-      lab.canvas.remove();
-      lab = undefined;
-      fallback.hidden = false;
+      world.dispose();
+      scene = undefined;
+      passage.style.opacity = '0';
+      lab.classList.remove('has-emblem-scene', 'loading-emblem');
       schedule();
     }, { once: true });
-    layoutDirty = true;
-    schedule();
-  } catch (error) {
-    console.warn('AZZE is using its static laboratory scene.', error);
-  }
-}
-
-startLab();
+    measure();
+  })
+  .catch(error => {
+    lab.classList.remove('loading-emblem');
+    console.warn('AZZE is using the static emblem.', error);
+  });
