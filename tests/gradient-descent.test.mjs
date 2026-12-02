@@ -96,10 +96,19 @@ test('integration adds one independent group without changing existing logo, cam
   const existingPositionBuffer = Array.from(logo.geometry.attributes.position.array);
 
   const component = createGradientDescent(scene);
+  const desktopTarget = component.getMinimumPosition(new THREE.Vector3());
   component.update(5.25);
   component.resize(393 / 852);
+  const portraitTarget = component.getMinimumPosition(new THREE.Vector3());
+  assert(Math.abs(portraitTarget.x - desktopTarget.x * .62) < 1e-9);
+  assert.equal(portraitTarget.y, desktopTarget.y);
+  assert.equal(portraitTarget.z, desktopTarget.z);
+  const minimumScale = component.group.getObjectByName('descent-node-6').getWorldScale(new THREE.Vector3());
+  assert(Math.abs(minimumScale.x - minimumScale.y) < 1e-9);
+  assert.equal(minimumScale.y, minimumScale.z);
   component.update(11.2);
   component.resize(1672 / 941);
+  assert.deepEqual(component.getMinimumPosition(new THREE.Vector3()).toArray(), desktopTarget.toArray());
   component.dispose();
 
   assert.equal(scene.children.length, 3);
@@ -143,9 +152,10 @@ test('six fixed nodes retain their positions while exactly one smaller particle 
   assert(lastHalo.material.opacity > .7);
   assert(traveler.position.distanceTo(nodes[5].position) < .03);
   component.update(11.5);
-  assert.equal(traveler.material.opacity, 0);
+  assert(traveler.material.opacity > .9);
+  assert(traveler.position.distanceTo(start) < 1.3);
   assert.deepEqual(nodes.map(node => node.position.toArray()), fixedPositions);
-  component.update(14);
+  component.update(10.5 + .32);
   assert.equal(traveler.material.opacity, 0);
   assert(traveler.position.distanceTo(start) < 1e-12);
 });
@@ -153,8 +163,11 @@ test('six fixed nodes retain their positions while exactly one smaller particle 
 test('arrival launches three expanding surface ripples and reuses their buffers across the seamless loop', t => {
   const { component, group } = fixture(t);
   const ripples = matching(group, /^descent-arrival-ripple-\d+$/);
+  const ambient = matching(group, /^descent-ambient-ripple-\d+$/);
   assert.equal(ripples.length, 3);
+  assert.equal(ambient.length, 2);
   assert(ripples.every(ripple => !ripple.visible));
+  assert(ambient.every(ripple => !ripple.visible));
   const ripple = ripples[0];
   const geometry = ripple.geometry, attribute = geometry.attributes.position;
   function diameter() {
@@ -163,12 +176,15 @@ test('arrival launches three expanding surface ripples and reuses their buffers 
   }
   component.update(10.4);
   assert(ripples.every(ring => !ring.visible));
+  assert(ambient.some(ring => ring.visible && ring.material.opacity > .1));
+  const ambientRadius = ambient[0].geometry.attributes.position.getX(0);
   component.update(10.7);
   assert.equal(ripple.visible, true);
   assert(ripple.material.opacity > 0);
   const smallDiameter = diameter();
   component.update(11.3);
   assert(ripples.every(ring => ring.visible));
+  assert.notEqual(ambient[0].geometry.attributes.position.getX(0), ambientRadius);
   assert(diameter() > smallDiameter * 1.5);
   assert.equal(ripple.geometry, geometry);
   assert.equal(ripple.geometry.attributes.position, attribute);
@@ -177,6 +193,7 @@ test('arrival launches three expanding surface ripples and reuses their buffers 
   assert(ripples.every(ring => !ring.visible));
   component.update(14.02);
   assert(ripples.every(ring => !ring.visible));
+  assert(ambient.some(ring => ring.visible && ring.material.opacity > .1));
 });
 
 test('terrain has a real base and four distinct curved layers whose motion leaves their boundaries fixed', t => {

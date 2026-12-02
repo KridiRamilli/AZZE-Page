@@ -147,7 +147,7 @@ export function createGradientDescent(parent) {
       gl_Position=projectionMatrix*mv;
     }`;
   const fragmentShader=`
-    uniform float opacity, edgeStrength, minimumV, minimumU, pathStart;
+    uniform float opacity, edgeStrength, minimumV, minimumU, pathStart, clock;
     varying vec2 q;
     varying float layerDepth, distanceToPath;
     varying vec3 viewNormal, viewPosition;
@@ -181,9 +181,10 @@ export function createGradientDescent(parent) {
       float leftBank=smoothstep(-.99,-.77,q.x)*(1.-smoothstep(-.60,-.18,q.x));
       float lowerBank=leftBank*smoothstep(.16,.45,q.y);
       float lowerRoll=lowerBank*(1.-smoothstep(.025,.27,edgeDistance));
-      float lowerLip=lowerBank*edge;
+      float glint=.83+.17*sin(clock*.84+q.x*6.5-q.y*5.);
+      float lowerLip=lowerBank*edge*glint;
       color=mix(color,vec3(.87,.37,.77),lowerRoll*.68);
-      color=mix(color,vec3(1.,.73,.94),lowerLip*.83);
+      color=mix(color,vec3(1.,.78,.98),lowerLip*.89);
 
       // The crest light is long along the profile and narrow across it.
       float crestSpan=smoothstep(.30,.72,abs(q.x))*(1.-smoothstep(.82,.995,abs(q.x)));
@@ -215,8 +216,8 @@ export function createGradientDescent(parent) {
       float softFront=1.-smoothstep(.68,1.,q.y)*smoothstep(.35,.95,abs(q.x))*.7;
       float layerFade=edgeStrength==0.?1.:smoothstep(0.,.17,layerDepth);
       float sheetLight=edgeStrength*edgeExposure*(edge*.86+edgeColor*.31);
-      float bankLight=lowerRoll*.073+lowerLip*.23;
-      float contactLight=pathBed*.09+pathLight*.14;
+      float bankLight=lowerRoll*.085+lowerLip*.30;
+      float contactLight=pathBed*.09+pathLight*(.14+.12*leftBank);
       float transmission=opacity+interior*.13+sheetLight+sheen*.025;
       float reflection=pool*.12+crest*.27+crestCore*.41+rim*.24+cyanWash*.21+frontRoll*.12;
       float a=(transmission+reflection+bankLight+contactLight)*ends*boundary*softFront*layerFade;
@@ -260,9 +261,9 @@ export function createGradientDescent(parent) {
   }
   // Reflected light below the valley is a local part of the visualization.
   const floorLights = [
-    [157,669,.57,1.12,'#ffdcf4',.34],
-    [336,674,.96,1.45,'#ffd0fb',.53],
-    [478,677,.72,1.54,'#ffd1f6',.27],
+    [157,669,.45,.84,'#ffdcf4',.63],
+    [336,674,.75,1.09,'#ffd0fb',.80],
+    [478,677,.72,1.54,'#ffd1f6',.41],
     [639,674,1.00,1.82,'#c2ffff',.52],
     [866,676,.86,1.58,'#cbceff',.23],
   ];
@@ -277,10 +278,38 @@ export function createGradientDescent(parent) {
   }
 
   const curve = new THREE.CatmullRomCurve3(pathByU.map(([u,v])=>onSurface(u,v,.004)));
-  for(const [radius,opacity] of [[.011,.09],[.0036,.96]]) {
-    const trail=new THREE.Mesh(new THREE.TubeGeometry(curve,192,radius,8,false),new THREE.MeshBasicMaterial({color:'#fff2ff',transparent:true,opacity,depthWrite:false,toneMapped:false}));
-    trail.name='descent-trajectory';trail.renderOrder=2;group.add(trail);
-  }
+  const trailHalo = new THREE.Mesh(new THREE.TubeGeometry(curve,192,.046,12,false), new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec3 viewNormal, viewPosition;
+      varying float along;
+      void main(){
+        along=uv.x;
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        viewPosition=-p.xyz;
+        viewNormal=normalize(normalMatrix*normal);
+        gl_Position=projectionMatrix*p;
+      }
+    `,
+    fragmentShader:`
+      varying vec3 viewNormal, viewPosition;
+      varying float along;
+      void main(){
+        float softness=pow(max(dot(normalize(viewNormal),normalize(viewPosition)),0.),2.7);
+        float entry=1.-smoothstep(.21,.67,along);
+        vec3 tint=mix(vec3(1.,.48,.86),vec3(.54,.96,1.),smoothstep(.25,1.,along));
+        float leadIn=smoothstep(0.,.035,along);
+        gl_FragColor=vec4(tint,softness*leadIn*(.13+.40*entry));
+        #include <colorspace_fragment>
+      }
+    `,
+  }));
+  trailHalo.renderOrder=1.9;
+  group.add(trailHalo);
+  const trail = new THREE.Mesh(new THREE.TubeGeometry(curve,192,.0036,8,false),new THREE.MeshBasicMaterial({
+    color:'#fff2ff',transparent:true,opacity:.96,depthWrite:false,toneMapped:false,
+  }));
+  trail.name='descent-trajectory';trail.renderOrder=2;group.add(trail);
   const motion=createDescentMotion({group,surface,normalAt,onSurface,pathUV,minimumV,glowTexture});
 
   const front=2.05;
@@ -294,11 +323,11 @@ export function createGradientDescent(parent) {
     group.add(arrow);
   }
   function label(text,x,y,pixelWidth,pixelHeight,pill=false) {
-    const canvas=document.createElement('canvas');canvas.width=pill?640:256;canvas.height=128;
+    const canvas=document.createElement('canvas');canvas.width=pill?960:256;canvas.height=128;
     const context=canvas.getContext('2d');
-    if(pill){context.strokeStyle='#effaffd8';context.lineWidth=4.5;context.beginPath();context.roundRect(3,3,634,122,61);context.stroke();}
+    if(pill){context.strokeStyle='#effaffd8';context.lineWidth=4.5;context.beginPath();context.roundRect(3,3,canvas.width-6,122,61);context.stroke();}
     context.fillStyle='#ffffff';context.textAlign='center';context.textBaseline='middle';
-    context.font=pill?'54px Arial':'italic 100px Georgia';context.fillText(text,canvas.width/2,64);
+    context.font=pill?'57px Arial':'italic 100px Georgia';context.fillText(text,canvas.width/2,64);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.push(texture);
     const labelMaterial = new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
     // Use the glyph coverage as alpha, keeping thin white lettering crisp when minified.
@@ -316,14 +345,16 @@ export function createGradientDescent(parent) {
   }
   label('L(θ)',159,447,61,29);
   label('θ',1103,662,53,29);
-  label('Gradient Descent',778,575,148,27,true);
+  label('AI Built for the Real World!',810,575,212,27,true);
   line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8).renderOrder=2;
   return {
     group,
+    getMinimumPosition: motion.getMinimumPosition,
     update(time){clock.value=time;motion.update(time);},
     resize(screenAspect) {
       const portrait = screenAspect < 1;
-      group.scale.x = portrait ? .62 : 1;
+      group.scale.x = THREE.MathUtils.clamp(screenAspect / 1.55, .62, 1);
+      motion.setHorizontalScale(group.scale.x);
       for (const { sprite, scale } of labels) sprite.scale.copy(scale).multiplyScalar(portrait ? 1.22 : 1);
     },
     dispose(){textures.forEach(texture=>texture.dispose());},

@@ -188,7 +188,7 @@ function floorReflection(parent) {
   reflection.rotation.x=-Math.PI/2;
 }
     
-function emblemLight(parent) {
+function emblemLight(parent, pixelRatio) {
   const clock = { value: 0 };
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff', metalness: 0, roughness: .13, ior: 1.46,
@@ -227,6 +227,10 @@ function emblemLight(parent) {
         float edgeRoll=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),.8);
         float edgeLight=edgeRoll*(.65+.35*uplift);
         outgoingLight+=mix(ink,vec3(.88,.98,1.),.82)*edgeLight*1.55;
+        float crownX=(p.x-.5)*6.4;
+        float crown=smoothstep(.76,1.015,p.y)*exp(-crownX*crownX);
+        vec3 crownLight=mix(vec3(.96,.76,1.),vec3(.74,.98,1.),smoothstep(.39,.61,p.x));
+        outgoingLight+=crownLight*crown*(.35+1.14*edgeRoll);
         diffuseColor.a=clamp(.68+.26*edgeRoll+.05*broadReflection,0.,.96);
         #include <opaque_fragment>
       `);
@@ -258,73 +262,157 @@ function emblemLight(parent) {
 
   }
 
-  // Surface streams follow each stroke, with a slow travelling crest.
-  const positions=[], seeds=[], cornersA=[], cornersB=[], cornersC=[];
-  for(const contour of outline.contours) {
-    const shape=new THREE.Shape(contour.map(point=>new THREE.Vector2(...coordinates(point))));
-    const triangulated=new THREE.ShapeGeometry(shape,24);
-    const vertices=triangulated.attributes.position;
-    const index=triangulated.index;
-    for(let i=0;i<index.count;i+=3) {
-      const a=new THREE.Vector3().fromBufferAttribute(vertices,index.getX(i));
-      const b=new THREE.Vector3().fromBufferAttribute(vertices,index.getX(i+1));
-      const c=new THREE.Vector3().fromBufferAttribute(vertices,index.getX(i+2));
-      const area=b.clone().sub(a).cross(c.clone().sub(a)).length()*.5;
-      for(let n=0;n<Math.ceil(area*1300);n++) {
-        const r=Math.sqrt((n*.61803398875+.21)%1), t=(n*.41421356237+.37)%1;
-        const point=a.clone().multiplyScalar(1-r).addScaledVector(b,r*(1-t)).addScaledVector(c,r*t);
-        positions.push(point.x,point.y,.272);
-        seeds.push(r,t);
-        cornersA.push(a.x,a.y);
-        cornersB.push(b.x,b.y);
-        cornersC.push(c.x,c.y);
-      }
-    }
-    triangulated.dispose();
-  }
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  geometry.setAttribute('seed',new THREE.Float32BufferAttribute(seeds,2));
-  geometry.setAttribute('cornerA',new THREE.Float32BufferAttribute(cornersA,2));
-  geometry.setAttribute('cornerB',new THREE.Float32BufferAttribute(cornersB,2));
-  geometry.setAttribute('cornerC',new THREE.Float32BufferAttribute(cornersC,2));
-  const particles=new THREE.ShaderMaterial({
-    transparent:true,depthWrite:false,toneMapped:false,
-    uniforms:{clock},
-    vertexShader:`
-      uniform float clock;
-      attribute vec2 seed;
-      attribute vec2 cornerA,cornerB,cornerC;
-      varying float light;
-      void main(){
-        float phase=position.x*2.2-clock*.34;
-        float r=clamp(seed.x+.07*sin(phase+seed.y*2.),.015,.985);
-        float t=clamp(seed.y+.08*cos(phase+.6+seed.x*2.),.015,.985);
-        vec2 xy=cornerA*(1.-r)+cornerB*r*(1.-t)+cornerC*r*t;
-        float u=xy.x/3.57+.5;
-        float crest=.94+.92*sin(u*3.14159)+.14*sin(u*7.-clock*.34);
-        float band=(xy.y-crest)/(.24+.29*sin(u*3.14159));
-        float stream=.68+.32*cos(xy.y*5.0-u*7.0-clock*.34);
-        light=exp(-band*band*1.15)*stream;
-        vec3 p=vec3(xy,.313+.009*sin(phase));
-        vec4 v=modelViewMatrix*vec4(p,1.);
-        gl_Position=projectionMatrix*v;
-        gl_PointSize=clamp((27.+9.*light)/max(.5,-v.z),1.5,8.);
-      }
+  const crownHalo = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: `
+      varying vec2 haloUV;
+      void main(){ haloUV=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }
     `,
-    fragmentShader:`
-      varying float light;
+    fragmentShader: `
+      varying vec2 haloUV;
       void main(){
-        float d=length(gl_PointCoord-.5);
-        float alpha=(1.-smoothstep(.1,.48,d))*(.10+.90*light);
-        gl_FragColor=vec4(.94,.97,1.,alpha);
+        vec2 p=(haloUV-.5)*2.;
+        float radius=length(p);
+        float falloff=(1.-smoothstep(.1,1.,radius))*exp(-2.2*radius*radius);
+        vec3 tint=mix(vec3(.77,.58,1.),vec3(.51,.80,1.),smoothstep(.1,.9,haloUV.x));
+        gl_FragColor=vec4(tint,falloff*.31);
+        #include <colorspace_fragment>
       }
     `,
   });
-  const points=new THREE.Points(geometry,particles);
-  points.renderOrder=4;
-  parent.add(points);
-  return {clock};
+  const crownReflection = mesh(parent, new THREE.PlaneGeometry(1.33,.92), crownHalo, 0, logoBottom + logoHeight - .07, -.29);
+  crownReflection.name = 'azze-crown-light';
+  crownReflection.renderOrder = -1;
+
+  return { clock, updateSparkles: createEmblemSparkles(parent, pixelRatio) };
+}
+
+function createEmblemSparkles(parent, pixelRatio) {
+  // Centerlines in the same normalized coordinates as the glass emblem.
+  // The light goes out at a stroke's endpoint and reappears on the next one.
+  const strokes = [
+    [[.073,.048],[.112,.128],[.168,.242],[.225,.362]],
+    [[.328,.544],[.381,.651],[.436,.765],[.491,.875],[.513,.889],
+      [.548,.838],[.597,.734],[.642,.632],[.646,.593]],
+    [[.780,.372],[.824,.286],[.879,.176],[.939,.051]],
+    [[.676,.055],[.566,.055],[.454,.050],[.353,.050]],
+  ];
+  const glassDepth = .313;
+  const routes = strokes.map((stroke, index) => {
+    const curve = new THREE.CatmullRomCurve3(stroke.map(point => new THREE.Vector3(...coordinates(point), glassDepth)));
+    const outlinePoints = outline.contours[index === 3 ? 1 : index].map(coordinates);
+    const edges = outlinePoints.map(([x, y], i) => {
+      const [nextX, nextY] = outlinePoints[(i + 1) % outlinePoints.length];
+      return { x, y, dx: nextX - x, dy: nextY - y };
+    });
+    return { curve, length: curve.getLength(), edges };
+  });
+  const circuitLength = routes.reduce((sum, route) => sum + route.length, 0);
+  const cycleSeconds = 12;
+  // The three lanes share the route and speed. Uneven spacing, cross-track
+  // offsets, and sizes soften the lanes into one group of moving glints.
+  const glints = [
+    [0,-.01,1.04],[.024,.016,.72],[.059,-.023,1.12],[.081,.01,.83],
+    [.115,-.017,.93],[.148,.023,.68],[.178,.004,1.07],
+    [.207,-.019,.83],[.243,.014,1.11],[.284,.008,.75],[.326,-.021,.96],
+    [.012,-.089,.78],[.044,-.110,.98],[.063,-.061,.68],
+    [.101,-.116,1.06],[.149,-.073,.77],[.173,-.103,.89],
+    [.206,-.073,.91],[.252,-.115,.74],[.279,-.087,1.05],[.331,-.106,.83],
+    [.008,.077,.69],[.033,.111,1.03],[.073,.067,.82],
+    [.096,.119,.73],[.137,.080,1.09],[.184,.101,.87],
+    [.223,.066,.76],[.259,.113,1.09],[.297,.079,.82],[.339,.104,.97],
+  ];
+  const positions = new THREE.Float32BufferAttribute(new Float32Array(glints.length * 3), 3);
+  const intensities = new THREE.Float32BufferAttribute(new Float32Array(glints.length), 1);
+  positions.setUsage(THREE.DynamicDrawUsage);
+  intensities.setUsage(THREE.DynamicDrawUsage);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', positions);
+  geometry.setAttribute('intensity', intensities);
+  geometry.setAttribute('glintSize', new THREE.Float32BufferAttribute(glints.map(([, , size]) => size), 1));
+
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, toneMapped: false,
+    uniforms: { pixelRatio: { value: pixelRatio } },
+    vertexShader: `
+      uniform float pixelRatio;
+      attribute float intensity, glintSize;
+      varying float light;
+      varying vec3 tint;
+      void main() {
+        light=intensity;
+        float x=position.x/3.57+.5;
+        tint=mix(vec3(1.,.65,.88),vec3(.74,.64,1.),smoothstep(.16,.51,x));
+        tint=mix(tint,vec3(.56,.92,1.),smoothstep(.57,.91,x));
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*p;
+        gl_PointSize=clamp((92.+20.*intensity)*glintSize/max(.5,-p.z),4.5,14.)*pixelRatio;
+      }
+    `,
+    fragmentShader: `
+      varying float light;
+      varying vec3 tint;
+      void main() {
+        vec2 p=(gl_PointCoord-.5)*2.;
+        float radius=length(p);
+        float center=1.-smoothstep(.075,.26,radius);
+        float ray=(1.-smoothstep(.025,.12,min(abs(p.x),abs(p.y))))
+          *(1.-smoothstep(.11,.79,radius));
+        float glow=exp(-5.4*dot(p,p))*(1.-smoothstep(.58,1.,radius));
+        float opacity=min(1.,center*.83+ray*.55+glow*.31)*light;
+        gl_FragColor=vec4(mix(tint,vec3(1.),center),opacity);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const sparkles = new THREE.Points(geometry, material);
+  sparkles.name = 'azze-sparkle-circuit';
+  sparkles.renderOrder = 4;
+  sparkles.frustumCulled = false;
+  parent.add(sparkles);
+
+  const point = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
+  function fitLane(edges, normalX, normalY, lateral) {
+    const side = Math.sign(lateral);
+    let width = Math.abs(lateral);
+    for (const { x, y, dx, dy } of edges) {
+      const determinant = normalX * dy - normalY * dx;
+      if (Math.abs(determinant) < 1e-6) continue;
+      const originX = x - point.x;
+      const originY = y - point.y;
+      const edgeProgress = (originX * normalY - originY * normalX) / determinant;
+      if (edgeProgress < 0 || edgeProgress > 1) continue;
+      const distance = side * (originX * dy - originY * dx) / determinant;
+      if (distance > 0) width = Math.min(width, Math.max(0, distance - .027));
+    }
+    return side * width;
+  }
+  function update(time) {
+    const phase = (time % cycleSeconds) / cycleSeconds;
+    for (let i = 0; i < glints.length; i++) {
+      const [offset, lateral] = glints[i];
+      let distance = ((phase + offset) % 1) * circuitLength;
+      let strokeIndex = 0;
+      while (strokeIndex < routes.length - 1 && distance >= routes[strokeIndex].length) {
+        distance -= routes[strokeIndex++].length;
+      }
+      const { curve, length, edges } = routes[strokeIndex];
+      const progress = THREE.MathUtils.clamp(distance / length, 0, 1);
+      curve.getPointAt(progress, point);
+      curve.getTangentAt(progress, tangent);
+      const lane = fitLane(edges, -tangent.y, tangent.x, lateral);
+      positions.setXYZ(i, point.x - tangent.y * lane, point.y + tangent.x * lane, point.z);
+      const edge = Math.min(distance, length - distance);
+      const fade = THREE.MathUtils.smoothstep(edge, 0, .17);
+      const shimmer = .86 + .14 * Math.sin(time * 1.8 + i * 2.1);
+      intensities.setX(i, fade * shimmer);
+    }
+    positions.needsUpdate = true;
+    intensities.needsUpdate = true;
+  }
+  update(0);
+  return update;
 }
 
 function projectionLight(parent) {
@@ -360,7 +448,7 @@ function projectionLight(parent) {
   }
 }
 
-function passage(parent, x, y, pixelRatio) {
+function passage(parent, pixelRatio) {
   const count = 1650;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
@@ -403,11 +491,10 @@ function passage(parent, x, y, pixelRatio) {
     ].join('\n'),
   });
   const cloud = new THREE.Points(geometry, material);
-  cloud.position.set(x, y, 0);
   cloud.frustumCulled = false;
   cloud.renderOrder = 2;
   parent.add(cloud);
-  return material.uniforms;
+  return { cloud, ...material.uniforms };
 }
 
 export async function createEmblemScene(host) {
@@ -453,21 +540,25 @@ export async function createEmblemScene(host) {
   hiddenStand.add(pedestal);
   reflectPedestal(hiddenStand,pedestal);
   const descent = createGradientDescent(scene);
-  const hologram = emblemLight(scene, silhouette);
+  const hologram = emblemLight(scene, pixelRatio);
   projectionLight(scene);
-  const [entranceX, entranceY] = coordinates(outline.opening);
-  const innerFlow = passage(scene, entranceX, entranceY, pixelRatio);
+  const innerFlow = passage(scene, pixelRatio);
   const camera = new THREE.PerspectiveCamera(34, 1, .025, 110);
   const initial = new THREE.Vector3();
   const stillAim = new THREE.Vector3();
-  const enter = new THREE.Vector3(entranceX, entranceY, .88);
-  const farAim = new THREE.Vector3(entranceX, entranceY, -24);
+  const minimum = new THREE.Vector3();
+  const enter = new THREE.Vector3();
   const aim = new THREE.Vector3();
 
   function resize(width, height) {
     if (!width || !height) return;
     camera.aspect = width / height;
     descent.resize(camera.aspect);
+    descent.getMinimumPosition(minimum);
+    enter.copy(minimum);
+    enter.y += .34;
+    enter.z += 1.22;
+    innerFlow.cloud.position.copy(minimum);
     const span = Math.max(6.55, 5.17 / (camera.aspect * .89));
     const focus = 1.53 + (span - 6.55) * .115;
     const distance = span / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
@@ -481,17 +572,21 @@ export async function createEmblemScene(host) {
     const toward = THREE.MathUtils.smoothstep(progress, 0, .57);
     const through = THREE.MathUtils.smoothstep(progress, .57, 1);
     if (through > 0) {
-      camera.position.copy(enter);
-      camera.position.z = THREE.MathUtils.lerp(enter.z, -12.2, through);
+      camera.position.copy(minimum);
+      camera.position.y = THREE.MathUtils.lerp(enter.y, minimum.y, through);
+      camera.position.z = THREE.MathUtils.lerp(enter.z, minimum.z - 12.2, through);
     } else {
       camera.position.copy(initial).lerp(enter, toward);
     }
-    aim.copy(stillAim).lerp(farAim, toward);
+    aim.copy(stillAim).lerp(minimum, THREE.MathUtils.smoothstep(progress, 0, .40));
+    // Look past the marker once the camera begins to enter it.
+    aim.z -= 24 * through;
     camera.lookAt(aim);
     hologram.clock.value = time;
+    hologram.updateSparkles(time);
     descent.update(time);
     innerFlow.clock.value = time;
-    innerFlow.strength.value = THREE.MathUtils.smoothstep(progress, .38, .83);
+    innerFlow.strength.value = THREE.MathUtils.smoothstep(progress, .57, .83);
     renderer.render(scene, camera);
   }
 

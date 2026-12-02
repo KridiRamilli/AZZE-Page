@@ -3,6 +3,7 @@ const lab = document.querySelector('#lab');
 const art = document.querySelector('#lab-art');
 const passage = document.querySelector('.azze-passage');
 const emblem = art.querySelector('.azze-object');
+const descentFallback = emblem.querySelector('.azze-descent-fallback');
 const track = document.querySelector('.scroll-track');
 const intro = document.querySelector('.intro');
 const cue = document.querySelector('.cue');
@@ -56,10 +57,10 @@ function render(time) {
     art.style.transform = 'none';
     return;
   }
-  const { centerX, centerY, emblemX, emblemY, maxZoom } = framing;
+  const { centerX, centerY, targetX, targetY, maxZoom } = framing;
   const zoom = 1 + progress * (maxZoom - 1);
-  const aimX = centerX + progress * (emblemX - centerX);
-  const aimY = centerY + progress * (emblemY - centerY);
+  const aimX = centerX + progress * (targetX - centerX);
+  const aimY = centerY + progress * (targetY - centerY);
   art.style.transform = 'translate(' + (centerX - aimX * zoom) + 'px, '
     + (centerY - aimY * zoom) + 'px) scale(' + zoom + ')';
 }
@@ -69,11 +70,17 @@ function measure() {
   const emblemWidth = Math.max(1, emblem.offsetWidth);
   const emblemHeight = Math.max(1, emblem.offsetHeight);
   const maxZoom = Math.max(1, Math.min(width * .95 / emblemWidth, height * .81 / emblemHeight));
+  const chartWidth = descentFallback.offsetWidth;
+  const chartHeight = descentFallback.offsetHeight;
+  // The fallback SVG uses a 1000 × 260 viewBox, with its minimum at (510, 218).
+  const fit = Math.min(chartWidth / 1000, chartHeight / 260);
+  const chartLeft = emblem.offsetLeft - emblemWidth / 2 + descentFallback.offsetLeft + (chartWidth - 1000 * fit) / 2;
+  const chartTop = emblem.offsetTop - emblemHeight + descentFallback.offsetTop + (chartHeight - 260 * fit) / 2;
   framing = {
     centerX: width / 2,
     centerY: height / 2,
-    emblemX: emblem.offsetLeft,
-    emblemY: emblem.offsetTop - emblemHeight / 2,
+    targetX: chartLeft + 510 * fit,
+    targetY: chartTop + 218 * fit,
     maxZoom,
   };
   scene?.resize(width, height);

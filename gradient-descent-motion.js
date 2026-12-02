@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
 const NODE_PROGRESS = [.15, .29, .45, .60, .75, 1];
-const CYCLE_SECONDS = 14;
 const DESCENT_SECONDS = 10.5;
+const CYCLE_SECONDS = DESCENT_SECONDS + .32;
+const AMBIENT_RIPPLE_SECONDS = 3.6;
 const RING_SEGMENTS = 64;
 const RADIUS_SAMPLES = 128;
 const MAX_RADIUS = .23;
@@ -78,6 +79,7 @@ export function createDescentMotion({
     placeMarker(marker, progress);
     return { ...marker, progress };
   });
+  const minimum = nodes[nodes.length - 1];
 
   const traveler = createMarker('descent-traveler', .021, .15, '#ffffff');
   traveler.core.renderOrder = 7;
@@ -144,13 +146,18 @@ export function createDescentMotion({
     ring.line.visible = false;
     return ring;
   });
+  const ambientRipples = Array.from({ length: 2 }, (_, index) => {
+    const ring = makeRing(`descent-ambient-ripple-${index + 1}`, 0);
+    ring.line.visible = false;
+    return ring;
+  });
 
   function update(time) {
     const elapsed = Number.isFinite(time) ? Math.max(0, time) : 0;
     const phase = elapsed % CYCLE_SECONDS;
     const progress = Math.min(phase / DESCENT_SECONDS, 1);
-    const fadeIn = THREE.MathUtils.smoothstep(phase, .08, .45);
-    const fadeOut = 1 - THREE.MathUtils.smoothstep(phase, DESCENT_SECONDS + .05, DESCENT_SECONDS + .55);
+    const fadeIn = THREE.MathUtils.smoothstep(phase, 0, .22);
+    const fadeOut = 1 - THREE.MathUtils.smoothstep(phase, DESCENT_SECONDS + .04, CYCLE_SECONDS);
     const visibility = fadeIn * fadeOut;
     placeMarker(traveler, progress);
     traveler.core.material.opacity = visibility;
@@ -161,7 +168,9 @@ export function createDescentMotion({
     traveler.contact.material.color.copy(traveler.halo.material.color);
 
     nodes.forEach(node => {
-      const afterPass = phase - node.progress * DESCENT_SECONDS;
+      const pass = node.progress * DESCENT_SECONDS;
+      const delta = phase - pass;
+      const afterPass = elapsed >= pass && delta < -CYCLE_SECONDS / 2 ? delta + CYCLE_SECONDS : delta;
       const spread = afterPass < 0 ? .32 : .8;
       const pulse = Math.exp(-Math.pow(afterPass / spread, 2));
       node.core.material.opacity = .90 + pulse * .10;
@@ -170,10 +179,19 @@ export function createDescentMotion({
       node.halo.scale.setScalar(node.haloSize * (1 + pulse * .18));
     });
 
+    ambientRipples.forEach((ring, index) => {
+      ring.line.visible = elapsed > 0;
+      if (!ring.line.visible) return;
+      const t = (elapsed / AMBIENT_RIPPLE_SECONDS + index * .5) % 1;
+      setRadius(ring, .026 + .185 * t);
+      ring.line.material.opacity = .27 * Math.sin(Math.PI * t) ** 2;
+    });
+
     ripples.forEach((ring, index) => {
-      const age = phase - DESCENT_SECONDS - index * .32;
+      const sinceFirstArrival = elapsed - DESCENT_SECONDS - index * .32;
+      const age = sinceFirstArrival % CYCLE_SECONDS;
       const duration = 2.65;
-      const active = age >= 0 && age < duration;
+      const active = sinceFirstArrival >= 0 && age < duration;
       ring.line.visible = active;
       if (!active) return;
       const t = age / duration;
@@ -186,5 +204,14 @@ export function createDescentMotion({
   update(0);
   // The owning scene disposes traversed geometries and materials. The shared
   // glowTexture remains owned by the caller.
-  return { update };
+  return {
+    update,
+    getMinimumPosition(target) {
+      return minimum.core.getWorldPosition(target);
+    },
+    setHorizontalScale(scale) {
+      // The chart narrows on phones, while the sphere retains its round shape.
+      minimum.core.scale.x = minimum.radius / scale;
+    },
+  };
 }
