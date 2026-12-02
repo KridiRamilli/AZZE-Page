@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createGradientDescent } from './gradient-descent.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -442,12 +443,16 @@ export async function createEmblemScene(host) {
   rim.position.set(-2, 8, -6);
   scene.add(key, fill, rim, new THREE.HemisphereLight('#f6ebff', '#b7a6e1', 1.17));
 
-  contactShadow(scene);
-  floorReflection(scene);
+  const hiddenStand = new THREE.Group();
+  hiddenStand.visible = false;
+  scene.add(hiddenStand);
+  contactShadow(hiddenStand);
+  floorReflection(hiddenStand);
   const pedestal=new THREE.Group();
   stand(pedestal, wordmarkTexture);
-  scene.add(pedestal);
-  reflectPedestal(scene,pedestal);
+  hiddenStand.add(pedestal);
+  reflectPedestal(hiddenStand,pedestal);
+  const descent = createGradientDescent(scene);
   const hologram = emblemLight(scene, silhouette);
   projectionLight(scene);
   const [entranceX, entranceY] = coordinates(outline.opening);
@@ -462,6 +467,7 @@ export async function createEmblemScene(host) {
   function resize(width, height) {
     if (!width || !height) return;
     camera.aspect = width / height;
+    descent.resize(camera.aspect);
     const span = Math.max(6.55, 5.17 / (camera.aspect * .89));
     const focus = 1.53 + (span - 6.55) * .115;
     const distance = span / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
@@ -483,12 +489,14 @@ export async function createEmblemScene(host) {
     aim.copy(stillAim).lerp(farAim, toward);
     camera.lookAt(aim);
     hologram.clock.value = time;
+    descent.update(time);
     innerFlow.clock.value = time;
     innerFlow.strength.value = THREE.MathUtils.smoothstep(progress, .38, .83);
     renderer.render(scene, camera);
   }
 
   function dispose() {
+    descent.dispose();
     scene.traverse(object => {
       object.geometry?.dispose();
       object.material?.dispose();

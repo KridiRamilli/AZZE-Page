@@ -194,3 +194,7 @@ html { scrollbar-width: none; }
 @media (max-width: 720px) {
   .pill { min-height: 44px; }
 }
+
+/* The original stand stays hidden in the static fallback as well. */
+.azze-object .azze-pedestal, .azze-object .azze-contact, .azze-object .azze-reflection { display: none; }
+.azze-descent-fallback { position: absolute; width: 155%; max-width: none; height: 42%; left: -27.5%; bottom: -10%; object-fit: contain; }
