@@ -169,22 +169,23 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #28226d; outline-off
   .brand::before {
     content: '';
     background:
-      radial-gradient(ellipse 23% 50% at 10% 29%, #ffe2f9b0, #ff9ee76e 36%, transparent 91%),
-      radial-gradient(ellipse 21% 45% at 53% 78%, #efccffb5, #b893ff65 37%, transparent 92%),
-      radial-gradient(ellipse 23% 46% at 89% 33%, #d7f9ffcc, #88eaff70 40%, transparent 94%),
-      linear-gradient(178deg, #fff3 16%, transparent 36%, #48367e29 60%, #c6dfff4d 92%),
-      linear-gradient(104deg var(--azze-gradient-space), #f36ddaed, #d957e6f0 24%, #8757efe8 52%, #5f83efe8 74%, #41c4f4ed);
+      radial-gradient(ellipse 23% 50% at 10% 29%, #ffe2f98c, #ff9ee758 36%, transparent 91%),
+      radial-gradient(ellipse 21% 45% at 53% 78%, #efccff91, #b893ff51 37%, transparent 92%),
+      radial-gradient(ellipse 19% 46% at 91% 29%, #ffe2f98c, #ff9ee758 36%, transparent 91%),
+      linear-gradient(178deg, #fff2 16%, transparent 36%, #48367e29 60%, #c6dfff3d 92%),
+      linear-gradient(90deg var(--azze-gradient-space), #f36ddaed, #d957e6f0 19%, #985aedf0 29%, #8757efe8 74%, #d957e6f0 81%, #f36ddaed);
   }
   @supports (mask-composite: subtract) {
     .brand::after {
       content: '';
+      opacity: .78;
       mask-image: var(--wordmark-mask), var(--wordmark-mask);
       mask-position: right center, calc(100% + 1px) calc(50% + 1px);
       mask-composite: subtract;
       background:
         radial-gradient(ellipse 20% 51% at 10% 27%, #fff3fcf5, #ffd0f2bb 42%, transparent 96%),
         radial-gradient(ellipse 19% 49% at 54% 76%, #fff1ffee, #dcb8ff97 40%, transparent 94%),
-        radial-gradient(ellipse 20% 49% at 89% 34%, #efffffee, #b5efffa6 42%, transparent 96%);
+        radial-gradient(ellipse 16% 49% at 92% 27%, #fff3fcf5, #ffd0f2bb 42%, transparent 96%);
     }
   }
 }
