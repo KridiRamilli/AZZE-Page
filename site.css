@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-:root { font-family: Arial, Helvetica, sans-serif; color: #fff; background: #9caaed; }
+:root { font-family: Arial, Helvetica, sans-serif; color: #fff; background: #9fa7f7; }
 body { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, summary:focus-visible { outline: 3px solid #28226d; outline-offset: 5px; }
@@ -7,21 +7,50 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #28226d; outline-off
   --azze-gradient-space: ;
   position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate;
   background:
-    radial-gradient(ellipse 49% 63% at 51% 47%, #bcc3ff 0%, #b0b9fb 40%, transparent 88%),
-    linear-gradient(120deg var(--azze-gradient-space), #99a4ed 2%, #a5aefa 51%, #a1a9f6);
+    radial-gradient(ellipse 20% 15% at 18% 52% var(--azze-gradient-space), #cec0fd, #bcbafc 32%, transparent 92%),
+    radial-gradient(ellipse 24% 25% at 78.5% 1.5% var(--azze-gradient-space), #c2aefc, #b4aefb 32%, transparent 95%),
+    radial-gradient(ellipse 29% 18% at 38% -3% var(--azze-gradient-space), #9698f6, #979bf7 32%, transparent 97%),
+    radial-gradient(ellipse 14% 10% at 79.5% 48% var(--azze-gradient-space), #c0bdfc, #bebdfc 24%, transparent 96%),
+    radial-gradient(ellipse 38% 39% at 66% 49% var(--azze-gradient-space), #bec4fc, #b3bdfd 37%, transparent 96%),
+    radial-gradient(ellipse 43% 50% at 50% 33% var(--azze-gradient-space), #bbc2fd, #aeb7fc 43%, transparent 97%),
+    radial-gradient(ellipse 37% 60% at 100% 58% var(--azze-gradient-space), #8c95fb, transparent),
+    linear-gradient(105deg var(--azze-gradient-space), #909af1, #999bf7 36%, #a5affb 62%, #a3a3f6);
 }
 @supports (background: linear-gradient(in oklab, white, black)) {
   .viewport { --azze-gradient-space: in oklab; }
 }
 .floor {
   position: absolute;
-  inset: 0;
+  inset: -14px;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 121% 44.6% at 50% 100%, #000 98.6%, transparent 100%);
+  filter: blur(clamp(3px, .85svh, 8px));
+  mask-image:
+    linear-gradient(to bottom, transparent 52%, #000 71%),
+    linear-gradient(to right, #0003, #000 12%, #000 78%, transparent 96%);
+}
+.floor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 58%, 6% 54.8%, 12% 52.3%, 18% 51.3%, 24% 52.1%, 36% 57.6%, 47% 60%, 54% 60.1%, 66% 58.4%, 78% 53.1%, 84% 49.1%, 92% 44.7%, 100% 43.3%, 100% 100%, 0 100%);
+  clip-path: shape(
+    from 0 58%,
+    curve to 18% 51.3% with 6% 54.8% / 12% 51%,
+    curve to 53% 60.3% with 29% 51% / 38% 61.8%,
+    curve to 84% 49.1% with 65% 60.8% / 76% 54.1%,
+    curve to 100% 43.3% with 91% 44.8% / 96% 43.3%,
+    line to 100% 100%, line to 0 100%, close
+  );
   background:
-    radial-gradient(ellipse 41% 42% at 51% 87%, #c4b8fa77, transparent 84%),
-    radial-gradient(ellipse 55% 36% at 52% 61%, #a9aff66e, transparent 84%),
-    linear-gradient(180deg var(--azze-gradient-space), #979de8 53%, #a2a7ed 73%, #b2b1f6 100%);
+    radial-gradient(ellipse 19% 11% at 22% 50% var(--azze-gradient-space), #c3b6fd99, #b7b1fca3 32%, transparent 93%),
+    radial-gradient(ellipse 15% 11.5% at 75.5% 53% var(--azze-gradient-space), #afb8fc, #a5b4fc 28%, transparent 94%),
+    radial-gradient(ellipse 30% 12% at 0% 100% var(--azze-gradient-space), #9e9ef9, transparent 96%),
+    radial-gradient(ellipse 34% 24% at 62.5% 99% var(--azze-gradient-space), #c7bafc, #b8b6fc 37%, transparent 94%),
+    radial-gradient(ellipse 29% 22% at 15% 85% var(--azze-gradient-space), #b2b1fd, #abb0fc 42%, transparent 93%),
+    radial-gradient(ellipse 25% 26% at 63% 60% var(--azze-gradient-space), #9ebafb, #9fb5fb 38%, transparent 94%),
+    radial-gradient(ellipse 23% 30% at 45% 61% var(--azze-gradient-space), #a7a0f9, transparent 93%),
+    radial-gradient(ellipse 22% 29% at 99% 53% var(--azze-gradient-space), #909bf7, transparent 93%),
+    linear-gradient(180deg var(--azze-gradient-space), #9aa2f9 56%, #a6aefc 81%, #a0a4fb);
 }
 .lab, .lab-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lab-art { transform-origin: 0 0; }
@@ -113,60 +142,73 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #28226d; outline-off
 .chip img { position: absolute; inset: auto 0 0; width: 100%; }
 .chip img:nth-child(2) { bottom: 15%; }
 .chip img:nth-child(3) { bottom: 29%; }
-.chip-brand, .brand-icon {
+.chip-brand {
   background: linear-gradient(40deg, #dc8aff 12%, #8178fa 48%, #58e0f8 90%);
   mask: url('./brand/logoicon.svg') center / contain no-repeat;
 }
 .chip-brand { position: absolute; width: 17%; height: 22%; left: 41%; bottom: 70%; transform: skewX(-13deg) rotate(-8deg); }
-.header { position: absolute; inset: 3% 2.65% auto; display: flex; align-items: center; justify-content: space-between; }
-.brand { display: inline-flex; align-items: center; gap: .24em; font-size: clamp(36px, 4.15vw, 76px); font-weight: 800; letter-spacing: .035em; text-shadow: 0 5px 12px #45499155; }
-.brand-icon { display: none; }
-.menu { display: none; position: relative; }
-.menu summary { display: grid; place-items: center; cursor: pointer; list-style: none; width: 44px; height: 44px; }
-.menu summary::-webkit-details-marker { display: none; }
-.menu nav { position: absolute; z-index: 2; top: 100%; right: 0; padding: .45rem; min-width: 10rem; border-radius: 1rem; background: #383878; box-shadow: 0 .6rem 2rem #34346b55; }
-.menu nav a { display: block; padding: .7rem; border-radius: .55rem; }
-.menu nav a:hover { background: #ffffff29; }
-.intro { position: absolute; top: 11.6%; left: 2.65%; text-shadow: 0 3px 9px #464f9b55; }
-.intro h1 { margin: 0; font-size: clamp(23px, 2.25vw, 45px); font-weight: 750; letter-spacing: -.022em; }
-.intro br, .intro h1 span { display: none; }
-.intro p { margin: .35em 0 1.05em; font-size: clamp(16px, 1.47vw, 29px); }
-.intro p b { margin-inline: .32em; }
-.actions { display: flex; gap: .75em; }
-.pill {
-  display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 44px;
-  padding: .73em 1.7em; border: 2px solid #fff; border-radius: 100vmax; text-shadow: none;
-  white-space: nowrap; font-size: clamp(13px, 1.08vw, 21px); font-weight: 700;
-  box-shadow: 0 6px 14px #4e55a329; transition: background .18s, color .18s;
+.header {
+  position: absolute; z-index: 2;
+  inset: clamp(20px, 4.6svh, 50px) clamp(18px, 3.4vw, 60px) auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-.pill:hover { background: #fff; color: #353383; }
+.brand-heading { margin: 0; min-width: 0; }
+/* The wordmark starts at x=162 in the 502px-wide brand asset. */
+.brand {
+  display: block; border-radius: 4px; overflow: hidden;
+  width: calc(clamp(120px, 14vw, 234px) * 1.08 * 340 / 502); max-width: 100%;
+}
+.brand img { display: block; width: calc(100% * 502 / 340); height: auto; translate: calc(-100% * 162 / 502) 0; }
+@supports (mask-image: url('./brand/logo.svg')) {
+  .brand { position: relative; --wordmark-mask: url('./brand/logo.svg'); }
+  .brand img { opacity: 0; }
+  .brand::before, .brand::after {
+    position: absolute; inset: 0; pointer-events: none;
+    mask: var(--wordmark-mask) right center / calc(100% * 502 / 340) 100% no-repeat;
+  }
+  .brand::before {
+    content: '';
+    background:
+      radial-gradient(ellipse 23% 50% at 10% 29%, #ffe2f9b0, #ff9ee76e 36%, transparent 91%),
+      radial-gradient(ellipse 21% 45% at 53% 78%, #efccffb5, #b893ff65 37%, transparent 92%),
+      radial-gradient(ellipse 23% 46% at 89% 33%, #d7f9ffcc, #88eaff70 40%, transparent 94%),
+      linear-gradient(178deg, #fff3 16%, transparent 36%, #48367e29 60%, #c6dfff4d 92%),
+      linear-gradient(104deg var(--azze-gradient-space), #f36ddaed, #d957e6f0 24%, #8757efe8 52%, #5f83efe8 74%, #41c4f4ed);
+  }
+  @supports (mask-composite: subtract) {
+    .brand::after {
+      content: '';
+      mask-image: var(--wordmark-mask), var(--wordmark-mask);
+      mask-position: right center, calc(100% + 1px) calc(50% + 1px);
+      mask-composite: subtract;
+      background:
+        radial-gradient(ellipse 20% 51% at 10% 27%, #fff3fcf5, #ffd0f2bb 42%, transparent 96%),
+        radial-gradient(ellipse 19% 49% at 54% 76%, #fff1ffee, #dcb8ff97 40%, transparent 94%),
+        radial-gradient(ellipse 20% 49% at 89% 34%, #efffffee, #b5efffa6 42%, transparent 96%);
+    }
+  }
+}
+.explore {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  min-height: 44px; min-width: 8em; padding: .73em 1.28em;
+  border: 1.5px solid #fff9; border-radius: 100vmax; white-space: nowrap; color: #342568;
+  font-size: clamp(14px, 1.1vw, 18px); font-weight: 600;
+  background: linear-gradient(164deg, #f7ecff99, #ded5ff48 44%, #b6a2fb59 72%, #e6ceff80);
+  backdrop-filter: blur(14px) saturate(1.24);
+  box-shadow: inset 0 1px 7px #fff8, inset 0 -1px 5px #e7baff80, 0 0 16px #fbc4ff67, 0 5px 14px #4e44964d;
+  transition: box-shadow .18s, border-color .18s;
+}
+.explore:hover, .explore:focus-visible {
+  border-color: #fff;
+  box-shadow: inset 0 1px 9px #fff9, inset 0 -1px 7px #e7baff9c, 0 0 21px #fbc4ff9c, 0 5px 14px #4e44964d;
+}
 .cue, .wave { display: none; }
 .back { position: absolute; bottom: 6%; left: 50%; translate: -50% 0; border: 1px solid white; border-radius: 3em; padding: .7em 1.2em; color: #242366; background: #f3f0ff; font-weight: 700; }
 .scroll-track { height: 135svh; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 @media (max-width: 720px) {
   .azze-object { top: 74%; width: min(88vw, 86svh); }
-  .viewport { background: radial-gradient(ellipse 100% 43% at 51% 47%, #c0c3ff, transparent 89%), linear-gradient(138deg var(--azze-gradient-space), #989cea, #9baafa 57%, #b1b5f6); }
-  .floor {
-    mask-image: radial-gradient(ellipse 115% 51% at 50% 100%, #000 98.6%, transparent 100%);
-    background:
-      radial-gradient(ellipse 80% 38% at 50% 75%, #c8c0fa90, transparent 83%),
-      linear-gradient(180deg var(--azze-gradient-space), #a3a7ee 48%, #b6b5f4 71%, #b0b0f3 100%);
-  }
   .wave { display: block; position: absolute; bottom: 0; width: 100%; height: 15%; }
-  .header { inset: 2.7% 7.4% auto 8%; z-index: 2; }
-  .brand { font-size: clamp(23px, 6.35vw, 46px); letter-spacing: .008em; text-shadow: none; }
-  .brand-icon {
-    display: block; width: 1.42em; height: 1.13em;
-  }
-  .menu { display: block; }
-  .intro { top: 12.6%; left: 3%; right: 3%; text-align: center; }
-  .intro h1 { font-size: clamp(28px, min(10vw, 6.1svh), 63px); line-height: 1.05; letter-spacing: -.029em; }
-  .intro br, .intro h1 span { display: initial; }
-  .intro p { margin: .85em 0 1.55em; font-size: clamp(12px, 3.35vw, 23px); }
-  .actions { justify-content: center; gap: 3vw; }
-  .pill { padding: .6em 1.34em; min-height: 36px; font-size: clamp(12px, 3.05vw, 20px); }
-  .primary { background: #fff; color: #353383; }
   .cue { position: absolute; display: grid; justify-items: center; gap: .55em; bottom: 7.8%; left: 50%; translate: -50% 0; white-space: nowrap; font-size: clamp(12px, 3.07vw, 21px); }
   .cue span { border: 1.6px solid white; border-radius: 50%; width: 2.65em; height: 2.65em; display: grid; place-items: center; }
   .cue::before { grid-row: 2; content: ''; width: 1px; height: 2.4svh; background: white; margin-bottom: -.5em; }
@@ -183,21 +225,16 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #28226d; outline-off
   .chip { --x: 50%; --y: 73.5%; --w: 30%; }
 }
 @media (max-width: 720px) and (min-aspect-ratio: 3/5) {
-  .intro { top: 12%; }
-  .intro p { margin: .45em 0 .65em; }
   .cue { bottom: 4%; }
   .cue::before { height: 1.3svh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pill { transition: none; }
+  .explore { transition: none; }
   .azze-wave { animation: none; }
   .azze-wave-sweep { display: none; }
 }
 
 html { scrollbar-width: none; }
-@media (max-width: 720px) {
-  .pill { min-height: 44px; }
-}
 
 /* The original stand stays hidden in the static fallback as well. */
 .azze-object .azze-pedestal, .azze-object .azze-contact, .azze-object .azze-reflection { display: none; }

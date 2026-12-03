@@ -5,11 +5,10 @@ const passage = document.querySelector('.azze-passage');
 const emblem = art.querySelector('.azze-object');
 const descentFallback = emblem.querySelector('.azze-descent-fallback');
 const track = document.querySelector('.scroll-track');
-const intro = document.querySelector('.intro');
+const explore = document.querySelector('.explore');
 const cue = document.querySelector('.cue');
 const wave = document.querySelector('.wave');
 const back = document.querySelector('.back');
-const menu = document.querySelector('.menu');
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -31,7 +30,7 @@ function render(time) {
   const moved = progress !== lastProgress;
   if (moved) {
     const opacity = 1 - clamp(progress / .38);
-    for (const item of [intro, cue]) {
+    for (const item of [explore, cue]) {
       item.inert = opacity === 0;
       item.style.opacity = opacity;
       item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
@@ -99,21 +98,10 @@ document.addEventListener('click', event => {
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const approach = link.hash === '#processor';
-  const fromMenu = menu.contains(link);
-  menu.open = false;
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   scrollTo({ top: approach ? track.offsetHeight : 0, behavior: motion.matches ? 'instant' : 'smooth' });
   if (approach) processor.focus({ preventScroll: true });
-  else if (fromMenu || link === back) document.querySelector('.brand').focus({ preventScroll: true });
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.open) {
-    menu.open = false;
-    menu.querySelector('summary').focus();
-  }
-});
-document.addEventListener('pointerdown', event => {
-  if (!menu.contains(event.target)) menu.open = false;
+  else if (link === back) document.querySelector('.brand').focus({ preventScroll: true });
 });
 if (location.hash === '#processor') scrollTo(0, track.offsetHeight);
 schedule();

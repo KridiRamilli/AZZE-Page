@@ -199,10 +199,23 @@ function emblemLight(parent, pixelRatio) {
   material.onBeforeCompile = shader => {
     shader.uniforms.clock = clock;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 glyphPosition;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nglyphPosition=position;');
+      .replace('#include <common>', '#include <common>\nattribute float middleStroke;\nvarying float vMiddleStroke;\nvarying vec3 glyphPosition;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nglyphPosition=position;\nvMiddleStroke=middleStroke;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 glyphPosition;\nuniform float clock;\n' + logoPalette)
+      .replace('#include <common>', `
+        #include <common>
+        varying float vMiddleStroke;
+        varying vec3 glyphPosition;
+        uniform float clock;
+        ${logoPalette}
+
+        vec2 glassReflection(vec2 p, vec2 center, vec2 axis, vec2 spread) {
+          vec2 offset=p-center;
+          vec2 ellipse=vec2(dot(offset,axis),dot(offset,vec2(-axis.y,axis.x)))/spread;
+          vec2 distanceSquared=ellipse*ellipse;
+          return exp(-vec2(dot(distanceSquared,vec2(1.)),dot(distanceSquared,vec2(2.8,3.9))));
+        }
+      `)
       .replace('#include <color_fragment>', `
         #include <color_fragment>
         vec2 p=vec2(glyphPosition.x/3.57+.5,(glyphPosition.y-.51)/3.105);
@@ -214,7 +227,7 @@ function emblemLight(parent, pixelRatio) {
         diffuseColor.rgb*=ink;
       `)
       .replace('#include <opaque_fragment>', `
-        float rim=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.);
+        float grazing=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);
         float uplift=exp(-p.y*4.1);
         float sideDepth=1.-smoothstep(.04,.24,glyphPosition.z);
         outgoingLight*=mix(vec3(1.),ink,.31)*(1.-sideDepth*.13);
@@ -224,18 +237,42 @@ function emblemLight(parent, pixelRatio) {
         outgoingLight+=footLight*uplift*.91;
         outgoingLight+=mix(ink,vec3(.60,.83,1.),.28)*centerGlow*exp(-p.y*2.1)*.42;
         outgoingLight+=vec3(.74,.85,1.)*(broadReflection*.34+lowerReflection*.18);
-        float edgeRoll=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),.8);
+        float edgeRoll=pow(grazing,.8);
         float edgeLight=edgeRoll*(.65+.35*uplift);
-        outgoingLight+=mix(ink,vec3(.88,.98,1.),.82)*edgeLight*1.55;
+        outgoingLight+=mix(ink,vec3(.88,.98,1.),.82)*edgeLight*1.55*(1.-.30*vMiddleStroke);
         float crownX=(p.x-.5)*6.4;
         float crown=smoothstep(.76,1.015,p.y)*exp(-crownX*crownX);
         vec3 crownLight=mix(vec3(.96,.76,1.),vec3(.74,.98,1.),smoothstep(.39,.61,p.x));
         outgoingLight+=crownLight*crown*(.35+1.14*edgeRoll);
-        diffuseColor.a=clamp(.68+.26*edgeRoll+.05*broadReflection,0.,.96);
+        float ribbonX=(p.x-.45-.13*sin(p.y*4.5))*6.;
+        float ribbonLight=exp(-ribbonX*ribbonX);
+        vec3 lilacFill=vec3(.43,.24,1.);
+        outgoingLight+=vMiddleStroke*lilacFill*(.14+.22*ribbonLight+.20*uplift+.10*broadReflection);
+        diffuseColor.a=clamp(.68+.26*edgeRoll+.05*broadReflection+.035*vMiddleStroke,0.,.96);
         #include <opaque_fragment>
+      `)
+      .replace('#include <tonemapping_fragment>', `
+        #include <tonemapping_fragment>
+        // Each reflection follows a short stretch of the front bevel.
+        if (vMiddleStroke>.5) {
+          vec2 crownSpot=glassReflection(p,vec2(.447,.941),vec2(.47,.88),vec2(.096,.040));
+          vec2 tipSpot=glassReflection(p,vec2(.402,.514),vec2(.46,.89),vec2(.082,.036));
+          vec2 diagonalSpot=glassReflection(p,vec2(.434,.326),vec2(.43,.90),vec2(.122,.044));
+          vec2 footSpot=glassReflection(p,vec2(.659,-.017),vec2(.999,.04),vec2(.086,.040));
+          vec2 roseReflection=max(tipSpot*.95,diagonalSpot);
+          vec2 coolReflection=max(crownSpot,footSpot*.96);
+          float frontGlass=smoothstep(.025,.19,glyphPosition.z);
+          vec2 reflection=max(roseReflection,coolReflection)*frontGlass;
+          float bevelSpecular=.58+.42*smoothstep(.035,.54,grazing);
+          vec3 tint=mix(vec3(1.,.48,.86),vec3(.57,.67,1.),smoothstep(.43,.62,p.x));
+          vec3 pearl=mix(tint,vec3(1.),.86);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,tint,reflection.x*.62);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,pearl,reflection.y*.95*bevelSpecular);
+          gl_FragColor.a=mix(gl_FragColor.a,.97,reflection.x*.46);
+        }
       `);
   };
-  for (const contour of outline.contours) {
+  for (const [index, contour] of outline.contours.entries()) {
     const corners=contour.map(point=>new THREE.Vector2(...coordinates(point)));
     const shape=new THREE.Shape();
     corners.forEach((corner,index)=>{
@@ -258,6 +295,8 @@ function emblemLight(parent, pixelRatio) {
     raw.dispose();
     geometry.computeVertexNormals();
     geometry.translate(0,0,-.27);
+    const middleStroke = new Float32Array(geometry.attributes.position.count).fill(index === 1 ? 1 : 0);
+    geometry.setAttribute('middleStroke', new THREE.BufferAttribute(middleStroke, 1));
     mesh(parent,geometry,material);
 
   }
@@ -309,6 +348,7 @@ function createEmblemSparkles(parent, pixelRatio) {
   });
   const circuitLength = routes.reduce((sum, route) => sum + route.length, 0);
   const cycleSeconds = 12;
+  const sparkleSpan = 1.26;
   // The three lanes share the route and speed. Uneven spacing, cross-track
   // offsets, and sizes soften the lanes into one group of moving glints.
   const glints = [
@@ -323,11 +363,14 @@ function createEmblemSparkles(parent, pixelRatio) {
     [.223,.066,.76],[.259,.113,1.09],[.297,.079,.82],[.339,.104,.97],
   ];
   const positions = new THREE.Float32BufferAttribute(new Float32Array(glints.length * 3), 3);
+  const headings = new THREE.Float32BufferAttribute(new Float32Array(glints.length * 3), 3);
   const intensities = new THREE.Float32BufferAttribute(new Float32Array(glints.length), 1);
   positions.setUsage(THREE.DynamicDrawUsage);
+  headings.setUsage(THREE.DynamicDrawUsage);
   intensities.setUsage(THREE.DynamicDrawUsage);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', positions);
+  geometry.setAttribute('heading', headings);
   geometry.setAttribute('intensity', intensities);
   geometry.setAttribute('glintSize', new THREE.Float32BufferAttribute(glints.map(([, , size]) => size), 1));
 
@@ -337,8 +380,10 @@ function createEmblemSparkles(parent, pixelRatio) {
     vertexShader: `
       uniform float pixelRatio;
       attribute float intensity, glintSize;
+      attribute vec3 heading;
       varying float light;
       varying vec3 tint;
+      varying vec2 direction;
       void main() {
         light=intensity;
         float x=position.x/3.57+.5;
@@ -346,20 +391,27 @@ function createEmblemSparkles(parent, pixelRatio) {
         tint=mix(tint,vec3(.56,.92,1.),smoothstep(.57,.91,x));
         vec4 p=modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*p;
-        gl_PointSize=clamp((92.+20.*intensity)*glintSize/max(.5,-p.z),4.5,14.)*pixelRatio;
+        vec2 screenHeading=(modelViewMatrix*vec4(heading,0.)).xy;
+        direction=normalize(vec2(screenHeading.x,-screenHeading.y)+vec2(.00001,0.));
+        gl_PointSize=clamp((106.+25.*intensity)*glintSize/max(.5,-p.z),4.5,16.)*pixelRatio;
       }
     `,
     fragmentShader: `
       varying float light;
       varying vec3 tint;
+      varying vec2 direction;
       void main() {
         vec2 p=(gl_PointCoord-.5)*2.;
         float radius=length(p);
-        float center=1.-smoothstep(.075,.26,radius);
-        float ray=(1.-smoothstep(.025,.12,min(abs(p.x),abs(p.y))))
+        float along=dot(p,direction);
+        float across=dot(p,vec2(-direction.y,direction.x));
+        float center=1.-smoothstep(.07,.24,radius);
+        float ray=(1.-smoothstep(.025,.11,min(abs(along),abs(across))))
           *(1.-smoothstep(.11,.79,radius));
+        float tail=(1.-smoothstep(.018,.12,abs(across)))
+          *smoothstep(-.98,-.17,along)*(1.-smoothstep(-.08,.12,along));
         float glow=exp(-5.4*dot(p,p))*(1.-smoothstep(.58,1.,radius));
-        float opacity=min(1.,center*.83+ray*.55+glow*.31)*light;
+        float opacity=min(1.,center*.91+ray*.56+tail*.53+glow*.37)*light;
         gl_FragColor=vec4(mix(tint,vec3(1.),center),opacity);
         #include <colorspace_fragment>
       }
@@ -392,7 +444,7 @@ function createEmblemSparkles(parent, pixelRatio) {
     const phase = (time % cycleSeconds) / cycleSeconds;
     for (let i = 0; i < glints.length; i++) {
       const [offset, lateral] = glints[i];
-      let distance = ((phase + offset) % 1) * circuitLength;
+      let distance = ((phase + offset * sparkleSpan) % 1) * circuitLength;
       let strokeIndex = 0;
       while (strokeIndex < routes.length - 1 && distance >= routes[strokeIndex].length) {
         distance -= routes[strokeIndex++].length;
@@ -403,12 +455,14 @@ function createEmblemSparkles(parent, pixelRatio) {
       curve.getTangentAt(progress, tangent);
       const lane = fitLane(edges, -tangent.y, tangent.x, lateral);
       positions.setXYZ(i, point.x - tangent.y * lane, point.y + tangent.x * lane, point.z);
+      headings.setXYZ(i, tangent.x, tangent.y, tangent.z);
       const edge = Math.min(distance, length - distance);
       const fade = THREE.MathUtils.smoothstep(edge, 0, .17);
-      const shimmer = .86 + .14 * Math.sin(time * 1.8 + i * 2.1);
+      const shimmer = .91 + .09 * Math.sin(time * 1.8 + i * 2.1);
       intensities.setX(i, fade * shimmer);
     }
     positions.needsUpdate = true;
+    headings.needsUpdate = true;
     intensities.needsUpdate = true;
   }
   update(0);
