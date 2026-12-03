@@ -6,8 +6,7 @@ const emblem = art.querySelector('.azze-object');
 const descentFallback = emblem.querySelector('.azze-descent-fallback');
 const track = document.querySelector('.scroll-track');
 const explore = document.querySelector('.explore');
-const cue = document.querySelector('.cue');
-const wave = document.querySelector('.wave');
+const mobileActions = document.querySelector('.mobile-actions');
 const back = document.querySelector('.back');
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,13 +29,13 @@ function render(time) {
   const moved = progress !== lastProgress;
   if (moved) {
     const opacity = 1 - clamp(progress / .38);
-    for (const item of [explore, cue]) {
+    for (const item of [explore, mobileActions]) {
       item.inert = opacity === 0;
       item.style.opacity = opacity;
       item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
     }
     back.hidden = progress < .9;
-    wave.style.opacity = opacity;
+    viewport.style.setProperty('--hero-reveal', opacity);
     lastProgress = progress;
   }
 
