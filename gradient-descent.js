@@ -100,6 +100,7 @@ export function createGradientDescent(parent) {
   group.add(plot);
   const textures=[];
   const clock={value:0};
+  const closeUp={value:0};
   const layerRanges=[[0,1/3],[.17,2/3],[.48,.91],[.68,1]];
 
   function terrainGeometry(start,end,layer) {
@@ -150,7 +151,7 @@ export function createGradientDescent(parent) {
       gl_Position=projectionMatrix*mv;
     }`;
   const fragmentShader=`
-    uniform float opacity, edgeStrength, minimumV, minimumU, pathStart, clock;
+    uniform float opacity, edgeStrength, minimumV, minimumU, pathStart, clock, closeUp;
     varying vec2 q;
     varying float layerDepth, distanceToPath;
     varying vec3 viewNormal, viewPosition;
@@ -224,12 +225,12 @@ export function createGradientDescent(parent) {
       float transmission=opacity+interior*.13+sheetLight+sheen*.025;
       float reflection=pool*.12+crest*.27+crestCore*.41+rim*.24+cyanWash*.21+frontRoll*.12;
       float a=(transmission+reflection+bankLight+contactLight)*ends*boundary*softFront*layerFade;
-      gl_FragColor=vec4(color,a);
+      gl_FragColor=vec4(color,a*mix(1.,.28,closeUp));
       #include <colorspace_fragment>
     }`;
   const addLayer=(start,end,index,opacity,edgeStrength)=>{
     const mesh=new THREE.Mesh(terrainGeometry(start,end,index),new THREE.ShaderMaterial({
-      uniforms:{clock,phase:{value:index*.83},opacity:{value:opacity},edgeStrength:{value:edgeStrength},minimumV:{value:minimumV},minimumU:{value:minimumU},pathStart:{value:pathStartU}},
+      uniforms:{clock,closeUp,phase:{value:index*.83},opacity:{value:opacity},edgeStrength:{value:edgeStrength},minimumV:{value:minimumV},minimumU:{value:minimumU},pathStart:{value:pathStartU}},
       vertexShader,fragmentShader,transparent:true,depthWrite:false,side:THREE.DoubleSide,
     }));
     mesh.name=index===0?'descent-base':`descent-layer-${index}`;
@@ -364,11 +365,20 @@ export function createGradientDescent(parent) {
   const caption = 'AI Built for the Real World!';
   const desktopCaption = label(caption,810,575,212,27,true);
   const mobileCaption = label(caption,810,570,212,27,false,true);
-  line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8,group).renderOrder=2;
+  const captionLeader = line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8,group);
+  captionLeader.name = 'descent-caption-leader';
+  captionLeader.renderOrder = 2;
   return {
     group,
     getMinimumPosition: motion.getMinimumPosition,
-    update(time){clock.value=time;motion.update(time);},
+    getMinimumRadius: motion.getMinimumRadius,
+    update(time, steady = 0) {
+      clock.value = time;
+      closeUp.value = steady;
+      captionLeader.material.opacity = .8 * (1 - steady);
+      captionLeader.visible = steady < 1;
+      motion.update(time, steady);
+    },
     resize(screenAspect, viewportWidth = Infinity) {
       const portrait = screenAspect < 1;
       const mobile = viewportWidth <= 720;

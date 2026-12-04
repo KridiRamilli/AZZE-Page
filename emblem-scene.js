@@ -502,55 +502,6 @@ function projectionLight(parent) {
   }
 }
 
-function passage(parent, pixelRatio) {
-  const count = 1650;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-  const seeds = [];
-  const sequence = i => (Math.sin(i * 19.831 + 9.4) * 42805.867) % 1;
-  for (let i = 0; i < count; i++) {
-    seeds.push(Math.abs(sequence(i)), Math.abs(sequence(i + 213)), Math.abs(sequence(i + 639)));
-  }
-  geometry.setAttribute('seed', new THREE.Float32BufferAttribute(seeds, 3));
-  const material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: { clock: { value: 0 }, strength: { value: 0 }, density: { value: pixelRatio } },
-    vertexShader: [
-      'uniform float clock,density;',
-      'attribute vec3 seed;',
-      'varying float kind, fade;',
-      'void main(){',
-      'float t=fract(seed.x-clock*(.051+seed.z*.027));',
-      'float z=-.40-t*41.0;',
-      'float angle=seed.y*6.283185+z*.27+(seed.z-.5)*.62;',
-      'float r=.30+pow(seed.z,.7)*1.63;',
-      'vec3 p=vec3(cos(angle)*r*1.19+.17*sin(z*.29),sin(angle)*r+.10*cos(z*.33),z);',
-      'vec4 v=modelViewMatrix*vec4(p,1.0);',
-      'gl_Position=projectionMatrix*v;',
-      'gl_PointSize=clamp(37.0/max(.20,-v.z),1.0,13.0)*density;',
-      'fade=smoothstep(0.0,.085,t)*(1.0-smoothstep(.77,1.0,t));',
-      'kind=seed.y;',
-      '}',
-    ].join('\n'),
-    fragmentShader: [
-      'uniform float strength;',
-      'varying float kind, fade;',
-      'void main(){',
-      'float d=length(gl_PointCoord-.5);',
-      'float a=(1.0-smoothstep(.06,.5,d))*fade*strength;',
-      'vec3 glow=mix(vec3(.75,.36,.94),vec3(.35,.86,1.0),kind);',
-      'gl_FragColor=vec4(mix(glow,vec3(.98,.97,1.),1.0-smoothstep(.08,.25,d)),a);',
-      '#include <colorspace_fragment>',
-      '}',
-    ].join('\n'),
-  });
-  const cloud = new THREE.Points(geometry, material);
-  cloud.frustumCulled = false;
-  cloud.renderOrder = 2;
-  parent.add(cloud);
-  return { cloud, ...material.uniforms };
-}
-
 export async function createEmblemScene(host) {
   const canvas = document.createElement('canvas');
   canvas.className = 'emblem-canvas';
@@ -596,53 +547,54 @@ export async function createEmblemScene(host) {
   const descent = createGradientDescent(scene);
   const hologram = emblemLight(scene, pixelRatio);
   projectionLight(scene);
-  const innerFlow = passage(scene, pixelRatio);
   const camera = new THREE.PerspectiveCamera(34, 1, .025, 110);
   const initial = new THREE.Vector3();
   const stillAim = new THREE.Vector3();
   const minimum = new THREE.Vector3();
-  const enter = new THREE.Vector3();
+  const closeUp = new THREE.Vector3();
+  const closeUpDirection = new THREE.Vector3(0, .34, 1.22).normalize();
   const aim = new THREE.Vector3();
+  const focalRatio = 1 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  let closeUpOffset = 0;
+  let closeUpDistance = 0;
+  let portalDistance = 0;
 
-  function resize(width, height, renderHeight = height) {
+  function resize(width, height, renderHeight, sphere) {
     if (!width || !height) return;
-    camera.aspect = width / height;
-    if (renderHeight === height) camera.clearViewOffset();
-    // Extend the render below the original frame as mobile toolbars retract.
-    else camera.setViewOffset(width, height, 0, 0, width, renderHeight);
+    // Keep the small-viewport frame as the browser reveals more of the canvas.
+    camera.setViewOffset(width, height, 0, 0, width, renderHeight);
+    closeUpOffset = height / 2 - sphere.y;
     descent.resize(camera.aspect, width);
     descent.getMinimumPosition(minimum);
-    enter.copy(minimum);
-    enter.y += .34;
-    enter.z += 1.22;
-    innerFlow.cloud.position.copy(minimum);
+    const minimumRadius = descent.getMinimumRadius();
+    closeUpDistance = minimumRadius * Math.hypot(1, height * focalRatio / sphere.radius);
+    portalDistance = Math.max(minimumRadius * 1.12 + camera.near, closeUpDistance * .11);
+    closeUp.copy(minimum).addScaledVector(closeUpDirection, closeUpDistance);
     const span = Math.max(6.55, 5.17 / (camera.aspect * .89));
     const focus = 1.53 + (span - 6.55) * .115;
-    const distance = span / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    const distance = span * focalRatio;
     initial.set(0, focus + distance * .075, distance);
     stillAim.set(0, focus, 0);
     renderer.setSize(width, renderHeight, false);
   }
 
-  function render(progress, time) {
-    const toward = THREE.MathUtils.smoothstep(progress, 0, .57);
-    const through = THREE.MathUtils.smoothstep(progress, .57, 1);
-    if (through > 0) {
-      camera.position.copy(minimum);
-      camera.position.y = THREE.MathUtils.lerp(enter.y, minimum.y, through);
-      camera.position.z = THREE.MathUtils.lerp(enter.z, minimum.z - 12.2, through);
-    } else {
-      camera.position.copy(initial).lerp(enter, toward);
+  function render(progress, time, portal = 0) {
+    const toward = THREE.MathUtils.smoothstep(progress, 0, 1);
+    camera.position.copy(initial).lerp(closeUp, toward);
+    if (portal > 0) {
+      const distance = closeUpDistance * (portalDistance / closeUpDistance) ** portal;
+      camera.position.copy(minimum).addScaledVector(closeUpDirection, distance);
     }
-    aim.copy(stillAim).lerp(minimum, THREE.MathUtils.smoothstep(progress, 0, .40));
-    // Look past the marker once the camera begins to enter it.
-    aim.z -= 24 * through;
+    aim.copy(stillAim).lerp(minimum, THREE.MathUtils.smoothstep(progress, 0, .70));
     camera.lookAt(aim);
+    const offset = closeUpOffset * toward;
+    if (camera.view.offsetY !== offset) {
+      camera.view.offsetY = offset;
+      camera.updateProjectionMatrix();
+    }
     hologram.clock.value = time;
     hologram.updateSparkles(time);
-    descent.update(time);
-    innerFlow.clock.value = time;
-    innerFlow.strength.value = THREE.MathUtils.smoothstep(progress, .57, .83);
+    descent.update(time, THREE.MathUtils.smoothstep(progress, .80, 1));
     renderer.render(scene, camera);
   }
 

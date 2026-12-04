@@ -8,10 +8,12 @@
   <meta name="description" content="Explore the AZZE AI research laboratory.">
   <link rel="icon" href="./brand/logoicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./perception.css">
   <title>AZZE — AI Built for the Real World</title>
 </head>
 <body>
   <main id="home">
+    <div class="journey">
     <div class="viewport">
       <div class="floor" aria-hidden="true"></div>
       <svg class="wave" viewBox="0 0 941 300" preserveAspectRatio="none" aria-hidden="true">
@@ -40,7 +42,8 @@
         <path class="wave-light wave-light-blue" d="M0 300C175 264 334 243 516 193C657 156 787 39 941 8" stroke="url(#wave-blue-light)"/>
       </svg>
       <div class="lab" id="lab" aria-hidden="true">
-        <div class="azze-passage"></div>
+        <div class="close-up-backdrop"></div>
+        <div class="close-up-fallback"><span></span></div>
         <div class="lab-art emblem-only" id="lab-art">
           <div class="azze-object">
             <img class="azze-descent-fallback" src="./assets/gradient-descent.svg" alt="">
@@ -82,23 +85,208 @@
         <nav id="mobile-menu" class="mobile-menu" popover aria-label="Mobile navigation">
           <a href="#home">Home</a>
           <a href="#processor">Explore AZZE</a>
-          <a href="./world.html?view=products">Our Products</a>
+          <a href="#products">Our Products</a>
         </nav>
       </header>
-      <a class="mobile-explore" href="#processor">Explore AZZE</a>
+      <a class="mobile-explore explore-pill" href="#processor">Explore AZZE</a>
       <a class="cue" href="#processor" aria-label="Scroll to discover">
-        <svg width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
+        <svg class="scroll-chevrons" width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
           <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m2 2 10 10L22 2"/>
             <path d="m2 12 10 10 10-10"/>
           </g>
         </svg>
       </a>
-      <a class="back" href="#home" hidden><span aria-hidden="true">↑</span> Back to lab</a>
-      <h2 id="processor" class="visually-hidden" tabindex="-1">Gradient Descent</h2>
+      <section class="everything" aria-labelledby="everything-heading" hidden>
+        <h2 id="everything-heading">Everything <span>AI</span></h2>
+        <p class="everything-messages">
+          <span>We research.</span>
+          <span>We build.</span>
+          <span>We train.</span>
+          <span>We deploy.</span>
+        </p>
+        <svg class="everything-leads" fill="none" aria-hidden="true">
+          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
+          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
+          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
+          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
+        </svg>
+        <div class="everything-actions">
+          <a class="journey-next explore-pill" href="#products">Explore</a>
+          <svg class="scroll-chevrons" width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m2 2 10 10L22 2"/>
+              <path d="m2 12 10 10 10-10"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <div class="sphere-portal" aria-hidden="true"></div>
+      <span id="processor" class="visually-hidden" tabindex="-1">Everything AI</span>
     </div>
     <div class="scroll-track" aria-hidden="true"></div>
+    </div>
+    <section class="perception" id="products" aria-labelledby="perception-heading" aria-describedby="perception-description" tabindex="-1">
+      <div class="perception-stage">
+        <div class="perception-push">
+        <div class="perception-panorama" aria-hidden="true">
+          <img src="./assets/azze-vision-plaza.jpg" width="1672" height="941" alt="" loading="lazy" decoding="async">
+          <svg class="perception-effects" viewBox="0 0 1672 941">
+            <defs>
+              <linearGradient id="vision-fan" x2="1" y1=".35" y2=".65">
+                <stop stop-color="#6edbff" stop-opacity=".7"/>
+                <stop offset="1" stop-color="#4bbaff" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="vision-heat">
+                <stop stop-color="#ff354b" stop-opacity=".93"/>
+                <stop offset=".23" stop-color="#ff61a2" stop-opacity=".9"/>
+                <stop offset=".51" stop-color="#ffe44b" stop-opacity=".79"/>
+                <stop offset=".74" stop-color="#7cff9e" stop-opacity=".52"/>
+                <stop offset=".91" stop-color="#38d4fa" stop-opacity=".25"/>
+                <stop offset="1" stop-color="#2d85f7" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="vision-aisle">
+                <path d="M851 551 918 550 1034 612 771 625Z"/>
+              </clipPath>
+              <filter id="vision-reflection" x="-15%" y="-45%" width="130%" height="190%" color-interpolation-filters="sRGB">
+                <feGaussianBlur stdDeviation="7 11"/>
+              </filter>
+              <path id="vision-warm-route" pathLength="1" d="M-12 793C113 775 292 754 525 719 655 702 757 700 730 674"/>
+              <path id="vision-blue-route" pathLength="1" d="M1675 940C1636 868 1569 818 1416 773 1276 728 1101 725 970 699 876 680 899 656 1091 633"/>
+              <symbol id="vision-detection" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect x="1" y="1" width="98" height="98" rx="2.8" fill="currentColor" fill-opacity=".04" stroke-opacity=".38" vector-effect="non-scaling-stroke"/>
+                <path d="M1 13V4Q1 1 4 1H14M86 1H96Q99 1 99 4V13M99 87V96Q99 99 96 99H86M14 99H4Q1 99 1 96V87" fill="none" vector-effect="non-scaling-stroke"/>
+              </symbol>
+            </defs>
+            <g class="perception-optics-fallback">
+              <path fill="url(#vision-fan)" d="M539 307Q680 315 823 351L773 406Q664 348 539 315Z"/>
+              <g fill="none" stroke="#49a4ff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 9">
+                <path opacity=".8" d="M-20 108C147 110 183 242 383 235M1091 305C1210 252 1306 288 1405 205S1523 88 1695 68"/>
+                <path opacity=".62" d="M-20 96C147 104 188 233 383 235M1091 314C1210 250 1306 304 1408 216S1524 99 1695 81"/>
+                <path opacity=".42" d="M-20 84C147 96 196 224 383 235M1091 325C1210 262 1306 318 1413 228S1525 112 1695 94"/>
+                <path opacity=".24" d="M-20 72C147 89 201 217 383 235M1091 334C1210 273 1306 330 1415 238S1527 126 1695 107"/>
+              </g>
+            </g>
+            <g class="vision-signal vision-restaurant">
+              <g class="vision-detections" color="#64f0ff">
+                <use href="#vision-detection" x="189" y="518" width="97" height="195"/>
+                <use href="#vision-detection" x="383" y="562" width="156" height="128" color="#9cff79"/>
+              </g>
+              <g class="vision-readout" color="#64f0ff" transform="translate(189 488)">
+                <rect width="184" height="27" rx="4"/>
+                <circle cx="12" cy="13.5" r="2.5"/>
+                <text x="22" y="19.5">Staff approaching</text>
+              </g>
+              <g class="vision-readout" color="#9cff79" transform="translate(383 532)">
+                <rect width="105" height="27" rx="4"/>
+                <circle cx="12" cy="13.5" r="2.5"/>
+                <text x="22" y="19.5">Table full</text>
+              </g>
+            </g>
+            <g class="vision-signal vision-store">
+              <g clip-path="url(#vision-aisle)" class="vision-heatmap">
+                <ellipse cx="889" cy="597" rx="121" ry="28" fill="url(#vision-heat)"/>
+                <ellipse cx="887" cy="580" rx="65" ry="21" fill="url(#vision-heat)" opacity=".9"/>
+                <ellipse cx="880" cy="563" rx="30" ry="13" fill="url(#vision-heat)" opacity=".68"/>
+              </g>
+              <g class="vision-detections" color="#77eaff">
+                <use href="#vision-detection" x="723" y="466" width="74" height="158"/>
+                <use href="#vision-detection" x="850" y="508" width="24" height="52"/>
+                <use href="#vision-detection" x="892" y="507" width="29" height="54"/>
+              </g>
+              <g class="vision-readout" color="#77eaff" transform="translate(723 436)">
+                <rect width="196" height="27" rx="4"/>
+                <circle cx="12" cy="13.5" r="2.5"/>
+                <text x="22" y="19.5">Customer entering</text>
+              </g>
+              <g class="vision-readout" color="#77eaff" transform="translate(850 478)">
+                <rect width="198" height="27" rx="4"/>
+                <circle cx="12" cy="13.5" r="2.5"/>
+                <text x="22" y="19.5">2 shoppers in aisle</text>
+              </g>
+            </g>
+            <g class="vision-signal vision-warehouse">
+              <path class="vision-safety" d="M1206 646 1390 609 1649 610 1672 669 1542 695Z" fill="#ffc654" fill-opacity=".055" stroke="#ffce59" stroke-width="1.8"/>
+              <g class="vision-detections" color="#55ddff">
+                <use href="#vision-detection" x="1375" y="477" width="125" height="139"/>
+                <use href="#vision-detection" x="1566" y="498" width="64" height="154"/>
+              </g>
+              <g class="vision-readout" color="#55ddff" transform="translate(1375 447)">
+                <rect width="158" height="27" rx="4"/>
+                <circle cx="12" cy="13.5" r="2.5"/>
+                <text x="22" y="19.5">Forklift moving</text>
+              </g>
+              <g class="vision-readout" color="#55ddff" transform="translate(1454 655)">
+                <rect width="176" height="27" rx="4"/>
+                <circle cx="12" cy="13.5" r="2.5"/>
+                <text x="22" y="19.5">Worker detected</text>
+              </g>
+            </g>
+            <g class="vision-route vision-route-warm">
+              <use href="#vision-warm-route" class="vision-glint-reflection"/>
+              <use href="#vision-warm-route" class="vision-glint"/>
+            </g>
+            <g class="vision-route vision-route-blue">
+              <use href="#vision-blue-route" class="vision-glint-reflection"/>
+              <use href="#vision-blue-route" class="vision-glint"/>
+            </g>
+          </svg>
+        </div>
+        </div>
+        <div class="perception-copy">
+          <p>01 — Perception</p>
+          <h2 id="perception-heading">We See.</h2>
+          <p id="perception-description" class="visually-hidden">The AZZE Vision demo shows an occupied table and approaching staff, customers entering and moving through a store, and workers and moving equipment in a warehouse.</p>
+        </div>
+        <div class="vision-product">
+          <h3 class="vision-product-name">AZZE Vision</h3>
+          <ul class="vision-capabilities" role="list" aria-label="AZZE Vision capabilities">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/>
+                <circle cx="12" cy="12" r="3.2"/>
+              </svg>
+              Detects
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/>
+              </svg>
+              Tracks
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 20v-5h3v5Zm5 0v-8h3v8Zm5 0V8h3v12Zm5 0V3h3v17Z"/>
+              </svg>
+              Measures
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3V2m-2 19a2 2 0 0 0 4 0M6 10a6 6 0 0 1 12 0c0 4 1.2 5.7 2.5 7v1h-17v-1C4.8 15.7 6 14 6 10Z"/>
+              </svg>
+              Alerts
+            </li>
+          </ul>
+        </div>
+        <div class="perception-arrival" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="products" aria-labelledby="products-heading">
+      <div class="products-content">
+        <h2 id="products-heading">The AZZE Journey</h2>
+        <ul class="product-list" aria-label="AZZE products">
+          <li><span>We See.</span><strong>AZZE Vision</strong></li>
+          <li><span>We Understand.</span><strong>AZZE ALM</strong></li>
+          <li><span>We Connect.</span><strong>AZZE RAG</strong></li>
+          <li><span>We Act.</span><strong>LifeRoute AI</strong></li>
+          <li><span>We Create.</span><strong>AZZE Clip</strong></li>
+          <li><span>We Educate.</span><strong>AZZE Smart Board</strong></li>
+        </ul>
+        <a class="products-link" href="./world.html?view=products">Explore AZZE Vision <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
   </main>
   <script type="module" src="./site.js"></script>
+  <script type="module" src="./perception.js"></script>
 </body>
 </html>

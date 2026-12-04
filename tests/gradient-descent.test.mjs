@@ -259,3 +259,32 @@ test('time zero provides deterministic static reduced-motion state after animati
   assert.deepEqual(nodes.map(node => group.getObjectByName(`${node.name}-halo`).material.opacity), haloOpacities);
   matching(group, /^descent-(?:base|layer-\d+)$/).forEach(layer => assert.equal(layer.material.uniforms.clock.value, 0));
 });
+
+test('the close-up holds the sphere glow and stops the traveling light and ripples until returning', t => {
+  const { component, group } = fixture(t);
+  component.resize(390 / 844, 390);
+  const position = component.getMinimumPosition(new THREE.Vector3()).clone();
+  const radius = component.getMinimumRadius();
+  const minimum = group.getObjectByName('descent-node-6');
+  const halo = group.getObjectByName('descent-node-6-halo');
+  const traveler = group.getObjectByName('descent-traveler');
+  const captionLeader = group.getObjectByName('descent-caption-leader');
+  const ripples = matching(group, /^descent-(?:arrival|ambient)-ripple-/);
+
+  assert(Math.abs(radius - .041 * .78) < 1e-9);
+  component.update(10.6, 1);
+  const steady = [minimum.material.opacity, halo.material.opacity, ...halo.scale.toArray()];
+  assert(steady[0] > .95);
+  assert.equal(traveler.material.opacity, 0);
+  assert.equal(captionLeader.visible, false);
+  assert(ripples.every(ripple => !ripple.visible));
+
+  component.update(14.1, 1);
+  assert.deepEqual([minimum.material.opacity, halo.material.opacity, ...halo.scale.toArray()], steady);
+  assert.deepEqual(component.getMinimumPosition(new THREE.Vector3()).toArray(), position.toArray());
+
+  component.update(10.6);
+  assert(traveler.material.opacity > 0);
+  assert.equal(captionLeader.visible, true);
+  assert(ripples.some(ripple => ripple.visible));
+});

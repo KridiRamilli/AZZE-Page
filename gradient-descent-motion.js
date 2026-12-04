@@ -22,13 +22,14 @@ export function createDescentMotion({
   const cyan = new THREE.Color('#adffff');
   const planeNormal = new THREE.Vector3(0, 0, 1);
   const coreGeometry = new THREE.SphereGeometry(1, 20, 12);
+  const minimumGeometry = new THREE.SphereGeometry(1, 72, 48);
   const contactGeometry = new THREE.PlaneGeometry(1, 1);
   const glowOptions = {
     map: glowTexture, transparent: true, depthWrite: false, toneMapped: false,
   };
 
-  function createMarker(name, radius, haloSize, color) {
-    const core = new THREE.Mesh(coreGeometry, new THREE.MeshBasicMaterial({
+  function createMarker(name, radius, haloSize, color, geometry = coreGeometry) {
+    const core = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
       color: '#ffffff', transparent: true, opacity: .93,
       depthWrite: false, toneMapped: false,
     }));
@@ -75,11 +76,15 @@ export function createDescentMotion({
   const nodes = NODE_PROGRESS.map((progress, index) => {
     const color = pink.clone().lerp(cyan, progress);
     const radius = descentNodeRadius(index);
-    const marker = createMarker(`descent-node-${index + 1}`, radius, index > 3 ? .28 : .34, color);
+    const marker = createMarker(
+      `descent-node-${index + 1}`, radius, index > 3 ? .28 : .34, color,
+      progress === 1 ? minimumGeometry : coreGeometry,
+    );
     placeMarker(marker, progress);
     return { ...marker, progress };
   });
   const minimum = nodes[nodes.length - 1];
+  const minimumScale = new THREE.Vector3();
 
   const traveler = createMarker('descent-traveler', .021, .15, '#ffffff');
   traveler.core.renderOrder = 7;
@@ -136,9 +141,11 @@ export function createDescentMotion({
     ring.attribute.needsUpdate = true;
   }
 
-  [.032, .071, .12, .18, .23].forEach((radius, index) => {
-    const ring = makeRing(`descent-minimum-contour-${index + 1}`, .35 - index * .057);
+  const contours = [.032, .071, .12, .18, .23].map((radius, index) => {
+    const opacity = .35 - index * .057;
+    const ring = makeRing(`descent-minimum-contour-${index + 1}`, opacity);
     setRadius(ring, radius);
+    return { line: ring.line, opacity };
   });
   const ripples = Array.from({ length: 3 }, (_, index) => {
     const ring = makeRing(`descent-arrival-ripple-${index + 1}`, 0);
@@ -152,13 +159,14 @@ export function createDescentMotion({
     return ring;
   });
 
-  function update(time) {
+  function update(time, steady = 0) {
     const elapsed = Number.isFinite(time) ? Math.max(0, time) : 0;
+    const movement = 1 - steady;
     const phase = elapsed % CYCLE_SECONDS;
     const progress = Math.min(phase / DESCENT_SECONDS, 1);
     const fadeIn = THREE.MathUtils.smoothstep(phase, 0, .22);
     const fadeOut = 1 - THREE.MathUtils.smoothstep(phase, DESCENT_SECONDS + .04, CYCLE_SECONDS);
-    const visibility = fadeIn * fadeOut;
+    const visibility = fadeIn * fadeOut * movement;
     placeMarker(traveler, progress);
     traveler.core.material.opacity = visibility;
     traveler.halo.material.opacity = visibility * .78;
@@ -172,32 +180,37 @@ export function createDescentMotion({
       const delta = phase - pass;
       const afterPass = elapsed >= pass && delta < -CYCLE_SECONDS / 2 ? delta + CYCLE_SECONDS : delta;
       const spread = afterPass < 0 ? .32 : .8;
-      const pulse = Math.exp(-Math.pow(afterPass / spread, 2));
-      node.core.material.opacity = .90 + pulse * .10;
-      node.halo.material.opacity = .37 + pulse * .43;
-      node.contact.material.opacity = .57 + pulse * .33;
+      const pulse = Math.exp(-Math.pow(afterPass / spread, 2)) * movement;
+      const settledGlow = node === minimum ? steady : 0;
+      const presence = node === minimum ? 1 : movement;
+      node.core.material.opacity = (.90 + pulse * .10) * presence + settledGlow * .08;
+      node.halo.material.opacity = (.37 + pulse * .43) * presence + settledGlow * .10;
+      node.contact.material.opacity = (.57 + pulse * .33) * presence + settledGlow * .17;
+      node.shadow.material.opacity = .24 * presence;
       node.halo.scale.setScalar(node.haloSize * (1 + pulse * .18));
     });
 
+    for (const { line, opacity } of contours) line.material.opacity = opacity * (1 + .42 * steady);
+
     ambientRipples.forEach((ring, index) => {
-      ring.line.visible = elapsed > 0;
+      ring.line.visible = elapsed > 0 && movement > 0;
       if (!ring.line.visible) return;
       const t = (elapsed / AMBIENT_RIPPLE_SECONDS + index * .5) % 1;
       setRadius(ring, .026 + .185 * t);
-      ring.line.material.opacity = .27 * Math.sin(Math.PI * t) ** 2;
+      ring.line.material.opacity = .27 * Math.sin(Math.PI * t) ** 2 * movement;
     });
 
     ripples.forEach((ring, index) => {
       const sinceFirstArrival = elapsed - DESCENT_SECONDS - index * .32;
       const age = sinceFirstArrival % CYCLE_SECONDS;
       const duration = 2.65;
-      const active = sinceFirstArrival >= 0 && age < duration;
+      const active = sinceFirstArrival >= 0 && age < duration && movement > 0;
       ring.line.visible = active;
       if (!active) return;
       const t = age / duration;
       const radius = .012 + (MAX_RADIUS - .012) * (1 - Math.pow(1 - t, 1.4));
       setRadius(ring, radius);
-      ring.line.material.opacity = .4 * THREE.MathUtils.smoothstep(t, 0, .08) * Math.pow(1 - t, 1.6);
+      ring.line.material.opacity = .4 * THREE.MathUtils.smoothstep(t, 0, .08) * Math.pow(1 - t, 1.6) * movement;
     });
   }
 
@@ -208,6 +221,9 @@ export function createDescentMotion({
     update,
     getMinimumPosition(target) {
       return minimum.core.getWorldPosition(target);
+    },
+    getMinimumRadius() {
+      return minimum.core.getWorldScale(minimumScale).y;
     },
     setHorizontalScale(scale) {
       // The chart narrows on phones, while the sphere retains its round shape.

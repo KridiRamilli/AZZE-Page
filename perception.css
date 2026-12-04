@@ -1,0 +1,294 @@
+.perception {
+  color: #f7fbff;
+  background: #06162c;
+  view-timeline-name: --perception-entry;
+  --scan-duration: 9s;
+}
+
+.perception-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: 100svh;
+  min-height: 260px;
+  background: radial-gradient(ellipse at 53% 55%, #112d50, #06162c 68%);
+}
+
+.perception-push { position: absolute; inset: 0; transform-origin: 52.5% 62%; }
+
+.perception-panorama {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 177.68svh);
+  aspect-ratio: 1672 / 941;
+  translate: -50% -50%;
+}
+
+.perception-panorama img,
+.perception-panorama canvas,
+.perception-effects {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.perception-effects { z-index: 1; overflow: visible; }
+.perception.has-optics .perception-optics-fallback { visibility: hidden; }
+.perception-optics-fallback { opacity: .83; }
+
+.vision-detections {
+  stroke: currentColor;
+  stroke-width: 1.35;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.vision-detections use { stroke: currentColor; }
+.vision-readout { font-size: 18px; font-weight: 650; }
+.vision-readout rect { fill: #071729ed; stroke: currentColor; stroke-opacity: .68; }
+.vision-readout circle { fill: currentColor; }
+.vision-readout text { fill: #edfbff; }
+.vision-heatmap { mix-blend-mode: screen; opacity: .92; }
+.vision-safety { filter: drop-shadow(0 0 2px #ffbb4d); opacity: .67; }
+
+.vision-route {
+  color: #8cdfff;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: .085 .915;
+  opacity: 0;
+}
+.vision-route-warm { color: #ffd9a6; --glint-delay: -2.7s; }
+.vision-glint { stroke-width: 3; filter: drop-shadow(0 0 5px currentColor); }
+.vision-glint-reflection {
+  stroke-width: 19;
+  translate: 0 12px;
+  opacity: .58;
+  filter: url(#vision-reflection);
+}
+
+.perception-copy {
+  position: absolute;
+  z-index: 2;
+  inset: max(7.8%, calc(env(safe-area-inset-top, 0px) + 12px)) 1rem auto;
+  text-align: center;
+  text-shadow: 0 3px 24px #051b3caa;
+}
+.perception-copy p:first-child {
+  margin: 0 0 .38em;
+  font-size: clamp(.95rem, 2vw, 1.8rem);
+  line-height: 1.18;
+}
+.perception-copy h2 {
+  margin: 0;
+  font-size: clamp(2.7rem, min(6.5vw, 11svh), 7.5rem);
+  font-weight: 450;
+  line-height: .98;
+  letter-spacing: -.026em;
+}
+
+.vision-product {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 max(6%, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  width: min(88%, 29rem);
+  margin-inline: auto;
+  text-align: center;
+}
+.vision-product-name {
+  margin: 0;
+  font-size: clamp(1.35rem, 1rem + 2.4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-shadow: 0 2px 16px #031326;
+}
+.vision-product-name::after {
+  content: '';
+  display: block;
+  width: 62%;
+  height: 9px;
+  margin: .24em auto .6em;
+  background:
+    linear-gradient(90deg, transparent, #2cbaff, #d2fcff 50%, #2cbaff, transparent) center / 100% 1px no-repeat,
+    radial-gradient(ellipse, #7feaffc0, #108bea52 32%, transparent 72%);
+}
+.vision-capabilities {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+  min-height: clamp(2.4rem, 9.4vw, 3.1rem);
+  margin: 0;
+  padding: .45rem .25rem;
+  border: 1px solid #3c87b96e;
+  border-radius: 100vmax;
+  background:
+    radial-gradient(ellipse at 50% 4%, #2c79ad42, transparent 75%),
+    linear-gradient(180deg, #0a2540eb, #071a30f0);
+  box-shadow: inset 0 0 14px #287cab35, 0 4px 24px #020d20aa;
+  list-style: none;
+  font-size: clamp(.625rem, .47rem + .96vw, .94rem);
+  font-weight: 600;
+}
+.vision-capabilities::before,
+.vision-capabilities::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  height: 2px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, #0faaff7a 30%, #a2f4ff 50%, #0faaff7a 70%, transparent);
+}
+.vision-capabilities::before { top: -1px; opacity: .56; }
+.vision-capabilities::after { bottom: -1px; filter: drop-shadow(0 0 4px #40caff); }
+.vision-capabilities li {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.22rem, 1.25vw, .5rem);
+  min-width: 0;
+  padding-inline: clamp(.22rem, .75vw, .6rem);
+  line-height: 1.18;
+}
+.vision-capabilities li + li { border-inline-start: 1px solid #54dfff9e; }
+.vision-capabilities svg {
+  flex: none;
+  width: 1.48em;
+  height: 1.48em;
+  fill: none;
+  stroke: #e0faff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px #40caff86);
+}
+
+.perception-arrival { display: none; }
+
+@media (max-aspect-ratio: 4/5) {
+  .perception-panorama {
+    top: 54%;
+    width: max(172%, 90svh);
+    mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent 100%);
+  }
+  .perception-copy { top: max(13%, calc(env(safe-area-inset-top, 0px) + 22px)); }
+  .perception-copy h2 { font-size: clamp(3.35rem, 15vw, 7.5rem); }
+  .vision-product { bottom: max(8.8%, calc(env(safe-area-inset-bottom, 0px) + 12px)); }
+}
+
+@media (max-height: 450px) and (orientation: landscape) {
+  .vision-product { bottom: max(4%, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
+  .vision-product-name { font-size: clamp(1.15rem, 4.4svh, 1.55rem); }
+  .vision-product-name::after { margin-block-end: .32em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .perception {
+    --vision-zoom: 1.92; --vision-rise: 0svh;
+    min-height: 218svh;
+    margin-block-start: calc(-1 * var(--journey-frame));
+  }
+  .perception-stage { position: sticky; top: 0; }
+  .perception[data-prepared]:not([data-started]) .vision-signal { opacity: 0; }
+  .perception[data-started] .vision-signal {
+    animation: vision-detect var(--scan-duration) linear var(--detect-delay) infinite both;
+  }
+  .perception[data-started] .vision-readout {
+    animation: vision-readout var(--scan-duration) linear var(--detect-delay) infinite both;
+  }
+  .vision-restaurant { --detect-delay: .65s; }
+  .vision-store { --detect-delay: 2.95s; }
+  .vision-warehouse { --detect-delay: 5.45s; }
+  .perception[data-started] .vision-heatmap ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vision-map-spread var(--scan-duration) linear var(--detect-delay) infinite both;
+  }
+  .perception[data-started] .vision-heatmap ellipse:nth-child(2) { animation-delay: 3.12s; }
+  .perception[data-started] .vision-heatmap ellipse:nth-child(3) { animation-delay: 3.28s; }
+  .perception[data-started] .vision-route { opacity: 1; }
+  .perception[data-started] .vision-route use {
+    animation: vision-road-light 7.2s linear var(--glint-delay, 0s) infinite;
+  }
+  .perception[data-suspended] :is(.vision-signal, .vision-readout, .vision-route use, .vision-heatmap ellipse, .perception-panorama) {
+    animation-play-state: paused;
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    .perception { --vision-zoom: 1.72; --vision-rise: -9svh; }
+    .perception[data-prepared] .perception-panorama { width: max(166%, 105svh); }
+    .perception[data-started] .perception-panorama {
+      animation: vision-pan var(--scan-duration) cubic-bezier(.42, 0, .32, 1) infinite both;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+    .perception-push {
+      animation: vision-push auto linear both;
+      animation-timeline: --perception-entry;
+      animation-range: contain 0% contain 100%;
+    }
+    .perception-copy {
+      animation: vision-title-away auto linear both;
+      animation-timeline: --perception-entry;
+      animation-range: contain 0% contain 100%;
+    }
+    .perception-arrival {
+      display: block;
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 28%, #4b9fc987, #06162c 79%);
+      opacity: 0;
+      animation: vision-arrival auto linear both;
+      animation-timeline: --perception-entry;
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+@keyframes vision-detect {
+  0%, 100% { opacity: 0; }
+  8%, 55% { opacity: 1; }
+  80% { opacity: .42; }
+}
+@keyframes vision-readout {
+  0% { opacity: 0; translate: 0 4px; }
+  10%, 69% { opacity: 1; translate: 0; }
+  86%, 100% { opacity: 0; translate: 0 -3px; }
+}
+@keyframes vision-map-spread {
+  0%, 100% { transform: scale(.38, .68); }
+  12%, 71% { transform: scale(1); }
+}
+@keyframes vision-push {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(var(--vision-rise)) scale(var(--vision-zoom)); }
+}
+@keyframes vision-title-away {
+  0%, 24% { opacity: 1; translate: 0; }
+  72%, 100% { opacity: 0; translate: 0 -20px; }
+}
+@keyframes vision-road-light {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes vision-pan {
+  0%, 100% { translate: -50% -50%; }
+  13%, 26% { translate: min(-24%, -50vw) -50%; }
+  41%, 54% { translate: -50% -50%; }
+  69%, 82% { translate: max(-82%, calc(50vw - 100%)) -50%; }
+}
+@keyframes vision-arrival {
+  0% { opacity: .88; }
+  32% { opacity: .52; }
+  100% { opacity: 0; }
+}
