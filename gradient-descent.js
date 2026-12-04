@@ -95,6 +95,9 @@ const sheetSeparation = [0, .018, .054, .090, .116];
 
 export function createGradientDescent(parent) {
   const group=new THREE.Group(); group.name='gradient-descent'; parent.add(group);
+  const plot = new THREE.Group();
+  plot.name = 'descent-plot';
+  group.add(plot);
   const textures=[];
   const clock={value:0};
   const layerRanges=[[0,1/3],[.17,2/3],[.48,.91],[.68,1]];
@@ -231,15 +234,15 @@ export function createGradientDescent(parent) {
     }));
     mesh.name=index===0?'descent-base':`descent-layer-${index}`;
     mesh.renderOrder=index===0?-1:index*.15;
-    group.add(mesh);
+    plot.add(mesh);
   };
   addLayer(0,1,0,.17,0);
   layerRanges.forEach(([start,end],i)=>addLayer(start,end,i+1,.09+i*.014,[.14,.16,.18,.10][i]));
 
-  function line(points,color,opacity=1) {
+  function line(points,color,opacity=1,parent=plot) {
     const object=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
       new THREE.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false}));
-    group.add(object); return object;
+    parent.add(object); return object;
   }
   for(const v of [0,1]) {
     const extent=v===1?.72:.96;
@@ -257,7 +260,7 @@ export function createGradientDescent(parent) {
     const reflection=new THREE.Mesh(new THREE.PlaneGeometry(size,1.5),new THREE.MeshBasicMaterial({map:glowTexture,color,transparent:true,opacity:strength,depthWrite:false,toneMapped:false}));
     reflection.rotation.x=-Math.PI/2;reflection.position.copy(surface(u,minimumV));
     reflection.position.y=surface(minimumU,minimumV).y-.12;reflection.position.z+=.3;
-    reflection.renderOrder=-2;group.add(reflection);
+    reflection.renderOrder=-2;plot.add(reflection);
   }
   // Reflected light below the valley is a local part of the visualization.
   const floorLights = [
@@ -274,7 +277,7 @@ export function createGradientDescent(parent) {
     reflection.position.copy(fromReference(x,y,2.18));
     reflection.rotation.x = -Math.PI / 2;
     reflection.renderOrder = -3;
-    group.add(reflection);
+    plot.add(reflection);
   }
 
   const curve = new THREE.CatmullRomCurve3(pathByU.map(([u,v])=>onSurface(u,v,.004)));
@@ -305,33 +308,45 @@ export function createGradientDescent(parent) {
     `,
   }));
   trailHalo.renderOrder=1.9;
-  group.add(trailHalo);
+  plot.add(trailHalo);
   const trail = new THREE.Mesh(new THREE.TubeGeometry(curve,192,.0036,8,false),new THREE.MeshBasicMaterial({
     color:'#fff2ff',transparent:true,opacity:.96,depthWrite:false,toneMapped:false,
   }));
-  trail.name='descent-trajectory';trail.renderOrder=2;group.add(trail);
-  const motion=createDescentMotion({group,surface,normalAt,onSurface,pathUV,minimumV,glowTexture});
+  trail.name='descent-trajectory';trail.renderOrder=2;plot.add(trail);
+  const motion=createDescentMotion({group:plot,surface,normalAt,onSurface,pathUV,minimumV,glowTexture});
+  const minimumAnchor = plot.worldToLocal(motion.getMinimumPosition(new THREE.Vector3()));
 
   const front=2.05;
   const ref=(x,y)=>fromReference(x,y,front);
   const labels = [];
-  line([ref(158,470),ref(158,664),ref(1083,664)],'#fffaff',.95);
+  const guides = new THREE.Group();
+  group.add(guides);
+  const axisOrigin = ref(158,664);
+  line([ref(158,470),axisOrigin,ref(1083,664)],'#fffaff',.95,guides).name = 'descent-axes';
   for (const points of [[[153,480],[158,468],[158,475],[163,480]],[[1072,658],[1085,664],[1078,664],[1072,670]]]) {
     const geometry = new THREE.BufferGeometry().setFromPoints(points.map(([x,y])=>ref(x,y)));
     geometry.setIndex([0,1,2,2,1,3]);
     const arrow = new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:'#fffaff',side:THREE.DoubleSide,transparent:true,opacity:.87,depthWrite:false,toneMapped:false}));
-    group.add(arrow);
+    guides.add(arrow);
   }
-  function label(text,x,y,pixelWidth,pixelHeight,pill=false) {
-    const canvas=document.createElement('canvas');canvas.width=pill?960:256;canvas.height=128;
+  function label(text,x,y,pixelWidth,pixelHeight,pill=false,mobile=false) {
+    const canvas=document.createElement('canvas');canvas.width=pill||mobile?960:256;canvas.height=128;
     const context=canvas.getContext('2d');
-    if(pill){context.strokeStyle='#effaffd8';context.lineWidth=4.5;context.beginPath();context.roundRect(3,3,canvas.width-6,122,61);context.stroke();}
+    if (pill) {
+      context.strokeStyle = '#effaffd8';
+      context.lineWidth = 4.5;
+      context.beginPath();
+      context.roundRect(3, 3, canvas.width - 6, 122, 61);
+      context.stroke();
+    }
     context.fillStyle='#ffffff';context.textAlign='center';context.textBaseline='middle';
-    context.font=pill?'57px Arial':'italic 100px Georgia';context.fillText(text,canvas.width/2,64);
+    context.font = mobile ? '600 70px Arial' : pill ? '64px Arial' : 'italic 100px Georgia';
+    if (mobile) context.fillText(text, canvas.width / 2, 64, canvas.width - 68);
+    else context.fillText(text, canvas.width / 2, 64);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.push(texture);
     const labelMaterial = new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
     // Use the glyph coverage as alpha, keeping thin white lettering crisp when minified.
-    labelMaterial.onBeforeCompile = shader => {
+    if (!mobile) labelMaterial.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
         #ifdef USE_MAP
           diffuseColor.a *= texture2D(map, vMapUv).a;
@@ -340,22 +355,39 @@ export function createGradientDescent(parent) {
     const sprite=new THREE.Sprite(labelMaterial);
     sprite.position.copy(ref(x,y));
     sprite.scale.set(ref(x+pixelWidth/2,y).x-ref(x-pixelWidth/2,y).x,ref(x,y-pixelHeight/2).y-ref(x,y+pixelHeight/2).y,1);
-    sprite.renderOrder=9;sprite.name=`descent-label-${text}`;group.add(sprite);
+    sprite.renderOrder=9;sprite.name=mobile?'descent-label-mobile-callout':`descent-label-${text}`;group.add(sprite);
+    sprite.visible = !mobile;
     labels.push({ sprite, scale: sprite.scale.clone() });
+    return sprite;
   }
-  label('L(θ)',159,447,61,29);
-  label('θ',1103,662,53,29);
-  label('AI Built for the Real World!',810,575,212,27,true);
-  line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8).renderOrder=2;
+  guides.add(label('L(θ)',159,447,61,29), label('θ',1103,662,53,29));
+  const caption = 'AI Built for the Real World!';
+  const desktopCaption = label(caption,810,575,212,27,true);
+  const mobileCaption = label(caption,810,570,212,27,false,true);
+  line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8,group).renderOrder=2;
   return {
     group,
     getMinimumPosition: motion.getMinimumPosition,
     update(time){clock.value=time;motion.update(time);},
-    resize(screenAspect) {
+    resize(screenAspect, viewportWidth = Infinity) {
       const portrait = screenAspect < 1;
+      const mobile = viewportWidth <= 720;
+      const plotScale = mobile ? .78 : 1;
       group.scale.x = THREE.MathUtils.clamp(screenAspect / 1.55, .62, 1);
+      // Scale the landscape around its minimum so the line and zoom stay attached.
+      plot.scale.setScalar(plotScale);
+      plot.position.copy(minimumAnchor).multiplyScalar(1 - plotScale);
+      guides.scale.x = mobile && portrait ? 1.045 : 1;
+      guides.position.set(axisOrigin.x * (1 - guides.scale.x), mobile && portrait ? -.085 : 0, 0);
       motion.setHorizontalScale(group.scale.x);
       for (const { sprite, scale } of labels) sprite.scale.copy(scale).multiplyScalar(portrait ? 1.22 : 1);
+      desktopCaption.visible = !mobile;
+      mobileCaption.visible = mobile;
+      if (mobile) {
+        const fontBoost = THREE.MathUtils.clamp(500 / viewportWidth, 1.2, 1.5);
+        mobileCaption.scale.multiplyScalar(fontBoost * 1.07);
+        mobileCaption.scale.x /= group.scale.x;
+      }
     },
     dispose(){textures.forEach(texture=>texture.dispose());},
   };

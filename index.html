@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#929fe8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#929fe8" media="(min-width: 721px)">
+  <meta name="theme-color" content="#c3bdfb" media="(max-width: 720px)">
   <meta name="description" content="Explore the AZZE AI research laboratory.">
   <link rel="icon" href="./brand/logoicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -15,23 +16,28 @@
       <div class="floor" aria-hidden="true"></div>
       <svg class="wave" viewBox="0 0 941 300" preserveAspectRatio="none" aria-hidden="true">
         <defs>
+          <path id="wave-rose-surface" d="M0 53C180 75 347 174 486 187C660 192 797 144 941 124V300H0Z"/>
           <linearGradient id="wave-rose" x1="0" y1="52" x2="58" y2="300" gradientUnits="userSpaceOnUse">
             <stop stop-color="#fff1ff"/><stop offset=".24" stop-color="#f7c8fc"/><stop offset=".67" stop-color="#d8bafa"/><stop offset="1" stop-color="#c9bafa"/>
           </linearGradient>
+          <radialGradient id="wave-rose-reflection" cx="500" cy="194" r="330" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 122) scale(1 .37)">
+            <stop stop-color="#e5effd" stop-opacity=".86"/><stop offset=".45" stop-color="#dce6fd" stop-opacity=".54"/><stop offset="1" stop-color="#dce6fd" stop-opacity="0"/>
+          </radialGradient>
           <linearGradient id="wave-blue" x1="820" y1="8" x2="865" y2="278" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#e4ffff"/><stop offset=".28" stop-color="#baecfb"/><stop offset=".62" stop-color="#adcafa"/><stop offset="1" stop-color="#cdb5fc"/>
+            <stop stop-color="#e7ffff"/><stop offset=".28" stop-color="#b5defb"/><stop offset=".62" stop-color="#aebffa"/><stop offset="1" stop-color="#cfb3fc"/>
           </linearGradient>
           <linearGradient id="wave-rose-light">
-            <stop stop-color="#fff9ff"/><stop offset=".62" stop-color="#fff1fe" stop-opacity=".46"/><stop offset="1" stop-color="#fff1fe" stop-opacity="0"/>
+            <stop stop-color="#fff9ff"/><stop offset=".40" stop-color="#fff7ff" stop-opacity=".94"/><stop offset=".70" stop-color="#fff1fe" stop-opacity="0"/>
           </linearGradient>
           <linearGradient id="wave-blue-light">
-            <stop stop-color="#f3feff" stop-opacity="0"/><stop offset=".55" stop-color="#f3ffff" stop-opacity=".68"/><stop offset="1" stop-color="#f8ffff"/>
+            <stop stop-color="#f3feff" stop-opacity="0"/><stop offset=".20" stop-color="#f3feff" stop-opacity=".22"/><stop offset=".47" stop-color="#f3ffff" stop-opacity=".85"/><stop offset=".59" stop-color="#f8ffff"/>
           </linearGradient>
         </defs>
-        <path d="M0 53C180 78 347 183 486 187C660 192 797 144 941 124V300H0Z" fill="url(#wave-rose)"/>
-        <path class="wave-blue-fill" d="M0 300C175 244 334 241 516 191C657 152 787 39 941 8V300Z" fill="url(#wave-blue)"/>
-        <path class="wave-light" d="M0 53C180 78 347 183 486 187C660 192 797 144 941 124" stroke="url(#wave-rose-light)"/>
-        <path class="wave-light" d="M0 300C175 244 334 241 516 191C657 152 787 39 941 8" stroke="url(#wave-blue-light)"/>
+        <use href="#wave-rose-surface" fill="url(#wave-rose)"/>
+        <use href="#wave-rose-surface" fill="url(#wave-rose-reflection)"/>
+        <path class="wave-light" d="M0 53C180 75 347 174 486 187C660 192 797 144 941 124" stroke="url(#wave-rose-light)"/>
+        <path class="wave-blue-fill" d="M0 300C175 264 334 243 516 193C657 156 787 39 941 8V300Z" fill="url(#wave-blue)"/>
+        <path class="wave-light wave-light-blue" d="M0 300C175 264 334 243 516 193C657 156 787 39 941 8" stroke="url(#wave-blue-light)"/>
       </svg>
       <div class="lab" id="lab" aria-hidden="true">
         <div class="azze-passage"></div>
@@ -68,20 +74,30 @@
           </a>
         </h1>
         <a class="explore" href="#processor">Explore <span aria-hidden="true">→</span></a>
-      </header>
-      <nav class="mobile-actions" aria-label="Discover AZZE">
-        <a class="mobile-action mobile-explore" href="#processor">Explore AZZE <span aria-hidden="true">→</span></a>
-        <a class="mobile-action mobile-products" href="./world.html?view=products">Our Products</a>
-        <a class="cue" href="#processor" aria-label="Scroll to discover">
-          <svg width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
-            <path d="m2 2 10 10L22 2M2 12l10 10 10-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <button class="mobile-menu-toggle" type="button" popovertarget="mobile-menu" aria-controls="mobile-menu" aria-label="Menu">
+          <svg width="30" height="24" viewBox="0 0 30 24" fill="none" aria-hidden="true">
+            <path d="M2 2h26M2 12h26M2 22h26" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
           </svg>
-        </a>
-      </nav>
+        </button>
+        <nav id="mobile-menu" class="mobile-menu" popover aria-label="Mobile navigation">
+          <a href="#home">Home</a>
+          <a href="#processor">Explore AZZE</a>
+          <a href="./world.html?view=products">Our Products</a>
+        </nav>
+      </header>
+      <a class="mobile-explore" href="#processor">Explore AZZE</a>
+      <a class="cue" href="#processor" aria-label="Scroll to discover">
+        <svg width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m2 2 10 10L22 2"/>
+            <path d="m2 12 10 10 10-10"/>
+          </g>
+        </svg>
+      </a>
       <a class="back" href="#home" hidden><span aria-hidden="true">↑</span> Back to lab</a>
+      <h2 id="processor" class="visually-hidden" tabindex="-1">Gradient Descent</h2>
     </div>
     <div class="scroll-track" aria-hidden="true"></div>
-    <h2 id="processor" class="visually-hidden" tabindex="-1">Gradient Descent</h2>
   </main>
   <script type="module" src="./site.js"></script>
 </body>

@@ -604,10 +604,13 @@ export async function createEmblemScene(host) {
   const enter = new THREE.Vector3();
   const aim = new THREE.Vector3();
 
-  function resize(width, height) {
+  function resize(width, height, renderHeight = height) {
     if (!width || !height) return;
     camera.aspect = width / height;
-    descent.resize(camera.aspect);
+    if (renderHeight === height) camera.clearViewOffset();
+    // Extend the render below the original frame as mobile toolbars retract.
+    else camera.setViewOffset(width, height, 0, 0, width, renderHeight);
+    descent.resize(camera.aspect, width);
     descent.getMinimumPosition(minimum);
     enter.copy(minimum);
     enter.y += .34;
@@ -618,8 +621,7 @@ export async function createEmblemScene(host) {
     const distance = span / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     initial.set(0, focus + distance * .075, distance);
     stillAim.set(0, focus, 0);
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
+    renderer.setSize(width, renderHeight, false);
   }
 
   function render(progress, time) {

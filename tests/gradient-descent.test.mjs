@@ -106,6 +106,13 @@ test('integration adds one independent group without changing existing logo, cam
   const minimumScale = component.group.getObjectByName('descent-node-6').getWorldScale(new THREE.Vector3());
   assert(Math.abs(minimumScale.x - minimumScale.y) < 1e-9);
   assert.equal(minimumScale.y, minimumScale.z);
+  component.resize(393 / 852, 393);
+  const fittedTarget = component.getMinimumPosition(new THREE.Vector3());
+  const fittedPlot = component.group.getObjectByName('descent-plot');
+  assert(fittedTarget.distanceTo(portraitTarget) < 1e-9);
+  assert(fittedPlot.scale.x < 1);
+  assert.equal(fittedPlot.scale.x, fittedPlot.scale.y);
+  assert.equal(fittedPlot.scale.y, fittedPlot.scale.z);
   component.update(11.2);
   component.resize(1672 / 941);
   assert.deepEqual(component.getMinimumPosition(new THREE.Vector3()).toArray(), desktopTarget.toArray());

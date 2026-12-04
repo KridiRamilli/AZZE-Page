@@ -6,10 +6,15 @@ const emblem = art.querySelector('.azze-object');
 const descentFallback = emblem.querySelector('.azze-descent-fallback');
 const track = document.querySelector('.scroll-track');
 const explore = document.querySelector('.explore');
-const mobileActions = document.querySelector('.mobile-actions');
+const mobileExplore = document.querySelector('.mobile-explore');
+const cue = document.querySelector('.cue');
+const mobileMenu = document.querySelector('#mobile-menu');
+const menuToggle = document.querySelector('.mobile-menu-toggle');
 const back = document.querySelector('.back');
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobileLayout = matchMedia('(max-width: 720px)');
+const hasPopover = typeof mobileMenu.hidePopover === 'function';
 
 let frame = 0;
 let framing;
@@ -29,7 +34,7 @@ function render(time) {
   const moved = progress !== lastProgress;
   if (moved) {
     const opacity = 1 - clamp(progress / .38);
-    for (const item of [explore, mobileActions]) {
+    for (const item of [explore, mobileExplore, cue]) {
       item.inert = opacity === 0;
       item.style.opacity = opacity;
       item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
@@ -81,26 +86,58 @@ function measure() {
     targetY: chartTop + 218 * fit,
     maxZoom,
   };
-  scene?.resize(width, height);
+  scene?.resize(width, height, lab.offsetHeight);
   lastDraw = -Infinity;
   schedule();
 }
 
-new ResizeObserver(measure).observe(viewport);
+const observer = new ResizeObserver(measure);
+observer.observe(lab);
+observer.observe(art);
 addEventListener('scroll', schedule, { passive: true });
 motion.addEventListener('change', schedule);
 document.addEventListener('visibilitychange', schedule);
 measure();
+
+function closeMobileMenu() {
+  if (hasPopover) {
+    if (mobileMenu.matches(':popover-open')) mobileMenu.hidePopover();
+  } else {
+    mobileMenu.removeAttribute('data-open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+}
+
+if (!hasPopover) {
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.addEventListener('click', () => {
+    menuToggle.setAttribute('aria-expanded', String(mobileMenu.toggleAttribute('data-open')));
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!mobileMenu.contains(event.target) && !menuToggle.contains(event.target)) closeMobileMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobileMenu.hasAttribute('data-open')) {
+      closeMobileMenu();
+      menuToggle.focus();
+    }
+  });
+}
+mobileLayout.addEventListener('change', event => {
+  if (!event.matches) closeMobileMenu();
+});
 
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="#processor"], a[href="#home"]');
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const approach = link.hash === '#processor';
+  const fromMenu = mobileMenu.contains(link);
+  if (fromMenu) closeMobileMenu();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   scrollTo({ top: approach ? track.offsetHeight : 0, behavior: motion.matches ? 'instant' : 'smooth' });
   if (approach) processor.focus({ preventScroll: true });
-  else if (link === back) document.querySelector('.brand').focus({ preventScroll: true });
+  else if (link === back || fromMenu) document.querySelector('.brand').focus({ preventScroll: true });
 });
 if (location.hash === '#processor') scrollTo(0, track.offsetHeight);
 schedule();

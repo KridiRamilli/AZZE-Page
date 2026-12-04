@@ -3,12 +3,29 @@
   <linearGradient id="glass"><stop stop-color="#f4aeff"/><stop offset=".55" stop-color="#bbb0ff"/><stop offset="1" stop-color="#83f2ff"/></linearGradient>
   <linearGradient id="path"><stop stop-color="#ffd3ff"/><stop offset="1" stop-color="#b7ffff"/></linearGradient>
  </defs>
+ <style>
+  .mobile-callout { display: none; }
+  @media (max-width: 640px) {
+   .desktop-callout { display: none; }
+   .mobile-callout { display: inline; }
+   .plot { transform: scale(.945); transform-origin: 510px 218px; }
+  }
+ </style>
+ <g class="plot">
  <path d="M40 65C210 -55 260 220 510 205S750 -20 960 62L960 98C750 50 740 242 510 230S200 50 40 100Z" fill="url(#glass)" fill-opacity=".35" stroke="#e6dcff" stroke-opacity=".45"/>
  <g stroke="url(#glass)" stroke-opacity=".6"><path d="M40 76C210 -15 260 226 510 213S750 3 960 74"/><path d="M40 88C210 20 260 233 510 221S750 28 960 86"/></g>
- <path d="M30 26V240H972M25 35L30 26L35 35M963 235L972 240L963 245" stroke="white" stroke-opacity=".8"/>
  <path d="M110 53C250 25 295 220 510 218" stroke="url(#path)" stroke-width="3"/>
  <g fill="white"><circle cx="170" cy="60" r="6"/><circle cx="235" cy="102" r="6"/><circle cx="300" cy="156" r="5"/><circle cx="370" cy="194" r="5"/><circle cx="440" cy="212" r="4"/><circle cx="510" cy="218" r="6"/></g>
  <g stroke="#a7ffff" stroke-opacity=".6"><ellipse cx="510" cy="219" rx="26" ry="5"/><ellipse cx="510" cy="219" rx="52" ry="10"/><ellipse cx="510" cy="219" rx="78" ry="15"/></g>
- <g fill="white" font-family="Arial" font-size="17"><text x="7" y="20">L(θ)</text><text x="980" y="246">θ</text><text x="604" y="155">AI Built for the Real World!</text></g>
- <rect x="588" y="133" width="234" height="33" rx="16" stroke="#edffff" stroke-opacity=".7"/><path d="M588 150H568L510 218" stroke="#edffff"/>
+ </g>
+ <path d="M30 26V240H972M25 35L30 26L35 35M963 235L972 240L963 245" stroke="white" stroke-opacity=".8"/>
+ <g fill="white" font-family="Arial" font-size="17"><text x="7" y="20">L(θ)</text><text x="980" y="246">θ</text></g>
+ <path d="M588 150H568L510 218" stroke="#edffff"/>
+ <g class="desktop-callout">
+  <text x="705" y="155" fill="white" font-family="Arial" font-size="19" text-anchor="middle">AI Built for the Real World!</text>
+  <rect x="588" y="133" width="234" height="33" rx="16" stroke="#edffff" stroke-opacity=".7"/>
+ </g>
+ <g class="mobile-callout">
+  <text x="745" y="138" fill="white" font-family="Arial" font-size="34" font-weight="600" text-anchor="middle" dominant-baseline="middle">AI Built for the Real World!</text>
+ </g>
 </svg>
