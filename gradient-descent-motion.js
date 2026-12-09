@@ -167,7 +167,7 @@ export function createDescentMotion({
     const fadeIn = THREE.MathUtils.smoothstep(phase, 0, .22);
     const fadeOut = 1 - THREE.MathUtils.smoothstep(phase, DESCENT_SECONDS + .04, CYCLE_SECONDS);
     const visibility = fadeIn * fadeOut * movement;
-    placeMarker(traveler, progress);
+    if (movement > 0) placeMarker(traveler, progress);
     traveler.core.material.opacity = visibility;
     traveler.halo.material.opacity = visibility * .78;
     traveler.contact.material.opacity = visibility * .76;
@@ -193,11 +193,11 @@ export function createDescentMotion({
     for (const { line, opacity } of contours) line.material.opacity = opacity * (1 + .42 * steady);
 
     ambientRipples.forEach((ring, index) => {
-      ring.line.visible = elapsed > 0 && movement > 0;
+      ring.line.visible = elapsed > 0;
       if (!ring.line.visible) return;
       const t = (elapsed / AMBIENT_RIPPLE_SECONDS + index * .5) % 1;
       setRadius(ring, .026 + .185 * t);
-      ring.line.material.opacity = .27 * Math.sin(Math.PI * t) ** 2 * movement;
+      ring.line.material.opacity = (.27 + .09 * steady) * Math.sin(Math.PI * t) ** 2;
     });
 
     ripples.forEach((ring, index) => {

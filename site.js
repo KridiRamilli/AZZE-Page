@@ -1,3 +1,5 @@
+import { createChapterScroll } from './chapter-scroll.js';
+
 const journey = document.querySelector('.journey');
 const viewport = journey.querySelector('.viewport');
 const lab = document.querySelector('#lab');
@@ -10,6 +12,9 @@ const leads = everything.querySelector('.everything-leads');
 const messages = [...everything.querySelectorAll('.everything-messages span')];
 const leadParts = [...leads.querySelectorAll('g')].map(group => [...group.children]);
 const products = document.querySelector('#products');
+const trainingLab = document.querySelector('#training-lab');
+const productPanels = [...document.querySelectorAll('.product-panel')];
+const productList = document.querySelector('.products');
 const explore = document.querySelector('.explore');
 const mobileExplore = document.querySelector('.mobile-explore');
 const cue = document.querySelector('.cue');
@@ -19,6 +24,17 @@ const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileLayout = matchMedia('(max-width: 720px)');
 const hasPopover = typeof mobileMenu.hidePopover === 'function';
+const chapterLinks = { '#home': 0, '#processor': 1, '#products': 2, '#training-lab': 3, '#alm': 3 };
+const goToChapter = createChapterScroll(() => {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  const productPositions = productPanels.map(panel => Math.round(panel.getBoundingClientRect().top + scrollY));
+  return [
+    0,
+    track.offsetHeight,
+    ...productPositions,
+    productList.offsetTop,
+  ].map(top => Math.min(top, maxScroll));
+}, motion);
 
 let frame = 0;
 let framing;
@@ -43,6 +59,7 @@ function render(time) {
   const raw = clamp(scrollY / Math.max(1, track.offsetHeight));
   const progress = motion.matches ? Number(raw >= .5) : raw;
   const portal = motion.matches ? 0 : clamp((scrollY - portalStart) / portalLength);
+  const portalComplete = portal >= .999;
   const advance = smooth(portal);
   const moved = progress !== lastProgress;
   const enteredPortal = portal !== lastPortal;
@@ -61,21 +78,24 @@ function render(time) {
   if (enteredPortal) {
     viewport.style.setProperty('--sphere-advance', advance);
     viewport.style.setProperty('--sphere-veil', smooth((portal - .43) / .57));
-    viewport.style.setProperty('--sphere-night', smooth((portal - .69) / .31));
+    viewport.style.setProperty('--sphere-destination', smooth((portal - .69) / .31));
     viewport.style.setProperty('--sphere-open', smooth((portal - .72) / .28));
     everything.inert = portal > .24;
-    viewport.inert = portal >= .999;
+    viewport.inert = portalComplete;
     lastPortal = portal;
   }
+  if (moved || enteredPortal) viewport.toggleAttribute('data-close-up-ripples', progress === 1 && !portalComplete);
 
   if (scene) {
-    if (viewport.getBoundingClientRect().bottom <= 0) return;
-    if (moved || enteredPortal || lastDraw === -Infinity || (progress < 1 && time - lastDraw >= 24)) {
+    if (portalComplete || viewport.getBoundingClientRect().bottom <= 0) return;
+    const animate = !motion.matches;
+    const interval = progress === 1 ? 32 : 24;
+    if (moved || enteredPortal || lastDraw === -Infinity || (animate && time - lastDraw >= interval)) {
       scene.render(progress, motion.matches ? 0 : time / 1000, advance);
       lab.classList.add('has-emblem-scene');
       lastDraw = time;
     }
-    if (!motion.matches && progress < 1) schedule();
+    if (animate) schedule();
     return;
   }
 
@@ -151,7 +171,10 @@ const observer = new ResizeObserver(measure);
 observer.observe(lab);
 observer.observe(art);
 addEventListener('scroll', schedule, { passive: true });
-motion.addEventListener('change', schedule);
+motion.addEventListener('change', () => {
+  lastDraw = -Infinity;
+  schedule();
+});
 document.addEventListener('visibilitychange', schedule);
 measure();
 
@@ -184,18 +207,20 @@ mobileLayout.addEventListener('change', event => {
 });
 
 document.addEventListener('click', event => {
-  const link = event.target.closest('a[href="#processor"], a[href="#home"], a[href="#products"]');
-  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#"]');
+  const chapter = chapterLinks[link?.hash];
+  if (chapter === undefined || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const approach = link.hash === '#processor';
   const fromMenu = mobileMenu.contains(link);
   if (fromMenu) closeMobileMenu();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-  const top = approach ? track.offsetHeight : link.hash === '#products' ? products.offsetTop : 0;
-  scrollTo({ top, behavior: motion.matches ? 'instant' : 'smooth' });
-  if (approach) processor.focus({ preventScroll: true });
-  else if (link.hash === '#products') products.focus({ preventScroll: true });
-  else if (fromMenu) document.querySelector('.brand').focus({ preventScroll: true });
+  goToChapter(chapter, () => {
+    if (approach) processor.focus({ preventScroll: true });
+    else if (link.hash === '#products') products.focus({ preventScroll: true });
+    else if (chapter === chapterLinks['#training-lab']) trainingLab.focus({ preventScroll: true });
+    else if (fromMenu) document.querySelector('.brand').focus({ preventScroll: true });
+  });
 });
 if (location.hash === '#processor') scrollTo(0, track.offsetHeight);
 schedule();

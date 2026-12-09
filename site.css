@@ -233,7 +233,7 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 .mobile-explore, .mobile-menu-toggle, .mobile-menu, .wave, .cue { display: none; }
 .scroll-track { height: 80svh; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-.journey { position: relative; z-index: 1; }
+.journey { position: relative; z-index: 2; }
 .journey::after { content: ''; display: block; block-size: 82svh; }
 .lab-art { opacity: calc(1 - var(--close-up, 0)); }
 .everything {
@@ -244,11 +244,11 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 .sphere-portal {
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
   opacity: var(--sphere-veil, 0);
-  background: radial-gradient(ellipse at 50% 48.5svh, #c8f3ff, #5484b5 33%, #06162c 74%);
+  background: radial-gradient(ellipse at 50% 48.5svh, #e8fdff, #b4dbf8 33%, #c5b9f6 74%);
 }
 .sphere-portal::after {
   content: ''; position: absolute; inset: 0;
-  background: #06162c; opacity: var(--sphere-night, 0);
+  background: var(--product-wallpaper); opacity: var(--sphere-destination, 0);
 }
 .everything h2 {
   position: absolute; top: 21.7%; inset-inline: 0; z-index: 1; margin: 0;
@@ -428,6 +428,14 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   .cue svg { height: 19px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .viewport[data-close-up-ripples] .close-up-ripples::before,
+  .viewport[data-close-up-ripples] .close-up-ripples::after {
+    content: ''; position: absolute; top: 51.5svh; left: 50%; translate: -50% -50%;
+    width: 88%; height: 15svh; border: 1px solid #ddffff; border-radius: 50%;
+    box-shadow: 0 0 7px #afffff88;
+    animation: close-up-ripple 3.6s linear infinite;
+  }
+  .viewport[data-close-up-ripples] .close-up-ripples::after { animation-delay: -1.8s; }
   .everything h2 { animation: everything-title-in .72s cubic-bezier(.15,.72,.23,1) both; }
   .everything-messages span, .everything-leads g { --delay: 0s; }
   .everything-messages span:nth-child(2), .everything-leads g:nth-child(2) { --delay: .13s; }
@@ -446,6 +454,11 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   .everything-actions .scroll-chevrons path { animation-delay: 1.67s; }
   .everything-actions .scroll-chevrons path + path { animation-delay: 1.81s; }
   .cue[inert] path { animation-play-state: paused; }
+}
+@keyframes close-up-ripple {
+  0% { scale: .16; opacity: 0; }
+  34% { opacity: .66; }
+  100% { scale: 1; opacity: 0; }
 }
 @keyframes everything-title-in {
   from { opacity: 0; translate: 0 18svh; scale: .78; }

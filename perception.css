@@ -1,3 +1,12 @@
+#home {
+  --perception-frame: max(100svh, 260px);
+  --azze-studio-background:
+    radial-gradient(ellipse at 14% 54%, #ffd4e9aa, transparent 58%),
+    radial-gradient(ellipse at 87% 57%, #b1edffbc, transparent 54%),
+    radial-gradient(ellipse at 50% 15%, #f1e7ff, transparent 69%),
+    linear-gradient(165deg, #c4b9f4 0%, #d5d3f9 52%, #c6cdf6 100%);
+}
+
 .perception {
   color: #f7fbff;
   background: #06162c;
@@ -9,12 +18,9 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  height: 100svh;
-  min-height: 260px;
+  height: var(--perception-frame);
   background: radial-gradient(ellipse at 53% 55%, #112d50, #06162c 68%);
 }
-
-.perception-push { position: absolute; inset: 0; transform-origin: 52.5% 62%; }
 
 .perception-panorama {
   position: absolute;
@@ -24,6 +30,128 @@
   aspect-ratio: 1672 / 941;
   translate: -50% -50%;
 }
+
+.vision-diorama {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.vision-models, .vision-models canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.perception.has-vision-scene { color: #251b5d; }
+.has-vision-scene .perception-stage {
+  background:
+    radial-gradient(ellipse 65% 39% at 53% 78%, #7969b450, transparent 86%),
+    radial-gradient(ellipse 44% 28% at 57% 67%, #e9deff8a, transparent 88%),
+    var(--azze-studio-background);
+}
+.has-vision-scene .perception-panorama { display: none; }
+.has-vision-scene .vision-diorama { visibility: visible; }
+.has-vision-scene .perception-copy {
+  top: max(5.7%, calc(env(safe-area-inset-top, 0px) + 12px));
+  text-shadow: 0 2px 0 #f4eaff80;
+}
+.has-vision-scene .perception-copy p:first-child {
+  margin-bottom: .55rem;
+  color: #544483;
+  font-size: clamp(.88rem, .68rem + .66vw, 1.24rem);
+  font-weight: 600;
+}
+.has-vision-scene .perception-copy h2 {
+  font-size: clamp(2.55rem, 1.5rem + 4.7vw, 6rem);
+  font-weight: 650;
+  letter-spacing: -.057em;
+}
+.has-vision-scene .vision-product-name {
+  text-shadow: 0 2px 0 #f4eaff80;
+}
+.has-vision-scene .vision-product { bottom: max(3.9%, calc(env(safe-area-inset-bottom, 0px) + 12px)); }
+.has-vision-scene .vision-capabilities {
+  border-color: #f9f4ffdc;
+  background: linear-gradient(155deg, #fffcffed, #ebe6ffcd);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 19px #64539434;
+}
+.has-vision-scene .vision-capabilities li + li { border-inline-start-color: #7d69af52; }
+.has-vision-scene .vision-capabilities svg {
+  stroke: #654fb0;
+  filter: none;
+}
+.has-vision-scene .perception-arrival {
+  background: radial-gradient(ellipse at 50% 46%, #e9fbff, #bbbef0 77%);
+}
+.vision-tracking {
+  position: absolute;
+  opacity: 0;
+  --bracket-light: #b4faff;
+  --bracket-size: clamp(7px, 1.1vw, 13px);
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, var(--bracket-light), var(--bracket-light)) left top / var(--bracket-size) 1.5px,
+    linear-gradient(0deg, var(--bracket-light), var(--bracket-light)) left top / 1.5px var(--bracket-size),
+    linear-gradient(90deg, var(--bracket-light), var(--bracket-light)) right top / var(--bracket-size) 1.5px,
+    linear-gradient(0deg, var(--bracket-light), var(--bracket-light)) right top / 1.5px var(--bracket-size),
+    linear-gradient(90deg, var(--bracket-light), var(--bracket-light)) left bottom / var(--bracket-size) 1.5px,
+    linear-gradient(0deg, var(--bracket-light), var(--bracket-light)) left bottom / 1.5px var(--bracket-size),
+    linear-gradient(90deg, var(--bracket-light), var(--bracket-light)) right bottom / var(--bracket-size) 1.5px,
+    linear-gradient(0deg, var(--bracket-light), var(--bracket-light)) right bottom / 1.5px var(--bracket-size);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px #38c7f3ab);
+}
+.vision-tracking span {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  padding: .26em .57em;
+  border: 1px solid #79eaffac;
+  border-radius: .37rem;
+  background: #151a3fed;
+  color: #f4fcff;
+  font-size: clamp(.63rem, .49rem + .46vw, .91rem);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.vision-tracking span::before {
+  content: '';
+  display: inline-block;
+  width: .37em;
+  height: .37em;
+  margin: 0 .37em .12em 0;
+  border-radius: 50%;
+  background: #89edff;
+  box-shadow: 0 0 4px #62ddff;
+}
+.vision-zone {
+  position: absolute;
+  translate: -50% 0;
+  padding: .21em .61em;
+  border: 1px solid #f8f1ffeb;
+  border-radius: 99px;
+  background: #f4effbdc;
+  color: #443478;
+  font-size: clamp(.59rem, .52rem + .47vw, .87rem);
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 3px 11px #79659d22;
+}
+@media (max-aspect-ratio: 4/5) {
+  .has-vision-scene .vision-product { bottom: max(6.8%, calc(env(safe-area-inset-bottom, 0px) + 12px)); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .has-vision-scene .perception-copy h2 { font-size: clamp(1.85rem, 10svh, 2.75rem); }
+  .has-vision-scene .perception-copy p:first-child { margin-bottom: .18rem; font-size: .76rem; }
+  .has-vision-scene .vision-product { bottom: 2%; }
+}
+
 
 .perception-panorama img,
 .perception-panorama canvas,
@@ -191,11 +319,43 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .perception {
-    --vision-zoom: 1.92; --vision-rise: 0svh;
-    min-height: 218svh;
+    position: relative;
+    z-index: 1;
+    min-block-size: calc(var(--perception-frame) + 92svh);
     margin-block-start: calc(-1 * var(--journey-frame));
+    background: transparent;
   }
-  .perception-stage { position: sticky; top: 0; }
+  .perception-stage {
+    position: sticky;
+    top: 0;
+    opacity: calc(1 - var(--vision-handoff, 0));
+  }
+  .perception-stage.is-scan-reveal {
+    --vision-reveal-center: var(--vision-reveal-x) var(--vision-reveal-y);
+    opacity: 1;
+    mask-image: radial-gradient(circle at var(--vision-reveal-center),
+      transparent var(--vision-reveal-inner), #000 var(--vision-reveal-outer));
+  }
+  .perception-stage.is-scan-reveal::after {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    content: '';
+    pointer-events: none;
+    opacity: var(--vision-reveal-light);
+    background: radial-gradient(circle at var(--vision-reveal-center),
+      transparent var(--vision-reveal-inner),
+      #f2fcffec calc(var(--vision-reveal-inner) + var(--vision-reveal-feather) * .31),
+      #b1e6ffb0 calc(var(--vision-reveal-inner) + var(--vision-reveal-feather) * .57),
+      #9e99ef5b var(--vision-reveal-outer),
+      transparent calc(var(--vision-reveal-outer) + var(--vision-reveal-feather)));
+  }
+  .perception :is(.perception-copy, .vision-product) { opacity: var(--vision-copy, 1); }
+  .perception[data-camera-complete] .perception-stage { visibility: hidden; }
+  .perception + .training-lab {
+    margin-block-start: calc(-1 * var(--perception-frame));
+    translate: 0 var(--vision-lab-offset, 0px);
+  }
   .perception[data-prepared]:not([data-started]) .vision-signal { opacity: 0; }
   .perception[data-started] .vision-signal {
     animation: vision-detect var(--scan-duration) linear var(--detect-delay) infinite both;
@@ -222,7 +382,6 @@
   }
 
   @media (max-aspect-ratio: 4/5) {
-    .perception { --vision-zoom: 1.72; --vision-rise: -9svh; }
     .perception[data-prepared] .perception-panorama { width: max(166%, 105svh); }
     .perception[data-started] .perception-panorama {
       animation: vision-pan var(--scan-duration) cubic-bezier(.42, 0, .32, 1) infinite both;
@@ -230,16 +389,6 @@
   }
 
   @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
-    .perception-push {
-      animation: vision-push auto linear both;
-      animation-timeline: --perception-entry;
-      animation-range: contain 0% contain 100%;
-    }
-    .perception-copy {
-      animation: vision-title-away auto linear both;
-      animation-timeline: --perception-entry;
-      animation-range: contain 0% contain 100%;
-    }
     .perception-arrival {
       display: block;
       position: absolute;
@@ -268,14 +417,6 @@
 @keyframes vision-map-spread {
   0%, 100% { transform: scale(.38, .68); }
   12%, 71% { transform: scale(1); }
-}
-@keyframes vision-push {
-  from { transform: translateY(0) scale(1); }
-  to { transform: translateY(var(--vision-rise)) scale(var(--vision-zoom)); }
-}
-@keyframes vision-title-away {
-  0%, 24% { opacity: 1; translate: 0; }
-  72%, 100% { opacity: 0; translate: 0 -20px; }
 }
 @keyframes vision-road-light {
   from { stroke-dashoffset: 1; }

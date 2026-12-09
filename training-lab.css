@@ -1,0 +1,270 @@
+.training-lab {
+  --lab-ink: #251b5d;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(clamp(17rem, 54svh, 29rem), 1fr) auto;
+  justify-items: center;
+  gap: clamp(.55rem, 1.8svh, 1.1rem);
+  min-block-size: 100svh;
+  padding: max(1.5rem, 5.7svh) max(.65rem, 4vw) max(1.35rem, 5.4svh, env(safe-area-inset-bottom, 0px));
+  overflow: clip;
+  color: var(--lab-ink);
+  background: var(--azze-studio-background);
+  text-align: center;
+  view-timeline-name: --training-lab-entry;
+}
+
+.training-lab::before {
+  position: absolute;
+  z-index: -1;
+  inset: 42% -8% -21%;
+  content: '';
+  border-radius: 50% 50% 0 0;
+  background:
+    radial-gradient(ellipse at 24% 29%, #ffd7f37d, transparent 57%),
+    radial-gradient(ellipse at 77% 39%, #c2f5ff9e, transparent 54%),
+    linear-gradient(180deg, #c2b9ed95, #f2eaff8f 55%, #babeed);
+  filter: blur(9px);
+  pointer-events: none;
+}
+.training-lab__legacy-anchor { position: absolute; inset: 0 auto auto 0; }
+.training-lab:focus-visible { outline: none; }
+.training-lab:focus-visible .training-lab__heading p {
+  text-decoration: underline #6756a4;
+  text-underline-offset: .3em;
+}
+.training-lab__heading p {
+  margin: 0 0 .55rem;
+  color: #544483;
+  font-size: clamp(.88rem, .68rem + .66vw, 1.24rem);
+  font-weight: 600;
+}
+.training-lab__heading h2 {
+  margin: 0;
+  font-size: clamp(2.4rem, 1.5rem + 4.7vw, 6rem);
+  font-weight: 650;
+  line-height: .98;
+  letter-spacing: -.057em;
+  text-shadow: 0 2px 0 #f4eaff80;
+  text-wrap: balance;
+}
+.training-lab__stage {
+  position: relative;
+  width: min(100%, 86rem);
+  min-width: 0;
+}
+.training-lab__entrance,
+.training-lab__entrance canvas,
+.training-lab__threshold {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.training-lab__entrance canvas { display: block; }
+.training-lab__entrance { pointer-events: none; }
+.training-lab__threshold {
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 44%, #e8fbffe3, #a8d6f46e 42%, transparent 73%);
+}
+.training-lab__stations {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: clamp(.33rem, 1.6vw, 1.2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.training-lab__stations li {
+  --station-ink: #712bb7;
+  --station-halo: #ce81ed;
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: .16rem;
+  min-width: 0;
+  width: min(100%, 10.75rem);
+  padding: .4rem .3rem .47rem;
+  border: 1px solid #fffdf1df;
+  border-radius: .66rem;
+  background: linear-gradient(155deg, #fffcffed, #ebe6ffcd);
+  box-shadow: 0 4px 16px #5b479e25, inset 0 1px 0 #fff;
+}
+.training-lab__stations li:nth-child(2) {
+  --station-ink: #186889;
+  --station-halo: #73e7f7;
+}
+.training-lab__stations li:nth-child(3) {
+  --station-ink: #5041bd;
+  --station-halo: #a698ff;
+}
+.training-lab__stations li::after {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--station-halo);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+  box-shadow: 0 0 15px var(--station-halo), inset 0 0 12px var(--station-halo);
+}
+.training-lab__stations strong {
+  color: var(--station-ink);
+  font-size: clamp(.84rem, .61rem + 1.19vw, 1.21rem);
+  letter-spacing: .065em;
+}
+.training-lab__stations span:not(.visually-hidden) {
+  color: #46386a;
+  font-size: clamp(.62rem, .56rem + .27vw, .8rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.training-lab__stage.has-models .training-lab__stations li {
+  position: absolute;
+  top: var(--station-y);
+  left: var(--station-x);
+  translate: -50% 0;
+  width: clamp(6.6rem, 31%, 10.75rem);
+}
+
+.training-lab__details h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, .98rem + 1.45vw, 2rem);
+  letter-spacing: -.032em;
+}
+.training-lab__details p {
+  margin: .32rem 0 0;
+  color: #4d4277;
+  font-size: clamp(.75rem, .61rem + .52vw, .98rem);
+  line-height: 1.38;
+  text-wrap: balance;
+}
+
+.training-lab__fallback {
+  position: absolute;
+  inset: 10% 0 17%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  place-items: center;
+}
+.training-lab__stage.has-models .training-lab__fallback { display: none; }
+.training-lab__shape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  width: 80%;
+  height: 68%;
+  padding: 0 12% 20%;
+}
+.training-lab__shape::before {
+  position: absolute;
+  inset: auto 0 10%;
+  height: 19%;
+  border: 1px solid #fff;
+  border-radius: 33%;
+  background: linear-gradient(#f6f1ff, #aea6dc);
+  box-shadow: 0 15px 24px #7568ad52;
+  content: '';
+}
+.training-lab__shape span {
+  width: 44%;
+  height: 75%;
+  border: 1px solid #fff;
+  border-radius: 13%;
+  background: linear-gradient(145deg, #f5f1ff, #b19bffb2);
+  box-shadow: inset 0 0 14px #fff8, 5px 8px 14px #7861b750;
+  transform: skewY(-9deg);
+}
+.shape-alm span {
+  position: absolute;
+  left: 18%;
+  width: 64%;
+  height: 27%;
+  transform: skew(-25deg, 9deg);
+  background: linear-gradient(150deg, #f7e2ff, #cf91f6);
+}
+.shape-alm span:first-child { top: 39%; }
+.shape-alm span:nth-child(2) { top: 19%; }
+.shape-vlm span { background: linear-gradient(150deg, #f9f9ff, #8bdef0a6); }
+.shape-vlm span:first-child { transform: skewY(12deg); }
+.shape-llm span { width: 23%; height: 62%; }
+.shape-llm span:nth-child(2) { translate: 0 -11%; }
+.shape-llm span:nth-child(3) { translate: 0 -23%; }
+
+@media (orientation: portrait) and (max-width: 720px) {
+  .training-lab { grid-template-rows: auto minmax(clamp(17rem, 58svh, 32rem), 1fr) auto; }
+  .training-lab__stage.has-models .training-lab__stations li { width: min(32%, 7.9rem); }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  .training-lab {
+    grid-template-rows: auto minmax(16rem, 1fr) auto;
+    padding-block: .9rem;
+    gap: .42rem;
+  }
+  .training-lab__stations li { padding: .29rem .2rem .33rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .training-lab {
+    grid-template-rows: auto minmax(11rem, 1fr) auto;
+    padding-block: .7rem;
+    gap: .35rem;
+  }
+  .training-lab__heading h2 { font-size: clamp(2rem, 9.5svh, 3.75rem); }
+  .training-lab__stations li { padding-block: .22rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .training-lab[data-stations-active] .training-lab__stations li::after {
+    animation: training-station 1.43s ease-out .12s both;
+  }
+  .training-lab[data-stations-active] .training-lab__stations li:nth-child(2)::after { animation-delay: 1.61s; }
+  .training-lab[data-stations-active] .training-lab__stations li:nth-child(3)::after { animation-delay: 3.1s; }
+
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    .training-lab__entrance {
+      animation: training-entrance auto cubic-bezier(.22, .63, .34, 1) both;
+      animation-timeline: --training-lab-entry;
+      animation-range: entry 3% entry 100%;
+    }
+    .training-lab__threshold {
+      animation: training-threshold auto linear both;
+      animation-timeline: --training-lab-entry;
+      animation-range: entry 2% entry 98%;
+    }
+  }
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    .training-lab[data-entrance-ready]:not([data-entrance-active]) .training-lab__entrance {
+      opacity: .22;
+      clip-path: inset(0 39% 0 39% round 42px);
+      scale: 1.1;
+    }
+    .training-lab[data-entrance-active] .training-lab__entrance {
+      animation: training-entrance .7s cubic-bezier(.22, .63, .34, 1) both;
+    }
+    .training-lab[data-entrance-active] .training-lab__threshold {
+      animation: training-threshold .7s ease-out both;
+    }
+  }
+}
+
+@keyframes training-entrance {
+  from { opacity: .22; clip-path: inset(0 39% 0 39% round 42px); scale: 1.1; }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round 0); scale: 1; }
+}
+@keyframes training-threshold {
+  0% { opacity: 0; translate: 0 -12%; }
+  35% { opacity: .64; }
+  100% { opacity: 0; translate: 0 25%; }
+}
+@keyframes training-station {
+  0%, 100% { opacity: 0; }
+  43% { opacity: .75; }
+}

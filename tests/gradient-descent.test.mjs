@@ -260,7 +260,7 @@ test('time zero provides deterministic static reduced-motion state after animati
   matching(group, /^descent-(?:base|layer-\d+)$/).forEach(layer => assert.equal(layer.material.uniforms.clock.value, 0));
 });
 
-test('the close-up holds the sphere glow and stops the traveling light and ripples until returning', t => {
+test('the close-up keeps the sphere steady while only the ambient ripples expand', t => {
   const { component, group } = fixture(t);
   component.resize(390 / 844, 390);
   const position = component.getMinimumPosition(new THREE.Vector3()).clone();
@@ -269,22 +269,33 @@ test('the close-up holds the sphere glow and stops the traveling light and rippl
   const halo = group.getObjectByName('descent-node-6-halo');
   const traveler = group.getObjectByName('descent-traveler');
   const captionLeader = group.getObjectByName('descent-caption-leader');
-  const ripples = matching(group, /^descent-(?:arrival|ambient)-ripple-/);
+  const arrival = matching(group, /^descent-arrival-ripple-/);
+  const ambient = matching(group, /^descent-ambient-ripple-/);
+  const terrainClock = group.getObjectByName('descent-base').material.uniforms.clock;
 
   assert(Math.abs(radius - .041 * .78) < 1e-9);
+  component.update(10.4, .9);
   component.update(10.6, 1);
   const steady = [minimum.material.opacity, halo.material.opacity, ...halo.scale.toArray()];
   assert(steady[0] > .95);
   assert.equal(traveler.material.opacity, 0);
   assert.equal(captionLeader.visible, false);
-  assert(ripples.every(ripple => !ripple.visible));
+  assert(arrival.every(ripple => !ripple.visible));
+  assert(ambient.some(ripple => ripple.visible && ripple.material.opacity > .1));
+  const rippleEdge = ambient[0].geometry.attributes.position.getX(0);
 
   component.update(14.1, 1);
   assert.deepEqual([minimum.material.opacity, halo.material.opacity, ...halo.scale.toArray()], steady);
   assert.deepEqual(component.getMinimumPosition(new THREE.Vector3()).toArray(), position.toArray());
+  assert.equal(terrainClock.value, 10.4);
+  assert.notEqual(ambient[0].geometry.attributes.position.getX(0), rippleEdge);
+  assert(arrival.every(ripple => !ripple.visible));
+
+  component.update(0, 1);
+  assert(ambient.every(ripple => !ripple.visible));
 
   component.update(10.6);
   assert(traveler.material.opacity > 0);
   assert.equal(captionLeader.visible, true);
-  assert(ripples.some(ripple => ripple.visible));
+  assert(arrival.some(ripple => ripple.visible));
 });

@@ -373,7 +373,7 @@ export function createGradientDescent(parent) {
     getMinimumPosition: motion.getMinimumPosition,
     getMinimumRadius: motion.getMinimumRadius,
     update(time, steady = 0) {
-      clock.value = time;
+      if (steady < 1 || time === 0) clock.value = time;
       closeUp.value = steady;
       captionLeader.material.opacity = .8 * (1 - steady);
       captionLeader.visible = steady < 1;

@@ -592,8 +592,10 @@ export async function createEmblemScene(host) {
       camera.view.offsetY = offset;
       camera.updateProjectionMatrix();
     }
-    hologram.clock.value = time;
-    hologram.updateSparkles(time);
+    if (progress < 1 || time === 0) {
+      hologram.clock.value = time;
+      hologram.updateSparkles(time);
+    }
     descent.update(time, THREE.MathUtils.smoothstep(progress, .80, 1));
     renderer.render(scene, camera);
   }

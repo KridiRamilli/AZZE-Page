@@ -1,0 +1,104 @@
+:root {
+  --product-wallpaper: url('./assets/products/product-background.jpg') center / 100% 100%;
+}
+
+.product-showcase {
+  --product-frame: 100dvh;
+  isolation: isolate;
+  background-color: #d9d1f8;
+}
+
+.product-showcase__backdrop {
+  position: sticky;
+  z-index: -1;
+  inset-block-start: 0;
+  block-size: var(--product-frame);
+  margin-block-end: calc(-1 * var(--product-frame));
+  background: var(--product-wallpaper);
+  pointer-events: none;
+}
+
+.product-panel {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--product-frame);
+  padding: 1rem;
+  view-timeline-name: --product-panel;
+}
+
+#azze-rag { --product-art-mask: url('./assets/products/azze-rag-mask.png'); }
+#liferoute-ai { --product-art-mask: url('./assets/products/azze-liferoute-mask.png'); }
+#azze-clip { --product-art-mask: url('./assets/products/azze-clip-mask.png'); }
+#azze-smart-board { --product-art-mask: url('./assets/products/azze-smart-board-mask.png'); }
+
+.product-panel__art {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: min(100%, 74rem);
+  max-block-size: min(76svh, 51rem);
+  mask-image: var(--product-art-mask);
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.product-panel--featured {
+  position: relative;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .5rem;
+  padding-block: clamp(1.25rem, 5svh, 3rem) clamp(1.25rem, 4svh, 2.5rem);
+  text-align: center;
+  color: #211369;
+}
+
+#alm { inset-block-start: 0; }
+
+.product-panel__heading > p {
+  margin: 0 0 .25rem;
+  font-size: clamp(.9rem, 1.6vw, 1.2rem);
+  font-weight: 500;
+}
+
+.product-panel__heading > h2 {
+  margin: 0;
+  font-size: clamp(2rem, min(8vw, 9svh), 5rem);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.product-panel--featured > .product-panel__art {
+  max-block-size: 62svh;
+}
+
+.models-product > p {
+  margin: 0;
+  max-inline-size: 36ch;
+  font-size: clamp(.95rem, 1.7vw, 1.2rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .product-panel--featured {
+    padding-block: 12svh;
+  }
+
+  .product-panel__heading > h2 {
+    font-size: clamp(2rem, 10vw, 3.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
+    .product-panel > .product-panel__art {
+      animation: product-art-scroll auto linear both;
+      animation-timeline: --product-panel;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes product-art-scroll {
+  0%, 100% { opacity: 0; scale: .96; }
+  36%, 64% { opacity: 1; scale: 1; }
+}
