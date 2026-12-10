@@ -6,17 +6,19 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 #home { --journey-frame: 100svh; background: #06162c; overflow-x: clip; }
 .viewport {
   --azze-gradient-space: ;
-  --home-sphere-radius: clamp(22rem, 42vw, 44rem);
-  --home-sphere-top: 65%;
   position: sticky; top: 0; height: var(--journey-frame); overflow: clip; isolation: isolate;
   opacity: calc(1 - var(--sphere-open, 0));
   translate: var(--sphere-lift, none);
   background:
-    radial-gradient(ellipse 60% 92% at 50% 0% var(--azze-gradient-space),
-      #fff 35%, #fefdff 51%, #faeffb 67%, #faeffb00 94%),
-    radial-gradient(ellipse 37% 25% at 22% 74% var(--azze-gradient-space), #f3caf8, #f5d3f9a8 44%, #f5d3f900 97%),
-    radial-gradient(ellipse 37% 25% at 78% 73% var(--azze-gradient-space), #f4cdf9, #f5d4f9a8 44%, #f5d4f900 97%),
-    linear-gradient(180deg var(--azze-gradient-space), #f5f5fd 27%, #f5f2fc 40%, #eee4fb 56%, #e0c7f9 82%, #d5b4f8);
+    radial-gradient(ellipse 47.4% 38.2% at 50% 23.6% var(--azze-gradient-space),
+      #fff 53%, #fff0),
+    radial-gradient(ellipse 45.5% 53% at 50% 48% var(--azze-gradient-space),
+      #fae9fc 44%, #fae9fc00),
+    radial-gradient(ellipse 51% 32% at 50% 73.6% var(--azze-gradient-space),
+      #eeaff8 27.5%, #eeaff800),
+    linear-gradient(180deg var(--azze-gradient-space),
+      #f5f5fd 26%, #f5f2fb 40%, #f5ecfe 50%, #efe6fb 58%,
+      #e5dafa 69%, #dfcafa 80%, #d6b5f7 93%, #d6adfa);
 }
 @supports (background: linear-gradient(in oklab, white, black)) {
   .viewport { --azze-gradient-space: in oklab; }
@@ -25,16 +27,11 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.floor::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  --sphere-origin: 50% calc(var(--home-sphere-top) + var(--home-sphere-radius));
-  --sphere-shape: circle var(--home-sphere-radius) at var(--sphere-origin) var(--azze-gradient-space);
-  background: linear-gradient(180deg var(--azze-gradient-space),
-    #a28cd3 64%, #8b73c6 73%, #6e56b2 81%, #4a3893 88%, #342576 96%, #2a1f6b);
-  mask-image: radial-gradient(var(--sphere-shape), #000 85%, #000e 90%, #0009 95%, #0003 99%, #0000 102%);
+  /* Only the upper arc is visible. The pearl fades into the pink on the same curve. */
+  background: radial-gradient(ellipse 68% 110.8% at 51.1% 180.8% var(--azze-gradient-space),
+    #2a1f6b 75%, #2b216a 78%, #322871 80.5%, #423680 83%,
+    #564994 85.5%, #7465b0 88.1%, #9a8acb 90.6%, #b5a3dcce 92.3%,
+    #cbb9e88c 93.4%, #e4d4f344 94.3%, #f5e8fa1b 95%, #fff5fd08 95.7%, #fff5fd00 96.4%);
 }
 .lab, .lab-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lab-art { opacity: var(--home-art-opacity, 1); }
