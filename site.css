@@ -147,6 +147,18 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 @keyframes azze-wave-drift {
   to { background-position: 4px 0; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .azze-wave::after {
+    content: ''; position: absolute; inset: 0 -25%;
+    background: linear-gradient(110deg, transparent 38%, #eadcff38 46%, #fff8ffd9 50%, #d3faff44 56%, transparent 63%);
+    animation: azze-glass-sheen 9.6s linear infinite;
+  }
+}
+@keyframes azze-glass-sheen {
+  0%, 25% { translate: -75% 0; opacity: 0; }
+  29%, 39% { opacity: .67; }
+  44%, 100% { translate: 75% 0; opacity: 0; }
+}
 .lab-art > img, .lab-art .chip {
   position: absolute; top: var(--y); left: var(--x); width: var(--w);
   transform: translate(-50%, -100%); filter: drop-shadow(-7px 9px 5px #5e509249);

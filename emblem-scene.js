@@ -246,7 +246,7 @@ function emblemLight(parent, pixelRatio) {
         outgoingLight+=crownLight*crown*(.35+1.14*edgeRoll);
         float ribbonX=(p.x-.45-.13*sin(p.y*4.5))*6.;
         float ribbonLight=exp(-ribbonX*ribbonX);
-        vec3 lilacFill=vec3(.43,.24,1.);
+        vec3 lilacFill=vec3(.43,.17,1.);
         outgoingLight+=vMiddleStroke*lilacFill*(.14+.22*ribbonLight+.20*uplift+.10*broadReflection);
         diffuseColor.a=clamp(.68+.26*edgeRoll+.05*broadReflection+.035*vMiddleStroke,0.,.96);
         #include <opaque_fragment>
@@ -255,21 +255,28 @@ function emblemLight(parent, pixelRatio) {
         #include <tonemapping_fragment>
         // Each reflection follows a short stretch of the front bevel.
         if (vMiddleStroke>.5) {
+          gl_FragColor.rgb*=vec3(.97,mix(.69,.94,edgeRoll),1.04);
           vec2 crownSpot=glassReflection(p,vec2(.447,.941),vec2(.47,.88),vec2(.096,.040));
           vec2 tipSpot=glassReflection(p,vec2(.402,.514),vec2(.46,.89),vec2(.082,.036));
-          vec2 diagonalSpot=glassReflection(p,vec2(.434,.326),vec2(.43,.90),vec2(.122,.044));
+          vec2 diagonalSpot=glassReflection(p,vec2(.434,.326),vec2(.43,.90),vec2(.141,.044));
           vec2 footSpot=glassReflection(p,vec2(.659,-.017),vec2(.999,.04),vec2(.086,.040));
           vec2 roseReflection=max(tipSpot*.95,diagonalSpot);
           vec2 coolReflection=max(crownSpot,footSpot*.96);
           float frontGlass=smoothstep(.025,.19,glyphPosition.z);
           vec2 reflection=max(roseReflection,coolReflection)*frontGlass;
-          float bevelSpecular=.58+.42*smoothstep(.035,.54,grazing);
-          vec3 tint=mix(vec3(1.,.48,.86),vec3(.57,.67,1.),smoothstep(.43,.62,p.x));
+          float bevelSpecular=.66+.34*smoothstep(.035,.54,grazing);
+          vec3 tint=mix(vec3(.96,.36,1.),vec3(.59,.51,1.),smoothstep(.43,.62,p.x));
           vec3 pearl=mix(tint,vec3(1.),.86);
           gl_FragColor.rgb=mix(gl_FragColor.rgb,tint,reflection.x*.62);
-          gl_FragColor.rgb=mix(gl_FragColor.rgb,pearl,reflection.y*.95*bevelSpecular);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,pearl,min(.96,reflection.y*1.12*bevelSpecular));
           gl_FragColor.a=mix(gl_FragColor.a,.97,reflection.x*.46);
         }
+        float sweepProgress=clamp((mod(clock,9.6)-2.4)/1.8,0.,1.);
+        float sweepFade=smoothstep(0.,.18,sweepProgress)*(1.-smoothstep(.82,1.,sweepProgress));
+        float sweepDistance=(p.x+.28*p.y-mix(-.10,1.39,sweepProgress))*9.;
+        float sweep=sweepFade*exp(-sweepDistance*sweepDistance)*smoothstep(.03,.21,glyphPosition.z);
+        vec3 sweepPearl=mix(vec3(1.,.94,.99),vec3(.86,.96,1.),smoothstep(.17,.82,p.x));
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,sweepPearl,sweep*(.30+.18*edgeRoll+.07*vMiddleStroke));
       `);
   };
   for (const [index, contour] of outline.contours.entries()) {
@@ -352,15 +359,22 @@ function createEmblemSparkles(parent, pixelRatio) {
   // The three lanes share the route and speed. Uneven spacing, cross-track
   // offsets, and sizes soften the lanes into one group of moving glints.
   const glints = [
-    [0,-.01,1.04],[.024,.016,.72],[.059,-.023,1.12],[.081,.01,.83],
-    [.115,-.017,.93],[.148,.023,.68],[.178,.004,1.07],
-    [.207,-.019,.83],[.243,.014,1.11],[.284,.008,.75],[.326,-.021,.96],
-    [.012,-.089,.78],[.044,-.110,.98],[.063,-.061,.68],
-    [.101,-.116,1.06],[.149,-.073,.77],[.173,-.103,.89],
-    [.206,-.073,.91],[.252,-.115,.74],[.279,-.087,1.05],[.331,-.106,.83],
-    [.008,.077,.69],[.033,.111,1.03],[.073,.067,.82],
-    [.096,.119,.73],[.137,.080,1.09],[.184,.101,.87],
-    [.223,.066,.76],[.259,.113,1.09],[.297,.079,.82],[.339,.104,.97],
+    [0,-.01,1.04],[.024,.016,.72],[.038,-.005,.65],[.059,-.023,1.12],
+    [.081,.01,.83],[.097,.021,.77],[.115,-.017,.93],[.130,-.029,.84],
+    [.148,.023,.68],[.178,.004,1.07],[.191,.023,.67],[.207,-.019,.83],
+    [.224,-.01,.89],[.243,.014,1.11],[.263,-.024,.76],[.284,.008,.75],
+    [.307,.017,.68],[.326,-.021,.96],
+
+    [.012,-.089,.78],[.026,-.068,.69],[.044,-.110,.98],[.063,-.061,.68],
+    [.082,-.094,.81],[.101,-.116,1.06],[.123,-.095,.68],[.149,-.073,.77],
+    [.173,-.103,.89],[.191,-.061,.72],[.206,-.073,.91],[.229,-.092,.89],
+    [.252,-.115,.74],[.279,-.087,1.05],[.303,-.065,.83],[.331,-.106,.83],
+
+    [.008,.077,.69],[.020,.098,.65],[.033,.111,1.03],[.053,.088,.86],
+    [.073,.067,.82],[.096,.119,.73],[.115,.062,.74],[.137,.080,1.09],
+    [.160,.125,.69],[.184,.101,.87],[.203,.084,.77],[.223,.066,.76],
+    [.242,.089,.76],[.259,.113,1.09],[.280,.064,.71],[.297,.079,.82],
+    [.339,.104,.97],
   ];
   const positions = new THREE.Float32BufferAttribute(new Float32Array(glints.length * 3), 3);
   const headings = new THREE.Float32BufferAttribute(new Float32Array(glints.length * 3), 3);
