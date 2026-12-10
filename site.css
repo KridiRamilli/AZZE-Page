@@ -32,11 +32,8 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   inset: 0;
   --sphere-origin: 50% calc(var(--home-sphere-top) + var(--home-sphere-radius));
   --sphere-shape: circle var(--home-sphere-radius) at var(--sphere-origin) var(--azze-gradient-space);
-  background:
-    radial-gradient(ellipse 43% 24% at 42% 78% var(--azze-gradient-space),
-      #b9a5e744, #ad9ae22a 48%, #ad9ae200),
-    linear-gradient(180deg var(--azze-gradient-space),
-      #b7a5df 64%, #a391d3 73%, #8270be 81%, #5d4d9c 88%, #392d7a 96%, #2b216a);
+  background: linear-gradient(180deg var(--azze-gradient-space),
+    #a28cd3 64%, #8b73c6 73%, #6e56b2 81%, #4a3893 88%, #342576 96%, #2a1f6b);
   mask-image: radial-gradient(var(--sphere-shape), #000 85%, #000e 90%, #0009 95%, #0003 99%, #0000 102%);
 }
 .lab, .lab-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
