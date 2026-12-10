@@ -40,10 +40,27 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   mask-image: radial-gradient(var(--sphere-shape), #000 85%, #000e 90%, #0009 95%, #0003 99%, #0000 102%);
 }
 .lab, .lab-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.lab-art { transform-origin: 0 0; }
+.lab-art { opacity: var(--home-art-opacity, 1); }
 .lab.loading-emblem .lab-art, .lab.has-emblem-scene .lab-art { visibility: hidden; }
 .emblem-canvas, .close-up-backdrop, .close-up-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.emblem-canvas { display: block; }
+.emblem-canvas { display: block; opacity: var(--chapter-art-opacity, 1); }
+.transition-pulse {
+  position: absolute; width: .65rem; aspect-ratio: 1; border-radius: 50%;
+  translate: -50% calc(-50% - var(--scene-lift, 0px));
+  background: #f5ffff; box-shadow: 0 0 .6rem .2rem #b8ffff, 0 0 1.4rem .38rem #a4eaff88;
+}
+.lab::after {
+  content: ''; position: absolute; inset: 0;
+  --wave-center: var(--home-node-x, 50%) calc(var(--home-node-y, 80%) - var(--scene-lift, 0px));
+  --wave-radius: var(--overview-wave-radius, 0px);
+  opacity: var(--overview-wave-opacity, 0);
+  background: radial-gradient(circle at var(--wave-center),
+    #aff8ff16 max(0px, calc(var(--wave-radius) - 135px)),
+    #9aebff42 max(0px, calc(var(--wave-radius) - 58px)),
+    #bbf5ff72 max(0px, calc(var(--wave-radius) - 20px)),
+    #e8fcff88 var(--wave-radius),
+    #adf3ff30 calc(var(--wave-radius) + 24px), transparent calc(var(--wave-radius) + 62px));
+}
 .close-up-backdrop {
   opacity: var(--close-up, 0);
   background:
@@ -53,7 +70,7 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
     linear-gradient(180deg, #c1bdf3 0, #ada8ed 29svh, #a4b7ef 45svh, #9ed5f6 55svh, #cbd7f9 68svh, #b5c3f8 92svh, #c9c4fa 100svh);
 }
 .close-up-fallback {
-  opacity: var(--close-up, 0);
+  opacity: var(--overview-art-opacity, 0);
   transform-origin: 50% 48.5svh;
   scale: calc(1 + 11 * var(--sphere-advance, 0));
   background:
@@ -220,7 +237,6 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 .journey { position: relative; z-index: 2; }
 .journey::after { content: ''; display: block; block-size: 82svh; }
-.lab-art { opacity: calc(1 - var(--close-up, 0)); }
 .everything {
   position: absolute; inset: 0 0 auto; z-index: 1; height: 100svh;
   color: #211369; text-align: center; pointer-events: none;
@@ -235,7 +251,7 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
     transparent var(--sphere-inner), #000 var(--sphere-outer));
 }
 .viewport[data-sphere-portal] .emblem-canvas { opacity: var(--sphere-scene-opacity); }
-.viewport[data-sphere-portal] .close-up-fallback { opacity: calc(var(--close-up) * var(--sphere-scene-opacity)); }
+.viewport[data-sphere-portal] .close-up-fallback { opacity: var(--sphere-scene-opacity); }
 .viewport[data-sphere-portal] .sphere-portal {
   opacity: var(--sphere-veil, 0);
   background: radial-gradient(circle at 50% var(--sphere-center-y),
@@ -428,43 +444,28 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
     animation: close-up-ripple 3.6s linear infinite;
   }
   .viewport[data-close-up-ripples] .close-up-ripples::after { animation-delay: -1.8s; }
-  .everything::before {
-    content: ''; position: absolute; left: 50%;
-    top: calc(var(--sphere-center-y) + .55 * var(--sphere-radius));
-    translate: -50% -50%;
-    width: min(115%, 148svh); aspect-ratio: 4.8;
-    border-radius: 50%; border: 1.5px solid #ddffff;
-    box-shadow: 0 0 12px #8cfcffb5, inset 0 0 8px #b8ffff74;
-    animation: everything-arrival-wave .82s cubic-bezier(.17,.61,.3,1) both;
-  }
-  .everything h2 { animation: everything-title-in .43s cubic-bezier(.15,.72,.23,1) .11s both; }
+  .everything h2 { animation: everything-title-in .39s cubic-bezier(.15,.72,.23,1) both; }
   .everything-messages span, .everything-leads g { --delay: 0s; }
   .everything-messages span:nth-child(2), .everything-leads g:nth-child(2) { --delay: .075s; }
   .everything-messages span:nth-child(3), .everything-leads g:nth-child(3) { --delay: .15s; }
   .everything-messages span:nth-child(4), .everything-leads g:nth-child(4) { --delay: .225s; }
   .everything-messages span:nth-child(n+3) { --label-offset: -8px; }
-  .everything-messages span { animation: everything-rise .23s ease-out calc(.41s + var(--delay)) both; }
+  .everything-messages span { animation: everything-rise .22s ease-out calc(.32s + var(--delay)) both; }
   .everything-leads g line {
-    stroke-dasharray: 1; animation: everything-line .25s cubic-bezier(.3,0,.26,1) calc(.18s + var(--delay)) both;
+    stroke-dasharray: 1; animation: everything-line .22s cubic-bezier(.3,0,.26,1) calc(.12s + var(--delay)) both;
   }
-  .everything-leads circle { animation: everything-light .18s ease-out calc(.40s + var(--delay)) both; }
-  .everything-leads .lead-origin { animation-delay: calc(.16s + var(--delay)); }
-  .everything-actions { animation: everything-action .33s ease-out .73s both; }
+  .everything-leads circle { animation: everything-light .18s ease-out calc(.32s + var(--delay)) both; }
+  .everything-leads .lead-origin { animation-delay: calc(.11s + var(--delay)); }
+  .everything-actions { animation: everything-action .30s ease-out .57s both; }
   .scroll-chevrons path { animation: cue-nudge 1.7s ease-in-out infinite; }
   .scroll-chevrons path + path { animation-delay: .14s; }
-  .everything-actions .scroll-chevrons path { animation-delay: .94s; }
-  .everything-actions .scroll-chevrons path + path { animation-delay: 1.08s; }
+  .everything-actions .scroll-chevrons path { animation-delay: .76s; }
+  .everything-actions .scroll-chevrons path + path { animation-delay: .90s; }
   .cue[inert] path { animation-play-state: paused; }
 }
 @keyframes close-up-ripple {
   0% { scale: .16; opacity: 0; }
   34% { opacity: .66; }
-  100% { scale: 1; opacity: 0; }
-}
-@keyframes everything-arrival-wave {
-  0% { scale: .07; opacity: 0; }
-  16% { opacity: .8; }
-  46% { opacity: .57; }
   100% { scale: 1; opacity: 0; }
 }
 @keyframes everything-title-in {

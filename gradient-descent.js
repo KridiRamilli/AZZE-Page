@@ -350,13 +350,13 @@ export function createGradientDescent(parent) {
     group,
     getMinimumPosition: motion.getMinimumPosition,
     getMinimumRadius: motion.getMinimumRadius,
-    update(time, steady = 0, guideOpacity = 1) {
+    update(time, steady = 0, guideOpacity = 1, traceProgress) {
       if (steady < 1 || time === 0) clock.value = time;
       closeUp.value = steady;
       for (const { material, opacity } of guideMaterials) material.opacity = opacity * guideOpacity;
       captionLeader.material.opacity = .8 * (1 - steady) * guideOpacity;
       captionLeader.visible = captionLeader.material.opacity > 0;
-      motion.update(time, steady);
+      motion.update(time, steady, traceProgress);
     },
     resize(screenAspect, viewportWidth = Infinity) {
       const portrait = screenAspect < 1;

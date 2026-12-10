@@ -520,16 +520,17 @@ export async function createEmblemScene(host) {
   hiddenStand.add(pedestal);
   reflectPedestal(hiddenStand,pedestal);
   const descent = createGradientDescent(scene);
-  const hologram = emblemLight(scene, pixelRatio);
+  const emblem = new THREE.Group();
+  scene.add(emblem);
+  const hologram = emblemLight(emblem, pixelRatio);
   addEmblemLights(scene);
   const camera = new THREE.PerspectiveCamera(34, 1, .025, 110);
   const initial = new THREE.Vector3();
   const stillAim = new THREE.Vector3();
   const minimum = new THREE.Vector3();
   const closeUp = new THREE.Vector3();
-  const approachPath = new THREE.CubicBezierCurve3(initial, new THREE.Vector3(), new THREE.Vector3(), closeUp);
   const closeUpDirection = new THREE.Vector3(0, .34, 1.22).normalize();
-  const aim = new THREE.Vector3();
+  const screenMinimum = new THREE.Vector3();
   const focalRatio = 1 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   let homeArtworkScale = 1;
   let closeUpOffset = 0;
@@ -555,38 +556,39 @@ export async function createEmblemScene(host) {
     const distance = span * focalRatio;
     initial.set(0, focus + distance * .075, distance);
     stillAim.set(0, focus, 0);
-    // Dip under the emblem while there is still space between it and the camera.
-    const lerp = THREE.MathUtils.lerp;
-    approachPath.v1.set(.22, lerp(initial.y, closeUp.y, .56), lerp(initial.z, closeUp.z, .08));
-    approachPath.v2.set(.62, lerp(initial.y, closeUp.y, .88), lerp(initial.z, closeUp.z, .54));
     renderer.setSize(width, renderHeight, false);
+    setCamera(false, 0);
+    camera.updateMatrixWorld();
+    screenMinimum.copy(minimum).project(camera);
+    return { x: (screenMinimum.x + 1) * width / 2, y: (1 - screenMinimum.y) * renderHeight / 2 };
   }
 
-  function render(progress, time, portal = 0) {
-    const toward = THREE.MathUtils.smoothstep(progress, 0, 1);
-    approachPath.getPoint(progress, camera.position);
+  function setCamera(overview, portal) {
+    camera.position.copy(overview ? closeUp : initial);
     if (portal > 0) {
       const approach = Math.min(1, portal / .92);
       const surface = closeUpDistance * (portalSurface / closeUpDistance) ** approach;
       const distance = THREE.MathUtils.lerp(surface, portalInterior, THREE.MathUtils.smoothstep(portal, .9, 1));
       camera.position.copy(minimum).addScaledVector(closeUpDirection, distance);
     }
-    aim.copy(stillAim).lerp(minimum, THREE.MathUtils.smoothstep(progress, .04, .65));
-    camera.lookAt(aim);
-    const offset = closeUpOffset * toward;
-    const zoom = THREE.MathUtils.lerp(homeArtworkScale, 1, THREE.MathUtils.smoothstep(progress, .38, .92));
+    camera.lookAt(overview ? minimum : stillAim);
+    const offset = overview ? closeUpOffset : 0;
+    const zoom = overview ? 1 : homeArtworkScale;
     if (camera.view.offsetY !== offset || camera.zoom !== zoom) {
       camera.view.offsetY = offset;
       camera.zoom = zoom;
       camera.updateProjectionMatrix();
     }
-    if (progress < 1 || time === 0) {
+  }
+
+  function render(overview, time, portal = 0, traceProgress) {
+    setCamera(overview, portal);
+    emblem.visible = !overview;
+    if (emblem.visible) {
       hologram.clock.value = time;
       hologram.updateSparkles(time);
     }
-    const steady = THREE.MathUtils.smoothstep(progress, .80, 1);
-    const guideOpacity = 1 - THREE.MathUtils.smoothstep(progress, .20, .60);
-    descent.update(time, steady, guideOpacity);
+    descent.update(time, Number(overview), Number(!overview), traceProgress);
     renderer.render(scene, camera);
   }
 

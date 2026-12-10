@@ -159,17 +159,19 @@ export function createDescentMotion({
     return ring;
   });
 
-  function update(time, steady = 0) {
+  function update(time, steady = 0, traceProgress) {
     const elapsed = Number.isFinite(time) ? Math.max(0, time) : 0;
     const movement = 1 - steady;
-    const phase = elapsed % CYCLE_SECONDS;
+    const tracing = traceProgress !== undefined;
+    const phase = tracing ? traceProgress * DESCENT_SECONDS : elapsed % CYCLE_SECONDS;
     const progress = Math.min(phase / DESCENT_SECONDS, 1);
     const fadeIn = THREE.MathUtils.smoothstep(phase, 0, .22);
     const fadeOut = 1 - THREE.MathUtils.smoothstep(phase, DESCENT_SECONDS + .04, CYCLE_SECONDS);
     const visibility = fadeIn * fadeOut * movement;
     if (movement > 0) placeMarker(traveler, progress);
     traveler.core.material.opacity = visibility;
-    traveler.halo.material.opacity = visibility * .78;
+    traveler.halo.material.opacity = visibility * (tracing ? 1 : .78);
+    traveler.halo.scale.setScalar(traveler.haloSize * (tracing ? 1.5 : 1));
     traveler.contact.material.opacity = visibility * .76;
     traveler.shadow.material.opacity = visibility * .14;
     traveler.halo.material.color.copy(pink).lerp(cyan, progress);
@@ -178,7 +180,7 @@ export function createDescentMotion({
     nodes.forEach(node => {
       const pass = node.progress * DESCENT_SECONDS;
       const delta = phase - pass;
-      const afterPass = elapsed >= pass && delta < -CYCLE_SECONDS / 2 ? delta + CYCLE_SECONDS : delta;
+      const afterPass = !tracing && elapsed >= pass && delta < -CYCLE_SECONDS / 2 ? delta + CYCLE_SECONDS : delta;
       const spread = afterPass < 0 ? .32 : .8;
       const pulse = Math.exp(-Math.pow(afterPass / spread, 2)) * movement;
       const settledGlow = node === minimum ? steady : 0;
@@ -204,7 +206,7 @@ export function createDescentMotion({
       const sinceFirstArrival = elapsed - DESCENT_SECONDS - index * .32;
       const age = sinceFirstArrival % CYCLE_SECONDS;
       const duration = 2.65;
-      const active = sinceFirstArrival >= 0 && age < duration && movement > 0;
+      const active = !tracing && sinceFirstArrival >= 0 && age < duration && movement > 0;
       ring.line.visible = active;
       if (!active) return;
       const t = age / duration;

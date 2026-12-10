@@ -7,6 +7,7 @@ const lab = document.querySelector('#lab');
 const art = document.querySelector('#lab-art');
 const emblem = art.querySelector('.azze-object');
 const descentFallback = emblem.querySelector('.azze-descent-fallback');
+const transitionPulse = lab.querySelector('.transition-pulse');
 const track = document.querySelector('.scroll-track');
 const everything = document.querySelector('.everything');
 const leads = everything.querySelector('.everything-leads');
@@ -38,7 +39,7 @@ const goToChapter = createChapterScroll(() => {
   ].map(top => Math.min(top, maxScroll));
 }, motion, (from, to) => {
   const overview = track.offsetHeight;
-  if (to === overview && from < to) return 1080;
+  if (Math.max(from, to) <= overview) return 1160;
   const firstProduct = showcase.positions[0];
   const lower = Math.min(from, to);
   const upper = Math.max(from, to);
@@ -46,7 +47,8 @@ const goToChapter = createChapterScroll(() => {
 });
 
 let frame = 0;
-let framing;
+let fallbackChart;
+let waveReach = 0;
 let scene;
 let lastDraw = -Infinity;
 let lastProgress;
@@ -71,6 +73,10 @@ function render(time) {
   const y = scrollY;
   const raw = clamp(y / Math.max(1, track.offsetHeight));
   const progress = motion.matches ? Number(raw >= .5) : raw;
+  // Swap the two fixed frames at the low point of the dissolve.
+  const overview = progress >= .64;
+  const tracing = progress > 0 && !overview;
+  const pulse = tracing ? smooth(progress / .49) : undefined;
   const portal = motion.matches ? 0 : clamp((y - portalStart) / portalLength);
   const portalComplete = portal === 1;
   const advance = smooth(portal);
@@ -85,10 +91,19 @@ function render(time) {
       item.style.opacity = opacity;
       item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
     }
-    everything.hidden = progress < 1;
+    everything.hidden = progress < .76;
+    const homeOpacity = 1 - smooth((progress - .48) / .16);
+    const overviewOpacity = smooth((progress - .64) / .20);
+    const wave = clamp((progress - .48) / .45);
     viewport.style.setProperty('--hero-reveal', opacity);
-    viewport.style.setProperty('--scene-lift-weight', 1 - smooth((progress - .12) / .64));
-    viewport.style.setProperty('--close-up', smooth((progress - .30) / .70));
+    viewport.style.setProperty('--scene-lift-weight', Number(!overview));
+    viewport.style.setProperty('--close-up', smooth((progress - .48) / .42));
+    viewport.style.setProperty('--home-art-opacity', homeOpacity);
+    viewport.style.setProperty('--overview-art-opacity', overviewOpacity);
+    viewport.style.setProperty('--chapter-art-opacity', overview ? overviewOpacity : homeOpacity);
+    viewport.style.setProperty('--overview-wave-radius', waveReach * (1 - (1 - wave) ** 1.5) + 'px');
+    viewport.style.setProperty('--overview-wave-opacity', smooth(wave / .12) * (1 - smooth((wave - .57) / .43)));
+    drawFallbackPulse(pulse, homeOpacity);
     lastProgress = progress;
   }
   if (enteredPortal) {
@@ -105,38 +120,42 @@ function render(time) {
       viewport.style.setProperty('--sphere-veil', smooth((portal - .27) / .15) * (1 - smooth((portal - .88) / .12)));
       viewport.style.setProperty('--sphere-scene-opacity', 1 - .78 * smooth((portal - .29) / .51));
     }
-    everything.inert = portal > .24;
     viewport.inert = portalComplete;
     lastPortal = portal;
   }
-  if (moved || enteredPortal) viewport.toggleAttribute('data-close-up-ripples', progress === 1 && !portalComplete);
+  if (moved || enteredPortal) {
+    everything.inert = progress < 1 || portal > .24;
+    viewport.toggleAttribute('data-close-up-ripples', progress === 1 && !portalComplete);
+  }
 
   if (scene) {
     if (portalComplete || viewport.getBoundingClientRect().bottom <= 0) return;
     const animate = !motion.matches;
     const interval = progress === 1 ? 32 : 24;
     if (moved || enteredPortal || lastDraw === -Infinity || (animate && time - lastDraw >= interval)) {
-      scene.render(progress, motion.matches ? 0 : time / 1000, advance);
+      scene.render(overview, motion.matches ? 0 : time / 1000, advance, pulse);
       lab.classList.add('has-emblem-scene');
       lastDraw = time;
     }
     if (animate) schedule();
-    return;
   }
+}
 
-  const { centerX, centerY, targetX, targetY, homeArtworkScale, maxZoom } = framing;
-  if (progress === 0 && homeArtworkScale === 1) {
-    art.style.transform = 'none';
-    return;
-  }
-  const forward = progress * (.42 + .58 * progress);
-  const aimProgress = smooth((progress - .04) / .61);
-  const homeScale = homeArtworkScale + (1 - homeArtworkScale) * smooth((progress - .38) / .54);
-  const zoom = homeScale * (1 + forward * (maxZoom - 1));
-  const aimX = centerX + aimProgress * (targetX - centerX);
-  const aimY = centerY + aimProgress * (targetY - centerY);
-  art.style.transform = 'translate(' + (centerX - aimX * zoom) + 'px, '
-    + (centerY - aimY * zoom) + 'px) scale(' + zoom + ')';
+function drawFallbackPulse(pulse, homeOpacity) {
+  transitionPulse.hidden = !!scene || pulse === undefined;
+  if (transitionPulse.hidden) return;
+  const { x, y, scale, plotScale } = fallbackChart;
+  // Match the cubic trajectory in assets/gradient-descent.svg.
+  const remaining = 1 - pulse;
+  const startWeight = remaining ** 3;
+  const firstControlWeight = 3 * remaining ** 2 * pulse;
+  const secondControlWeight = 3 * remaining * pulse ** 2;
+  const endWeight = pulse ** 3;
+  const pathX = 110 * startWeight + 250 * firstControlWeight + 295 * secondControlWeight + 510 * endWeight;
+  const pathY = 53 * startWeight + 25 * firstControlWeight + 220 * secondControlWeight + 218 * endWeight;
+  transitionPulse.style.left = x + (510 + (pathX - 510) * plotScale) * scale + 'px';
+  transitionPulse.style.top = y + (218 + (pathY - 218) * plotScale) * scale + 'px';
+  transitionPulse.style.opacity = homeOpacity * smooth(pulse / .12);
 }
 
 function measure() {
@@ -182,23 +201,28 @@ function measure() {
   });
   const emblemWidth = Math.max(1, emblem.offsetWidth);
   const emblemHeight = Math.max(1, emblem.offsetHeight);
-  const maxZoom = Math.max(1, Math.min(width * .95 / emblemWidth, height * .81 / emblemHeight));
   const chartWidth = descentFallback.offsetWidth;
   const chartHeight = descentFallback.offsetHeight;
   // The fallback SVG uses a 1000 × 260 viewBox, with its minimum at (510, 218).
   const fit = Math.min(chartWidth / 1000, chartHeight / 260);
   const chartLeft = emblem.offsetLeft - emblemWidth / 2 + descentFallback.offsetLeft + (chartWidth - 1000 * fit) / 2;
   const chartTop = emblem.offsetTop - emblemHeight + descentFallback.offsetTop + (chartHeight - 260 * fit) / 2;
-  framing = {
-    centerX: width / 2,
-    centerY: height / 2,
-    targetX: chartLeft + 510 * fit,
-    targetY: chartTop + 218 * fit,
-    homeArtworkScale,
-    maxZoom,
+  art.style.scale = homeArtworkScale;
+  fallbackChart = {
+    x: width / 2 + (chartLeft - width / 2) * homeArtworkScale,
+    y: height / 2 + (chartTop - height / 2) * homeArtworkScale,
+    scale: fit * homeArtworkScale,
+    plotScale: chartWidth <= 640 ? .945 : 1,
   };
-  scene?.resize(width, height, lab.offsetHeight, sphere, homeArtworkScale);
+  const homeMinimum = scene?.resize(width, height, lab.offsetHeight, sphere, homeArtworkScale) ?? {
+    x: fallbackChart.x + 510 * fallbackChart.scale,
+    y: fallbackChart.y + 218 * fallbackChart.scale,
+  };
+  viewport.style.setProperty('--home-node-x', homeMinimum.x + 'px');
+  viewport.style.setProperty('--home-node-y', homeMinimum.y + 'px');
+  waveReach = Math.hypot(Math.max(homeMinimum.x, width - homeMinimum.x), Math.max(homeMinimum.y, height)) + 80;
   lastDraw = -Infinity;
+  lastProgress = undefined;
   lastPortal = undefined;
   schedule();
 }
@@ -276,7 +300,7 @@ import('./emblem-scene.js')
       world.dispose();
       scene = undefined;
       lab.classList.remove('has-emblem-scene', 'loading-emblem');
-      schedule();
+      measure();
     }, { once: true });
     measure();
   })
