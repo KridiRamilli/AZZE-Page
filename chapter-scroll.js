@@ -15,31 +15,29 @@ function hasLocalScroll(target, direction) {
   return false;
 }
 
-export function createChapterScroll(getPositions, reducedMotion) {
-  let active;
+export function createChapterScroll(getPositions, reducedMotion, getDuration = () => CHAPTER_TIME_MS) {
+  let active = false;
   let frame = 0;
-  const pending = [];
+  let lastArrival = -Infinity;
   const jump = top => scrollTo({ top, behavior: 'instant' });
 
   function cancel() {
     cancelAnimationFrame(frame);
     frame = 0;
-    active = undefined;
-    pending.length = 0;
+    active = false;
   }
 
   function begin(request) {
-    active = request;
+    active = true;
     const from = scrollY;
     const target = getPositions()[request.index];
 
     function finish() {
       frame = 0;
       jump(getPositions()[request.index]);
-      active = undefined;
+      lastArrival = performance.now();
+      active = false;
       request.onArrival?.();
-      const next = pending.shift();
-      if (next) begin(next);
     }
 
     if (reducedMotion.matches || Math.abs(from - target) <= POSITION_TOLERANCE) {
@@ -47,10 +45,11 @@ export function createChapterScroll(getPositions, reducedMotion) {
       return;
     }
 
+    const duration = getDuration(from, target);
     let startTime;
     function draw(time) {
       startTime ??= time;
-      const progress = (time - startTime) / CHAPTER_TIME_MS;
+      const progress = (time - startTime) / duration;
       if (progress >= 1 || reducedMotion.matches) {
         finish();
         return;
@@ -64,18 +63,11 @@ export function createChapterScroll(getPositions, reducedMotion) {
 
   function nextIndex(direction) {
     const positions = getPositions();
-    const requested = pending.at(-1) ?? active;
-    const from = requested ? positions[requested.index] : scrollY;
+    const from = scrollY;
     if (from > positions.at(-1) + POSITION_TOLERANCE) return -1;
     return direction > 0
       ? positions.findIndex(top => top > from + POSITION_TOLERANCE)
       : positions.findLastIndex(top => top < from - POSITION_TOLERANCE);
-  }
-
-  function advance(index) {
-    const request = { index };
-    if (active) pending.push(request);
-    else begin(request);
   }
 
   let lastWheel = -Infinity;
@@ -85,31 +77,29 @@ export function createChapterScroll(getPositions, reducedMotion) {
     if (event.ctrlKey || event.metaKey || event.shiftKey ||
         Math.abs(event.deltaY) <= Math.abs(event.deltaX) || !event.cancelable) return;
 
+    const direction = Math.sign(event.deltaY);
+    if (hasLocalScroll(event.target, direction)) return;
     if (event.timeStamp - lastWheel >= WHEEL_GAP_MS) {
       wheelDistance = 0;
       wheelConsumed = false;
     }
     lastWheel = event.timeStamp;
-    if (wheelConsumed) {
+    // A wheel event can be dispatched before arrival and delivered one frame later.
+    if (active || event.timeStamp < lastArrival || wheelConsumed) {
+      wheelConsumed = true;
       event.preventDefault();
       return;
     }
 
-    const direction = Math.sign(event.deltaY);
-    if (hasLocalScroll(event.target, direction)) return;
     const index = nextIndex(direction);
-    if (index < 0 && !active) return;
+    if (index < 0) return;
 
     event.preventDefault();
-    if (index < 0) {
-      wheelConsumed = true;
-      return;
-    }
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
     wheelDistance += event.deltaY * unit;
     if (wheelDistance * direction < WHEEL_DISTANCE) return;
     wheelConsumed = true;
-    advance(index);
+    begin({ index });
   }, { passive: false });
 
   let swipe;
@@ -134,13 +124,18 @@ export function createChapterScroll(getPositions, reducedMotion) {
 
     const direction = Math.sign(dy);
     if (hasLocalScroll(event.target, direction)) return;
+    if (active) {
+      swipe.consumed = true;
+      event.preventDefault();
+      return;
+    }
     const index = nextIndex(direction);
-    if (index < 0 && !active) return;
+    if (index < 0) return;
 
     event.preventDefault();
     if (Math.abs(dy) < SWIPE_DISTANCE) return;
     swipe.consumed = true;
-    if (index >= 0) advance(index);
+    begin({ index });
   }, { passive: false });
   const endSwipe = () => { swipe = undefined; };
   addEventListener('touchend', endSwipe, { passive: true });
@@ -155,11 +150,15 @@ export function createChapterScroll(getPositions, reducedMotion) {
     if (space && event.target instanceof Element && event.target.closest('button, a, summary')) return;
     const direction = down ? 1 : -1;
     if (hasLocalScroll(event.target, direction)) return;
+    if (active) {
+      event.preventDefault();
+      return;
+    }
     const index = nextIndex(direction);
-    if (index < 0 && !active) return;
+    if (index < 0) return;
 
     event.preventDefault();
-    if (!event.repeat && index >= 0) advance(index);
+    if (!event.repeat) begin({ index });
   });
 
   addEventListener('popstate', cancel);

@@ -257,30 +257,6 @@ export function createGradientDescent(parent) {
   glow.addColorStop(.45,'#ffffff50');glow.addColorStop(1,'#ffffff00');
   ctx.fillStyle=glow;ctx.fillRect(0,0,128,128);
   const glowTexture=new THREE.CanvasTexture(glowCanvas);glowTexture.colorSpace=THREE.SRGBColorSpace;textures.push(glowTexture);
-  for(const [u,color,size,strength] of [[-.64,'#ffc1f3',2.1,.24],[.64,'#8cfaff',2.1,.16],[minimumU,'#91ffff',2.05,.39]]) {
-    const reflection=new THREE.Mesh(new THREE.PlaneGeometry(size,1.5),new THREE.MeshBasicMaterial({map:glowTexture,color,transparent:true,opacity:strength,depthWrite:false,toneMapped:false}));
-    reflection.rotation.x=-Math.PI/2;reflection.position.copy(surface(u,minimumV));
-    reflection.position.y=surface(minimumU,minimumV).y-.12;reflection.position.z+=.3;
-    reflection.renderOrder=-2;plot.add(reflection);
-  }
-  // Reflected light below the valley is a local part of the visualization.
-  const floorLights = [
-    [157,669,.45,.84,'#ffdcf4',.63],
-    [336,674,.75,1.09,'#ffd0fb',.80],
-    [478,677,.72,1.54,'#ffd1f6',.41],
-    [639,674,1.00,1.82,'#c2ffff',.52],
-    [866,676,.86,1.58,'#cbceff',.23],
-  ];
-  for (const [x,y,lightWidth,depth,color,opacity] of floorLights) {
-    const reflection = new THREE.Mesh(new THREE.PlaneGeometry(lightWidth,depth), new THREE.MeshBasicMaterial({
-      map:glowTexture,color,opacity,transparent:true,depthWrite:false,toneMapped:false,
-    }));
-    reflection.position.copy(fromReference(x,y,2.18));
-    reflection.rotation.x = -Math.PI / 2;
-    reflection.renderOrder = -3;
-    plot.add(reflection);
-  }
-
   const curve = new THREE.CatmullRomCurve3(pathByU.map(([u,v])=>onSurface(u,v,.004)));
   const trailHalo = new THREE.Mesh(new THREE.TubeGeometry(curve,192,.046,12,false), new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,

@@ -6,53 +6,37 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 #home { --journey-frame: 100svh; background: #06162c; }
 .viewport {
   --azze-gradient-space: ;
+  --home-sphere-radius: clamp(22rem, 42vw, 44rem);
+  --home-sphere-top: 65%;
   position: sticky; top: 0; height: var(--journey-frame); overflow: clip; isolation: isolate;
   opacity: calc(1 - var(--sphere-open, 0));
   background:
-    radial-gradient(ellipse 20% 15% at 18% 52% var(--azze-gradient-space), #cec0fd, #bcbafc 32%, transparent 92%),
-    radial-gradient(ellipse 24% 25% at 78.5% 1.5% var(--azze-gradient-space), #c2aefc, #b4aefb 32%, transparent 95%),
-    radial-gradient(ellipse 29% 18% at 38% -3% var(--azze-gradient-space), #9698f6, #979bf7 32%, transparent 97%),
-    radial-gradient(ellipse 14% 10% at 79.5% 48% var(--azze-gradient-space), #c0bdfc, #bebdfc 24%, transparent 96%),
-    radial-gradient(ellipse 38% 39% at 66% 49% var(--azze-gradient-space), #bec4fc, #b3bdfd 37%, transparent 96%),
-    radial-gradient(ellipse 43% 50% at 50% 33% var(--azze-gradient-space), #bbc2fd, #aeb7fc 43%, transparent 97%),
-    radial-gradient(ellipse 37% 60% at 100% 58% var(--azze-gradient-space), #8c95fb, transparent),
-    linear-gradient(105deg var(--azze-gradient-space), #909af1, #999bf7 36%, #a5affb 62%, #a3a3f6);
+    radial-gradient(ellipse 60% 92% at 50% 0% var(--azze-gradient-space),
+      #fff 35%, #fefdff 51%, #faeffb 67%, #faeffb00 94%),
+    radial-gradient(ellipse 37% 25% at 22% 74% var(--azze-gradient-space), #f3caf8, #f5d3f9a8 44%, #f5d3f900 97%),
+    radial-gradient(ellipse 37% 25% at 78% 73% var(--azze-gradient-space), #f4cdf9, #f5d4f9a8 44%, #f5d4f900 97%),
+    linear-gradient(180deg var(--azze-gradient-space), #f5f5fd 27%, #f5f2fc 40%, #eee4fb 56%, #e0c7f9 82%, #d5b4f8);
 }
 @supports (background: linear-gradient(in oklab, white, black)) {
   .viewport { --azze-gradient-space: in oklab; }
 }
 .floor {
   position: absolute;
-  inset: -14px;
+  inset: 0;
   pointer-events: none;
-  filter: blur(clamp(3px, .85svh, 8px));
-  mask-image:
-    linear-gradient(to bottom, transparent 52%, #000 71%),
-    linear-gradient(to right, #0003, #000 12%, #000 78%, transparent 96%);
 }
 .floor::before {
   content: '';
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 58%, 6% 54.8%, 12% 52.3%, 18% 51.3%, 24% 52.1%, 36% 57.6%, 47% 60%, 54% 60.1%, 66% 58.4%, 78% 53.1%, 84% 49.1%, 92% 44.7%, 100% 43.3%, 100% 100%, 0 100%);
-  clip-path: shape(
-    from 0 58%,
-    curve to 18% 51.3% with 6% 54.8% / 12% 51%,
-    curve to 53% 60.3% with 29% 51% / 38% 61.8%,
-    curve to 84% 49.1% with 65% 60.8% / 76% 54.1%,
-    curve to 100% 43.3% with 91% 44.8% / 96% 43.3%,
-    line to 100% 100%, line to 0 100%, close
-  );
+  --sphere-origin: 50% calc(var(--home-sphere-top) + var(--home-sphere-radius));
+  --sphere-shape: circle var(--home-sphere-radius) at var(--sphere-origin) var(--azze-gradient-space);
   background:
-    radial-gradient(ellipse 19% 11% at 22% 50% var(--azze-gradient-space), #c3b6fd99, #b7b1fca3 32%, transparent 93%),
-    radial-gradient(ellipse 15% 11.5% at 75.5% 53% var(--azze-gradient-space), #afb8fc, #a5b4fc 28%, transparent 94%),
-    radial-gradient(ellipse 30% 12% at 0% 100% var(--azze-gradient-space), #9e9ef9, transparent 96%),
-    radial-gradient(ellipse 34% 24% at 62.5% 99% var(--azze-gradient-space), #c7bafc, #b8b6fc 37%, transparent 94%),
-    radial-gradient(ellipse 29% 22% at 15% 85% var(--azze-gradient-space), #b2b1fd, #abb0fc 42%, transparent 93%),
-    radial-gradient(ellipse 25% 26% at 63% 60% var(--azze-gradient-space), #9ebafb, #9fb5fb 38%, transparent 94%),
-    radial-gradient(ellipse 23% 30% at 45% 61% var(--azze-gradient-space), #a7a0f9, transparent 93%),
-    radial-gradient(ellipse 22% 29% at 99% 53% var(--azze-gradient-space), #909bf7, transparent 93%),
-    linear-gradient(180deg var(--azze-gradient-space), #9aa2f9 56%, #a6aefc 81%, #a0a4fb);
+    radial-gradient(ellipse 43% 24% at 42% 78% var(--azze-gradient-space),
+      #b9a5e744, #ad9ae22a 48%, #ad9ae200),
+    linear-gradient(180deg var(--azze-gradient-space),
+      #b7a5df 64%, #a391d3 73%, #8270be 81%, #5d4d9c 88%, #392d7a 96%, #2b216a);
+  mask-image: radial-gradient(var(--sphere-shape), #000 85%, #000e 90%, #0009 95%, #0003 99%, #0000 102%);
 }
 .lab, .lab-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lab-art { transform-origin: 0 0; }
@@ -436,23 +420,32 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
     animation: close-up-ripple 3.6s linear infinite;
   }
   .viewport[data-close-up-ripples] .close-up-ripples::after { animation-delay: -1.8s; }
-  .everything h2 { animation: everything-title-in .72s cubic-bezier(.15,.72,.23,1) both; }
-  .everything-messages span, .everything-leads g { --delay: 0s; }
-  .everything-messages span:nth-child(2), .everything-leads g:nth-child(2) { --delay: .13s; }
-  .everything-messages span:nth-child(3), .everything-leads g:nth-child(3) { --delay: .26s; }
-  .everything-messages span:nth-child(4), .everything-leads g:nth-child(4) { --delay: .39s; }
-  .everything-messages span:nth-child(n+3) { --label-offset: -12px; }
-  .everything-messages span { animation: everything-rise .32s ease-out calc(.69s + var(--delay)) both; }
-  .everything-leads g line {
-    stroke-dasharray: 1; animation: everything-line .46s cubic-bezier(.3,0,.26,1) calc(.23s + var(--delay)) both;
+  .everything::before {
+    content: ''; position: absolute; left: 50%;
+    top: calc(var(--sphere-center-y) + .55 * var(--sphere-radius));
+    translate: -50% -50%;
+    width: min(115%, 148svh); aspect-ratio: 4.8;
+    border-radius: 50%; border: 1.5px solid #ddffff;
+    box-shadow: 0 0 12px #8cfcffb5, inset 0 0 8px #b8ffff74;
+    animation: everything-arrival-wave .82s cubic-bezier(.17,.61,.3,1) both;
   }
-  .everything-leads circle { animation: everything-light .26s ease-out calc(.67s + var(--delay)) both; }
-  .everything-leads .lead-origin { animation-delay: calc(.20s + var(--delay)); }
-  .everything-actions { animation: everything-action .42s ease-out 1.38s both; }
+  .everything h2 { animation: everything-title-in .43s cubic-bezier(.15,.72,.23,1) .11s both; }
+  .everything-messages span, .everything-leads g { --delay: 0s; }
+  .everything-messages span:nth-child(2), .everything-leads g:nth-child(2) { --delay: .075s; }
+  .everything-messages span:nth-child(3), .everything-leads g:nth-child(3) { --delay: .15s; }
+  .everything-messages span:nth-child(4), .everything-leads g:nth-child(4) { --delay: .225s; }
+  .everything-messages span:nth-child(n+3) { --label-offset: -8px; }
+  .everything-messages span { animation: everything-rise .23s ease-out calc(.41s + var(--delay)) both; }
+  .everything-leads g line {
+    stroke-dasharray: 1; animation: everything-line .25s cubic-bezier(.3,0,.26,1) calc(.18s + var(--delay)) both;
+  }
+  .everything-leads circle { animation: everything-light .18s ease-out calc(.40s + var(--delay)) both; }
+  .everything-leads .lead-origin { animation-delay: calc(.16s + var(--delay)); }
+  .everything-actions { animation: everything-action .33s ease-out .73s both; }
   .scroll-chevrons path { animation: cue-nudge 1.7s ease-in-out infinite; }
   .scroll-chevrons path + path { animation-delay: .14s; }
-  .everything-actions .scroll-chevrons path { animation-delay: 1.67s; }
-  .everything-actions .scroll-chevrons path + path { animation-delay: 1.81s; }
+  .everything-actions .scroll-chevrons path { animation-delay: .94s; }
+  .everything-actions .scroll-chevrons path + path { animation-delay: 1.08s; }
   .cue[inert] path { animation-play-state: paused; }
 }
 @keyframes close-up-ripple {
@@ -460,11 +453,17 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   34% { opacity: .66; }
   100% { scale: 1; opacity: 0; }
 }
+@keyframes everything-arrival-wave {
+  0% { scale: .07; opacity: 0; }
+  16% { opacity: .8; }
+  46% { opacity: .57; }
+  100% { scale: 1; opacity: 0; }
+}
 @keyframes everything-title-in {
-  from { opacity: 0; translate: 0 18svh; scale: .78; }
+  from { opacity: 0; translate: 0 12px; }
   to { opacity: 1; }
 }
-@keyframes everything-rise { from { opacity: 0; translate: 0 var(--label-offset, 12px); } to { opacity: 1; } }
+@keyframes everything-rise { from { opacity: 0; translate: 0 var(--label-offset, 8px); } to { opacity: 1; } }
 @keyframes everything-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes everything-light { from { opacity: 0; } to { opacity: 1; } }
 @keyframes everything-action {

@@ -34,7 +34,7 @@ const goToChapter = createChapterScroll(() => {
     ...productPositions,
     productList.offsetTop,
   ].map(top => Math.min(top, maxScroll));
-}, motion);
+}, motion, (from, to) => to === track.offsetHeight && from < to ? 1080 : 920);
 
 let frame = 0;
 let framing;
@@ -117,6 +117,7 @@ function measure() {
   const hold = journey.offsetHeight - viewport.offsetHeight - track.offsetHeight;
   portalStart = track.offsetHeight + hold * .44;
   portalLength = Math.max(1, hold * .56);
+  viewport.style.setProperty('--sphere-center-y', sphere.y + 'px');
   viewport.style.setProperty('--sphere-radius', sphere.radius + 'px');
   leads.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
   const labelSize = Math.max(11.52, Math.min(width * .0435, height * .04, 25.6));

@@ -469,32 +469,7 @@ function createEmblemSparkles(parent, pixelRatio) {
   return update;
 }
 
-function projectionLight(parent) {
-  const material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, toneMapped: false,
-    vertexShader: `
-      varying vec2 beamUv;
-      void main() {
-        beamUv=uv;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 beamUv;
-      ${logoPalette}
-      void main() {
-        vec2 p=beamUv;
-        float width=mix(.31,.49,p.y);
-        float side=1.-smoothstep(width*.55,width,abs(p.x-.5));
-        float fade=pow(1.-p.y,2.4);
-        float shaft=.72+.28*pow(.5+.5*cos((p.x-.5)/(width+.01)*29.),8.);
-        vec3 tint=mix(logoTint(vec2(p.x,.1)),vec3(.94,.88,1.),.3);
-        gl_FragColor=vec4(tint,side*fade*shaft*.28);
-        #include <colorspace_fragment>
-      }
-    `,
-  });
-  mesh(parent,new THREE.PlaneGeometry(4.45,3.45),material,0,2.23,-.18).renderOrder=0;
+function addEmblemLights(parent) {
   for (const [x,color] of [[-1.15,'#e993ff'],[1.15,'#79eaff']]) {
     const light=new THREE.PointLight(color,3.2,4.8,2);
     light.position.set(x,.67,.48);
@@ -546,7 +521,7 @@ export async function createEmblemScene(host) {
   reflectPedestal(hiddenStand,pedestal);
   const descent = createGradientDescent(scene);
   const hologram = emblemLight(scene, pixelRatio);
-  projectionLight(scene);
+  addEmblemLights(scene);
   const camera = new THREE.PerspectiveCamera(34, 1, .025, 110);
   const initial = new THREE.Vector3();
   const stillAim = new THREE.Vector3();
