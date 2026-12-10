@@ -372,7 +372,7 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   }
   .mobile-menu a { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: 8px; }
   .mobile-menu a:is(:hover, :focus-visible) { background: #ddd3fa; }
-  .emblem-canvas, .lab-art { translate: 0 calc(-1 * var(--scene-lift) * var(--hero-reveal, 1)); }
+  .emblem-canvas, .lab-art { translate: 0 calc(-1 * var(--scene-lift) * var(--scene-lift-weight, 1)); }
   .lab-art { height: 100svh; }
   .azze-object { top: 74%; width: min(88vw, 86svh); }
   .wave {

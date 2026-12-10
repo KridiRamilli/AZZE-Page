@@ -87,6 +87,7 @@ function render(time) {
     }
     everything.hidden = progress < 1;
     viewport.style.setProperty('--hero-reveal', opacity);
+    viewport.style.setProperty('--scene-lift-weight', 1 - smooth((progress - .12) / .64));
     viewport.style.setProperty('--close-up', smooth((progress - .30) / .70));
     lastProgress = progress;
   }
@@ -123,14 +124,17 @@ function render(time) {
     return;
   }
 
-  if (progress === 0) {
+  const { centerX, centerY, targetX, targetY, homeArtworkScale, maxZoom } = framing;
+  if (progress === 0 && homeArtworkScale === 1) {
     art.style.transform = 'none';
     return;
   }
-  const { centerX, centerY, targetX, targetY, maxZoom } = framing;
-  const zoom = 1 + progress * (maxZoom - 1);
-  const aimX = centerX + progress * (targetX - centerX);
-  const aimY = centerY + progress * (targetY - centerY);
+  const forward = progress * (.42 + .58 * progress);
+  const aimProgress = smooth((progress - .04) / .61);
+  const homeScale = homeArtworkScale + (1 - homeArtworkScale) * smooth((progress - .38) / .54);
+  const zoom = homeScale * (1 + forward * (maxZoom - 1));
+  const aimX = centerX + aimProgress * (targetX - centerX);
+  const aimY = centerY + aimProgress * (targetY - centerY);
   art.style.transform = 'translate(' + (centerX - aimX * zoom) + 'px, '
     + (centerY - aimY * zoom) + 'px) scale(' + zoom + ')';
 }
@@ -139,6 +143,7 @@ function measure() {
   showcase.measure();
   const { offsetWidth: width, offsetHeight: height } = art;
   const sphere = { x: width / 2, y: height * .485, radius: Math.min(width * .088, height * .065) };
+  const homeArtworkScale = mobileLayout.matches ? 1 : .9;
   const firstProduct = showcase.positions[0];
   portalStart = track.offsetHeight + (firstProduct - track.offsetHeight) * .08;
   portalLength = Math.max(1, firstProduct - portalStart);
@@ -189,9 +194,10 @@ function measure() {
     centerY: height / 2,
     targetX: chartLeft + 510 * fit,
     targetY: chartTop + 218 * fit,
+    homeArtworkScale,
     maxZoom,
   };
-  scene?.resize(width, height, lab.offsetHeight, sphere);
+  scene?.resize(width, height, lab.offsetHeight, sphere, homeArtworkScale);
   lastDraw = -Infinity;
   lastPortal = undefined;
   schedule();

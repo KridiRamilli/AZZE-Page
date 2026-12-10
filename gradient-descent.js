@@ -344,15 +344,18 @@ export function createGradientDescent(parent) {
   const captionLeader = line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8,group);
   captionLeader.name = 'descent-caption-leader';
   captionLeader.renderOrder = 2;
+  const guideMaterials = [...guides.children, desktopCaption, mobileCaption]
+    .map(({ material }) => ({ material, opacity: material.opacity }));
   return {
     group,
     getMinimumPosition: motion.getMinimumPosition,
     getMinimumRadius: motion.getMinimumRadius,
-    update(time, steady = 0) {
+    update(time, steady = 0, guideOpacity = 1) {
       if (steady < 1 || time === 0) clock.value = time;
       closeUp.value = steady;
-      captionLeader.material.opacity = .8 * (1 - steady);
-      captionLeader.visible = steady < 1;
+      for (const { material, opacity } of guideMaterials) material.opacity = opacity * guideOpacity;
+      captionLeader.material.opacity = .8 * (1 - steady) * guideOpacity;
+      captionLeader.visible = captionLeader.material.opacity > 0;
       motion.update(time, steady);
     },
     resize(screenAspect, viewportWidth = Infinity) {
