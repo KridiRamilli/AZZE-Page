@@ -129,7 +129,11 @@
     </div>
     <section class="product-showcase" aria-label="AZZE products">
       <div class="product-showcase__backdrop" aria-hidden="true"></div>
+      <div class="models-handoff" aria-hidden="true" hidden>
+        <div class="models-handoff__pulse"></div>
+      </div>
       <section class="product-panel vision-dashboard" id="products" aria-labelledby="perception-heading" tabindex="-1">
+        <div class="product-panel__face">
         <svg class="vision-dashboard__symbols" aria-hidden="true">
           <symbol id="vd-focus" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></symbol>
           <symbol id="vd-food" viewBox="0 0 24 24"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18m13 0V3c-3 0-5 3-5 7v2h5"/></symbol>
@@ -163,30 +167,33 @@
           <div class="vision-dashboard__demo">
             <div class="vision-dashboard__lens" aria-hidden="true"></div>
             <figure class="vision-dashboard__camera" aria-hidden="true">
-              <img src="./assets/products/azze-vision.jpg" width="1280" height="720" alt="" decoding="async" loading="lazy">
+              <img src="./assets/products/azze-vision-camera.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy">
             </figure>
             <div class="vision-dashboard__monitor" role="img" aria-label="Illustrated demo camera feeds">
               <div class="vision-dashboard__feeds" aria-hidden="true">
-                <svg viewBox="51 326 390 210" preserveAspectRatio="xMidYMid slice"><image href="./assets/products/azze-vision.jpg" width="1280" height="720"/></svg>
-                <svg viewBox="903 307 354 224" preserveAspectRatio="xMidYMid slice"><image href="./assets/products/azze-vision.jpg" width="1280" height="720"/></svg>
+                <svg viewBox="0 0 887 887" preserveAspectRatio="xMidYMid slice"><image href="./assets/products/azze-vision-feeds-interiors.webp" width="1774" height="887"/></svg>
+                <svg viewBox="887 0 887 887" preserveAspectRatio="xMidYMid slice"><image href="./assets/products/azze-vision-feeds-interiors.webp" width="1774" height="887"/></svg>
               </div>
+              <div class="vision-dashboard__scan" aria-hidden="true"></div>
               <div class="vision-dashboard__detections" aria-hidden="true">
-                <div class="vision-detection"><span>Staf <small>#W03</small></span></div>
-                <div class="vision-detection"><span>Tabela T12 <small>E zënë · 28 min</small></span></div>
-                <div class="vision-detection"><span>Punëtor <small>#P24</small></span></div>
-                <div class="vision-detection"><span>Forklift <small>Në lëvizje</small></span></div>
+                <div class="vision-detection" data-kind="staff-detection"><i class="vision-label-anchor"></i></div>
+                <div class="vision-detection" data-kind="table-detection"><i class="vision-label-anchor vision-label-anchor--bottom"></i></div>
+                <div class="vision-detection" data-kind="worker-detection"><i class="vision-label-anchor"></i></div>
+                <div class="vision-detection" data-kind="forklift-detection"><i class="vision-label-anchor"></i></div>
               </div>
+              <div class="vision-dashboard__inferences" aria-hidden="true"></div>
             </div>
+            <div class="vision-dashboard__labels" aria-hidden="true"></div>
             <div class="vision-dashboard__controls">
               <span class="vision-dashboard__live">LIVE <small>DEMO</small></span>
               <label class="vision-dashboard__picker">
                 <svg aria-hidden="true"><use href="#vd-grid"/></svg>
                 <span class="visually-hidden">Demo camera</span>
                 <select aria-label="Demo camera">
-                  <option value="0">Kamera 1 / 4</option>
-                  <option value="1">Kamera 2 / 4</option>
-                  <option value="2">Kamera 3 / 4</option>
-                  <option value="3">Kamera 4 / 4</option>
+                  <option value="0">Camera 1 / 4</option>
+                  <option value="1">Camera 2 / 4</option>
+                  <option value="2">Camera 3 / 4</option>
+                  <option value="3">Camera 4 / 4</option>
                 </select>
               </label>
             </div>
@@ -198,7 +205,7 @@
             </dl>
             <div class="vision-dashboard__insights">
               <p><svg aria-hidden="true"><use href="#vd-spark"/></svg><strong>Insights</strong> <span>(Real-time)</span></p>
-              <span class="vision-dashboard__insight-copy" aria-live="polite">Riadrejto 1 staf tek radha.<br>Parashikohet +15% kohë pritjeje në 10 min.</span>
+              <span class="vision-dashboard__insight-copy" aria-live="polite">Assign one staff member to the queue.<br>Wait time is expected to rise 15% in 10 minutes.</span>
               <button type="button" aria-label="Next demo insight">→</button>
             </div>
           </div>
@@ -216,34 +223,45 @@
             <div class="vision-network__pin"><svg><use href="#vd-store"/></svg></div>
           </div>
         </div>
+        </div>
       </section>
       <section class="product-panel product-panel--featured" id="training-lab" aria-labelledby="training-lab-heading" tabindex="-1">
         <span id="alm" class="visually-hidden" aria-hidden="true"></span>
-        <header class="product-panel__heading">
-          <p>02 — Understanding</p>
-          <h2 id="training-lab-heading">We Understand.</h2>
-        </header>
-        <img class="product-panel__art" src="./assets/products/azze-models.png" width="1448" height="1086"
-          decoding="async" loading="lazy" alt="Text, video, images, audio, and data flow into model training, evaluation, and fine-tuning.">
-        <div class="product-panel__footer models-product">
-          <p>We train and fine-tune language, vision, speech, and custom models.</p>
+        <div class="product-panel__face">
+          <header class="product-panel__heading">
+            <p>02 — Understanding</p>
+            <h2 id="training-lab-heading">We Understand.</h2>
+          </header>
+          <img class="product-panel__art" src="./assets/products/azze-models-hd.webp" width="1536" height="1024"
+            decoding="async" fetchpriority="low" alt="Text, video, images, audio, and data flow into model training, evaluation, and fine-tuning.">
+          <div class="product-panel__footer models-product">
+            <p>We train and fine-tune language, vision, speech, and custom models.</p>
+          </div>
         </div>
       </section>
       <section class="product-panel" id="azze-rag" aria-label="AZZE RAG">
-        <img class="product-panel__art" src="./assets/products/azze-rag.jpg" width="1280" height="721"
-          decoding="async" loading="lazy" alt="Documents flowing through an AI knowledge network into a response.">
+        <div class="product-panel__face">
+          <img class="product-panel__art" src="./assets/products/azze-rag-hd.webp" width="1752" height="897"
+            decoding="async" loading="lazy" alt="Documents flowing through an AI knowledge network into a response.">
+        </div>
       </section>
       <section class="product-panel" id="liferoute-ai" aria-label="LifeRoute AI">
-        <img class="product-panel__art" src="./assets/products/azze-liferoute.jpg" width="1280" height="720"
-          decoding="async" loading="lazy" alt="An emergency dispatcher and an ambulance following an illuminated route to a hospital.">
+        <div class="product-panel__face">
+          <img class="product-panel__art" src="./assets/products/azze-liferoute-hd.webp" width="1672" height="941"
+            decoding="async" loading="lazy" alt="An emergency dispatcher and an ambulance following an illuminated route to a hospital.">
+        </div>
       </section>
       <section class="product-panel" id="azze-clip" aria-label="AZZE Clip">
-        <img class="product-panel__art" src="./assets/products/azze-clip.jpg" width="1280" height="721"
-          decoding="async" loading="lazy" alt="A video editing timeline splitting a landscape video into several clips.">
+        <div class="product-panel__face">
+          <img class="product-panel__art" src="./assets/products/azze-clip-hd.webp" width="1752" height="897"
+            decoding="async" loading="lazy" alt="A video editing timeline splitting a landscape video into several clips.">
+        </div>
       </section>
       <section class="product-panel" id="azze-smart-board" aria-label="AZZE Smart Board">
-        <img class="product-panel__art" src="./assets/products/azze-smart-board.jpg" width="1280" height="819"
-          decoding="async" loading="lazy" alt="An interactive classroom board with formulas, diagrams, and a digital pen.">
+        <div class="product-panel__face">
+          <img class="product-panel__art" src="./assets/products/azze-smart-board-hd.webp" width="1568" height="1003"
+            decoding="async" loading="lazy" alt="An interactive classroom board with formulas, diagrams, and a digital pen.">
+        </div>
       </section>
     </section>
     <section class="products" aria-labelledby="products-heading">

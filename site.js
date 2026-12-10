@@ -1,4 +1,5 @@
 import { createChapterScroll } from './chapter-scroll.js';
+import { createProductShowcase } from './product-showcase.js';
 
 const journey = document.querySelector('.journey');
 const viewport = journey.querySelector('.viewport');
@@ -14,6 +15,7 @@ const leadParts = [...leads.querySelectorAll('g')].map(group => [...group.childr
 const products = document.querySelector('#products');
 const trainingLab = document.querySelector('#training-lab');
 const productPanels = [...document.querySelectorAll('.product-panel')];
+const showcase = createProductShowcase(productPanels);
 const productList = document.querySelector('.products');
 const explore = document.querySelector('.explore');
 const mobileExplore = document.querySelector('.mobile-explore');
@@ -22,19 +24,26 @@ const mobileMenu = document.querySelector('#mobile-menu');
 const menuToggle = document.querySelector('.mobile-menu-toggle');
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const supportsSphereMask = CSS.supports('mask-image', 'radial-gradient(circle, transparent, black)');
 const mobileLayout = matchMedia('(max-width: 720px)');
 const hasPopover = typeof mobileMenu.hidePopover === 'function';
 const chapterLinks = { '#home': 0, '#processor': 1, '#products': 2, '#training-lab': 3, '#alm': 3 };
 const goToChapter = createChapterScroll(() => {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-  const productPositions = productPanels.map(panel => Math.round(panel.getBoundingClientRect().top + scrollY));
   return [
     0,
     track.offsetHeight,
-    ...productPositions,
+    ...showcase.positions,
     productList.offsetTop,
   ].map(top => Math.min(top, maxScroll));
-}, motion, (from, to) => to === track.offsetHeight && from < to ? 1080 : 920);
+}, motion, (from, to) => {
+  const overview = track.offsetHeight;
+  if (to === overview && from < to) return 1080;
+  const firstProduct = showcase.positions[0];
+  const lower = Math.min(from, to);
+  const upper = Math.max(from, to);
+  return lower >= overview - 2 && lower < firstProduct - 2 && upper >= firstProduct - 2 ? 1420 : 920;
+});
 
 let frame = 0;
 let framing;
@@ -44,6 +53,9 @@ let lastProgress;
 let lastPortal;
 let portalStart = 0;
 let portalLength = 1;
+let stickyEnd = 0;
+let apertureReach = 0;
+let apertureFeather = 0;
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => {
   const t = clamp(value);
@@ -56,13 +68,16 @@ function schedule() {
 
 function render(time) {
   frame = 0;
-  const raw = clamp(scrollY / Math.max(1, track.offsetHeight));
+  const y = scrollY;
+  const raw = clamp(y / Math.max(1, track.offsetHeight));
   const progress = motion.matches ? Number(raw >= .5) : raw;
-  const portal = motion.matches ? 0 : clamp((scrollY - portalStart) / portalLength);
-  const portalComplete = portal >= .999;
+  const portal = motion.matches ? 0 : clamp((y - portalStart) / portalLength);
+  const portalComplete = portal === 1;
   const advance = smooth(portal);
+  const aperture = smooth((portal - .27) / .73) ** 1.45;
   const moved = progress !== lastProgress;
   const enteredPortal = portal !== lastPortal;
+  showcase.render(y, aperture, !motion.matches);
   if (moved) {
     const opacity = 1 - clamp(progress / .38);
     for (const item of [explore, mobileExplore, cue]) {
@@ -77,9 +92,18 @@ function render(time) {
   }
   if (enteredPortal) {
     viewport.style.setProperty('--sphere-advance', advance);
-    viewport.style.setProperty('--sphere-veil', smooth((portal - .43) / .57));
-    viewport.style.setProperty('--sphere-destination', smooth((portal - .69) / .31));
-    viewport.style.setProperty('--sphere-open', smooth((portal - .72) / .28));
+    const passing = portal > 0 && !portalComplete;
+    const masking = supportsSphereMask && aperture > 0 && passing;
+    viewport.toggleAttribute('data-sphere-portal', masking);
+    viewport.style.setProperty('--sphere-lift', passing ? '0 ' + Math.max(0, y - stickyEnd) + 'px' : 'none');
+    viewport.style.setProperty('--sphere-open', supportsSphereMask ? Number(portalComplete) : smooth((portal - .52) / .48));
+    if (masking) {
+      const radius = aperture * apertureReach;
+      viewport.style.setProperty('--sphere-inner', Math.max(0, radius - apertureFeather) + 'px');
+      viewport.style.setProperty('--sphere-outer', radius + apertureFeather + 'px');
+      viewport.style.setProperty('--sphere-veil', smooth((portal - .27) / .15) * (1 - smooth((portal - .88) / .12)));
+      viewport.style.setProperty('--sphere-scene-opacity', 1 - .78 * smooth((portal - .29) / .51));
+    }
     everything.inert = portal > .24;
     viewport.inert = portalComplete;
     lastPortal = portal;
@@ -112,11 +136,15 @@ function render(time) {
 }
 
 function measure() {
+  showcase.measure();
   const { offsetWidth: width, offsetHeight: height } = art;
   const sphere = { x: width / 2, y: height * .485, radius: Math.min(width * .088, height * .065) };
-  const hold = journey.offsetHeight - viewport.offsetHeight - track.offsetHeight;
-  portalStart = track.offsetHeight + hold * .44;
-  portalLength = Math.max(1, hold * .56);
+  const firstProduct = showcase.positions[0];
+  portalStart = track.offsetHeight + (firstProduct - track.offsetHeight) * .08;
+  portalLength = Math.max(1, firstProduct - portalStart);
+  stickyEnd = firstProduct - viewport.offsetHeight;
+  apertureFeather = Math.max(12, Math.min(width, height) * .025);
+  apertureReach = Math.hypot(width / 2, Math.max(sphere.y, viewport.offsetHeight - sphere.y)) + apertureFeather * 2;
   viewport.style.setProperty('--sphere-center-y', sphere.y + 'px');
   viewport.style.setProperty('--sphere-radius', sphere.radius + 'px');
   leads.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
@@ -165,12 +193,14 @@ function measure() {
   };
   scene?.resize(width, height, lab.offsetHeight, sphere);
   lastDraw = -Infinity;
+  lastPortal = undefined;
   schedule();
 }
 
 const observer = new ResizeObserver(measure);
 observer.observe(lab);
 observer.observe(art);
+for (const panel of productPanels) observer.observe(panel);
 addEventListener('scroll', schedule, { passive: true });
 motion.addEventListener('change', () => {
   lastDraw = -Infinity;

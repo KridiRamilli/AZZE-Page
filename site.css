@@ -3,13 +3,14 @@
 body { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d; outline-offset: 5px; }
-#home { --journey-frame: 100svh; background: #06162c; }
+#home { --journey-frame: 100svh; background: #06162c; overflow-x: clip; }
 .viewport {
   --azze-gradient-space: ;
   --home-sphere-radius: clamp(22rem, 42vw, 44rem);
   --home-sphere-top: 65%;
   position: sticky; top: 0; height: var(--journey-frame); overflow: clip; isolation: isolate;
   opacity: calc(1 - var(--sphere-open, 0));
+  translate: var(--sphere-lift, none);
   background:
     radial-gradient(ellipse 60% 92% at 50% 0% var(--azze-gradient-space),
       #fff 35%, #fefdff 51%, #faeffb 67%, #faeffb00 94%),
@@ -227,12 +228,19 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
 }
 .sphere-portal {
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  opacity: var(--sphere-veil, 0);
-  background: radial-gradient(ellipse at 50% 48.5svh, #e8fdff, #b4dbf8 33%, #c5b9f6 74%);
+  opacity: 0;
 }
-.sphere-portal::after {
-  content: ''; position: absolute; inset: 0;
-  background: var(--product-wallpaper); opacity: var(--sphere-destination, 0);
+.viewport[data-sphere-portal] {
+  mask-image: radial-gradient(circle at 50% var(--sphere-center-y),
+    transparent var(--sphere-inner), #000 var(--sphere-outer));
+}
+.viewport[data-sphere-portal] .emblem-canvas { opacity: var(--sphere-scene-opacity); }
+.viewport[data-sphere-portal] .close-up-fallback { opacity: calc(var(--close-up) * var(--sphere-scene-opacity)); }
+.viewport[data-sphere-portal] .sphere-portal {
+  opacity: var(--sphere-veil, 0);
+  background: radial-gradient(circle at 50% var(--sphere-center-y),
+    transparent var(--sphere-inner), #ebfdffdc var(--sphere-outer),
+    #8cecff70 calc(var(--sphere-outer) + 1.5svh), transparent calc(var(--sphere-outer) + 5svh));
 }
 .everything h2 {
   position: absolute; top: 21.7%; inset-inline: 0; z-index: 1; margin: 0;

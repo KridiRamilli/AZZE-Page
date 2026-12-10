@@ -532,7 +532,8 @@ export async function createEmblemScene(host) {
   const focalRatio = 1 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   let closeUpOffset = 0;
   let closeUpDistance = 0;
-  let portalDistance = 0;
+  let portalSurface = 0;
+  let portalInterior = 0;
 
   function resize(width, height, renderHeight, sphere) {
     if (!width || !height) return;
@@ -543,7 +544,8 @@ export async function createEmblemScene(host) {
     descent.getMinimumPosition(minimum);
     const minimumRadius = descent.getMinimumRadius();
     closeUpDistance = minimumRadius * Math.hypot(1, height * focalRatio / sphere.radius);
-    portalDistance = Math.max(minimumRadius * 1.12 + camera.near, closeUpDistance * .11);
+    portalSurface = minimumRadius + camera.near;
+    portalInterior = minimumRadius * .65;
     closeUp.copy(minimum).addScaledVector(closeUpDirection, closeUpDistance);
     const span = Math.max(6.55, 5.17 / (camera.aspect * .89));
     const focus = 1.53 + (span - 6.55) * .115;
@@ -557,7 +559,9 @@ export async function createEmblemScene(host) {
     const toward = THREE.MathUtils.smoothstep(progress, 0, 1);
     camera.position.copy(initial).lerp(closeUp, toward);
     if (portal > 0) {
-      const distance = closeUpDistance * (portalDistance / closeUpDistance) ** portal;
+      const approach = Math.min(1, portal / .92);
+      const surface = closeUpDistance * (portalSurface / closeUpDistance) ** approach;
+      const distance = THREE.MathUtils.lerp(surface, portalInterior, THREE.MathUtils.smoothstep(portal, .9, 1));
       camera.position.copy(minimum).addScaledVector(closeUpDirection, distance);
     }
     aim.copy(stillAim).lerp(minimum, THREE.MathUtils.smoothstep(progress, 0, .70));

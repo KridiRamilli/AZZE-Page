@@ -10,6 +10,7 @@
 }
 
 .vision-dashboard :is(p, h2, figure, dl, dd) { margin: 0; }
+.vision-dashboard > .product-panel__face { padding: 0; }
 .vision-dashboard__symbols { position: absolute; width: 0; height: 0; pointer-events: none; }
 .vision-dashboard :is(button, select) { font: inherit; color: inherit; cursor: pointer; }
 .vision-dashboard :is(button, select):focus-visible { outline: 2px solid #4821c3; outline-offset: 3px; }
@@ -116,49 +117,83 @@
 }
 .vision-dashboard__sectors svg { color: #7052e0; width: 2.55em; height: 2.55em; }
 
-.vision-dashboard__demo { grid-area: demo; position: relative; min-width: 0; }
+.vision-dashboard__demo {
+  --vision-scan-cycle: 10s;
+  grid-area: demo;
+  position: relative;
+  min-width: 0;
+}
 .vision-dashboard__camera {
   position: absolute;
   z-index: 3;
-  top: -5%;
-  right: -1.5%;
-  width: 19%;
-  aspect-ratio: 2 / 1.2;
-  overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, 100% 66%, 78% 70%, 58% 82%, 26% 79%, 0 56%);
-  transform: rotate(-14deg);
+  top: -4.7%;
+  right: .4%;
+  width: 15%;
   pointer-events: none;
-  filter: drop-shadow(0 9px 16px #6f63ca65);
+}
+.vision-dashboard__camera::before {
+  content: '';
+  position: absolute;
+  inset: 11% 2% 31% 77%;
+  border-radius: 50%;
+  background: #8b79bf55;
+  box-shadow: 1px 4px 8px #71669d62;
+}
+.vision-dashboard__camera::after {
+  content: '';
+  position: absolute;
+  top: 63%;
+  left: 26%;
+  width: 11%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #efffff, #74e9ff9e 38%, transparent 74%);
+  opacity: .44;
 }
 .vision-dashboard__camera img {
-  position: absolute;
-  top: -10%;
-  left: -116%;
-  width: 316%;
-  max-width: none;
+  position: relative;
+  display: block;
+  width: 100%;
   height: auto;
-  mask: url('./assets/products/azze-vision-mask.png') 0 0 / 100% 100% no-repeat;
+  filter: saturate(.76) drop-shadow(0 3px 4px #655a963c);
 }
 .vision-dashboard__lens {
   position: absolute;
-  right: 9.5%;
-  top: 10%;
-  width: 30%;
-  height: 32%;
+  right: 11.5%;
+  top: 6.4%;
+  width: 55%;
+  height: 59%;
   z-index: 2;
-  background: linear-gradient(135deg, transparent 33%, #6bdbff1a 51%, #9cf5ffb0 100%);
-  clip-path: polygon(100% 0, 72% 100%, 0 60%);
+  transform-origin: right top;
+  transform: rotate(13deg) scale(.78);
+  opacity: .52;
   pointer-events: none;
+}
+.vision-dashboard__lens::before,
+.vision-dashboard__lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.vision-dashboard__lens::before {
+  background: linear-gradient(154deg, #d2fcff 8%, #77deffc4 43%, #4cbaff0c 89%);
+  clip-path: polygon(100% 0, 67% 100%, 7% 78%);
+}
+.vision-dashboard__lens::after {
+  background: linear-gradient(150deg, #f5ffff 5%, #93f5ffbc 49%, #81e6ff12 93%);
+  clip-path: polygon(100% 0, 55% 96%, 45% 93%);
+  filter: drop-shadow(0 0 7px #70dcffc7);
 }
 
 .vision-dashboard__monitor {
   position: absolute;
   inset: 13% 18% 8% 3.5%;
   overflow: hidden;
-  border: clamp(3px, .53cqw, 8px) solid #f8eeffa6;
+  border: clamp(4px, .63cqw, 9px) solid #e8e9ef;
   border-radius: 8% / 13%;
-  background: #302355;
-  box-shadow: 0 0 0 2px #f6eaffba, 0 0 23px #e5acffd4, 12px 15px 44px #584ea15e, 2px -2px 23px #b9f9fff5;
+  background: #e4e6ec;
+  box-shadow: 0 0 0 1px #fffdfde8, 0 0 18px #e5c7ff9c, 12px 15px 44px #584ea14f, 2px -2px 20px #d1f6ffb8;
   transform: perspective(110rem) rotateY(-9deg) skew(-7deg, -4deg);
 }
 .vision-dashboard__monitor::after {
@@ -166,7 +201,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 24px #d2bbff83;
+  box-shadow: inset 0 0 16px #e8e8f784;
   background: linear-gradient(125deg, #27153c14, transparent 45%, #988eff18);
 }
 .vision-dashboard__feeds { position: absolute; inset: 0; }
@@ -191,6 +226,126 @@
   clip-path: polygon(60.25% 0, 61.05% 0, 50.8% 100%, 50% 100%);
   filter: drop-shadow(0 0 5px #a5edff);
   pointer-events: none;
+}
+
+.vision-dashboard__scan {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 15%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, #7ce6ff28 61%, #90f2ff72 90%, #ecfeffdc 96%, transparent);
+}
+
+.vision-dashboard__inferences {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vision-inference {
+  position: absolute;
+  inset: var(--signal-y) auto auto var(--signal-x);
+  width: var(--signal-w);
+  height: var(--signal-h);
+  border: 1px solid var(--signal-color);
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--signal-color), transparent 91%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--signal-color), transparent 38%);
+}
+
+.vision-dashboard__labels {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.vision-label-anchor {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+}
+.vision-label-anchor--bottom { top: auto; bottom: 3px; left: 3px; }
+.vision-label-anchor--end { right: 3px; left: auto; }
+.vision-label-anchor--loading { right: 23%; }
+
+.vision-detection, .vision-inference, .vision-badge { --signal-color: #6be8ff; }
+.vision-dashboard [data-kind="table-detection"] { --signal-color: #83ff9d; }
+.vision-dashboard [data-kind="forklift-detection"] { --signal-color: #ffe38d; }
+.vision-dashboard [data-kind="staff"] { --signal-color: #8ff4b7; }
+.vision-dashboard [data-kind="waiter"] { --signal-color: #e0b1ff; }
+.vision-dashboard [data-kind="table"] { --signal-color: #ff9e9a; }
+.vision-dashboard [data-kind="loading"] { --signal-color: #82eaff; }
+.vision-dashboard [data-kind="heatmap"] { --signal-color: #ffe38b; }
+
+.vision-badge {
+  position: absolute;
+  width: max-content;
+  max-width: min(44cqw, 13rem);
+  padding: .33em .58em;
+  border: 1px solid var(--signal-color);
+  border-radius: .48em;
+  background: #171d33f2;
+  color: #fff;
+  box-shadow: 0 2px 7px #1b164b45;
+  font-size: clamp(.675rem, 1.06cqw, .96rem);
+  font-weight: 650;
+  line-height: 1.18;
+}
+.vision-badge small {
+  display: block;
+  color: #edf5ff;
+  font-size: max(.575rem, .83em);
+  font-weight: 500;
+}
+.vision-badge--inference {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .52em;
+  padding: .45em .65em;
+  border-radius: .58em;
+  background: color-mix(in srgb, var(--signal-color) 13%, #13132e);
+  box-shadow: 0 3px 12px #1f154570;
+  font-size: clamp(.71rem, 1.1cqw, 1rem);
+}
+.vision-badge--inference::before {
+  content: '';
+  flex: 0 0 .45em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--signal-color);
+  box-shadow: 0 0 .6em var(--signal-color);
+}
+.vision-badge--inference > strong {
+  padding-inline: .45em;
+  border-radius: .3em;
+  background: color-mix(in srgb, var(--signal-color) 22%, #101427);
+  color: var(--signal-color);
+  font-size: 1.15em;
+  font-variant-numeric: tabular-nums;
+}
+.vision-badge--inference[data-kind="table"] {
+  max-width: min(58cqw, 15rem);
+}
+
+.vision-inference[data-kind="heatmap"] {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.vision-inference[data-kind="heatmap"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: skewX(-14deg) rotate(-4deg);
+  background:
+    radial-gradient(ellipse at 38% 53%, #ff5b38cf, #ffaf3bc7 15%, #f7ed44a8 28%, #59e1bd83 47%, transparent 70%),
+    radial-gradient(ellipse at 67% 52%, #ff9d3ca8, #fff05f86 20%, #78e9d87d 39%, transparent 62%);
+  filter: blur(3px);
 }
 
 .vision-dashboard__controls {
@@ -239,32 +394,14 @@
   top: var(--d-y);
   width: var(--d-w);
   height: var(--d-h);
-  --d-color: #66f3ff;
-  border: 1px solid var(--d-color);
+  border: 1px solid var(--signal-color);
   border-radius: .3rem;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--d-color), transparent 30%), inset 0 0 13px color-mix(in srgb, var(--d-color), transparent 65%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--signal-color), transparent 30%), inset 0 0 13px color-mix(in srgb, var(--signal-color), transparent 65%);
 }
-.vision-detection:nth-child(1) { --d-x: 24%; --d-y: 32%; --d-w: 20%; --d-h: 60%; }
-.vision-detection:nth-child(2) { --d-x: 13%; --d-y: 64%; --d-w: 28%; --d-h: 23%; --d-color: #83ff9d; }
-.vision-detection:nth-child(3) { --d-x: 57%; --d-y: 43%; --d-w: 13%; --d-h: 48%; }
-.vision-detection:nth-child(4) { --d-x: 76%; --d-y: 49%; --d-w: 18%; --d-h: 40%; --d-color: #ffe38d; }
-.vision-detection span {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + .35em);
-  min-width: max-content;
-  padding: .27em .55em;
-  border: 1px solid var(--d-color);
-  border-radius: .4em;
-  background: #181e33d9;
-  color: white;
-  font-size: clamp(.52rem, 1.03cqw, 1rem);
-  font-weight: 650;
-  line-height: 1.05;
-}
-.vision-detection:nth-child(2) span { bottom: .25em; left: .25em; }
-.vision-detection:nth-child(4) span { left: auto; right: 0; }
-.vision-detection small { display: block; font-size: .82em; font-weight: 450; }
+.vision-detection:nth-child(1) { --d-x: 41%; --d-y: 26%; --d-w: 15%; --d-h: 66%; }
+.vision-detection:nth-child(2) { --d-x: 13%; --d-y: 64%; --d-w: 28%; --d-h: 23%; }
+.vision-detection:nth-child(3) { --d-x: 61.5%; --d-y: 34%; --d-w: 10%; --d-h: 42%; }
+.vision-detection:nth-child(4) { --d-x: 78%; --d-y: 30%; --d-w: 17%; --d-h: 40%; }
 
 .vision-dashboard__metrics {
   position: absolute;
@@ -349,11 +486,36 @@
 .vision-network__bars i:nth-child(7) { --bar-h: 21%; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .vision-inference, .vision-badge--inference { opacity: 0; }
+  .vision-dashboard.is-in-view .vision-dashboard__camera::after { animation: vision-lens-light var(--vision-scan-cycle) ease-in-out infinite; }
+  .vision-dashboard.is-in-view .vision-dashboard__lens { animation: vision-beam-sweep var(--vision-scan-cycle) ease-in-out infinite; }
+  .vision-dashboard.is-in-view .vision-dashboard__scan { animation: vision-screen-sweep var(--vision-scan-cycle) linear infinite; }
+  .vision-dashboard.is-in-view :is(.vision-inference, .vision-badge--inference) {
+    animation: vision-inference-pass var(--vision-scan-cycle) var(--signal-delay) linear infinite both;
+  }
   .vision-dashboard.is-in-view .vision-dashboard__live::before { animation: vision-live-dot 2.8s ease-in-out infinite; }
   .vision-dashboard.is-in-view .vision-detection { animation: vision-detection-pulse 4s var(--d-delay, 0s) ease-in-out infinite alternate; }
   .vision-detection:nth-child(2n) { --d-delay: -1.8s; }
   .vision-dashboard.is-in-view .vision-network__bars i { transform-origin: bottom; animation: vision-network-level 3s ease-in-out infinite alternate; }
   .vision-dashboard .vision-network__bars i:nth-child(2n) { animation-delay: -1s; }
+}
+@keyframes vision-lens-light { 17%, 65% { opacity: 1; } 0%, 86%, 100% { opacity: .35; } }
+@keyframes vision-beam-sweep {
+  0%, 100% { transform: rotate(-23deg) scale(.62); opacity: .32; }
+  29% { opacity: .81; }
+  63% { transform: rotate(18deg) scale(1); opacity: .62; }
+  80% { opacity: .26; }
+}
+@keyframes vision-screen-sweep {
+  0%, 10% { transform: translateX(650%); opacity: 0; }
+  18% { opacity: .64; }
+  76% { transform: translateX(-105%); opacity: .68; }
+  81%, 100% { transform: translateX(-106%); opacity: 0; }
+}
+@keyframes vision-inference-pass {
+  0% { opacity: 0; }
+  1.5%, 10.5% { opacity: 1; }
+  13%, 100% { opacity: 0; }
 }
 @keyframes vision-live-dot { 50% { opacity: .45; } }
 @keyframes vision-detection-pulse { 50% { opacity: .65; } }
@@ -386,6 +548,7 @@
     display: grid;
     grid-template-rows: auto auto auto;
     gap: .5rem;
+    padding-block-start: .9rem;
   }
   .vision-dashboard__monitor {
     position: relative;
@@ -395,8 +558,9 @@
     justify-self: center;
     transform: none;
   }
-  .vision-dashboard__camera, .vision-dashboard__lens { display: none; }
-  .vision-dashboard__controls { top: .55rem; left: 4.5%; right: 4.5%; }
+  .vision-dashboard__camera { top: 0; right: .4%; width: clamp(2.94rem, 15%, 4.75rem); }
+  .vision-dashboard__lens { top: 1.34rem; right: 11.5%; width: 60%; height: 34%; }
+  .vision-dashboard__controls { top: 1.45rem; left: 4.5%; right: 15%; }
   .vision-dashboard__metrics { position: static; width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vision-dashboard__metrics > div { min-height: 2.65rem; padding: .25rem .45rem; }
   .vision-dashboard__metrics dt { font-size: .66rem; }
