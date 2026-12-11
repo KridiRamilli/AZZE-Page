@@ -1,4 +1,6 @@
 .vision-dashboard {
+  --vision-waves: url('./assets/everything-waves-desktop.png') center bottom / 100% calc(100% * 232 / 606) no-repeat;
+  --vision-backdrop: var(--vision-waves), var(--everything-backdrop, var(--product-wallpaper));
   --vision-ink: #190b49;
   --vision-violet: #6845dc;
   --vision-glass: linear-gradient(145deg, #f8ecffe0, #edeaffb8 50%, #c5eaffb8);
@@ -10,7 +12,16 @@
 }
 
 .vision-dashboard :is(p, h2, figure, dl, dd) { margin: 0; }
-.vision-dashboard > .product-panel__face { padding: 0; }
+.vision-dashboard > .product-panel__face {
+  padding: 0;
+  background: var(--vision-backdrop);
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .vision-dashboard {
+    --vision-waves: url('./assets/everything-waves-mobile.png') center bottom / 100% calc(100% * 182 / 601) no-repeat;
+  }
+}
 .vision-dashboard__symbols { position: absolute; width: 0; height: 0; pointer-events: none; }
 .vision-dashboard :is(button, select) { font: inherit; color: inherit; cursor: pointer; }
 .vision-dashboard :is(button, select):focus-visible { outline: 2px solid #4821c3; outline-offset: 3px; }

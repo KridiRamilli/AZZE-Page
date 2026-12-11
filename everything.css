@@ -3,18 +3,21 @@
   --vision-origin-y: 91svh;
 }
 
+:root {
+  --everything-backdrop:
+    radial-gradient(ellipse 44% 21% at 58% 104% var(--azze-gradient-space), #9db4fb68, transparent),
+    radial-gradient(ellipse 55% 27% at 5% 81% var(--azze-gradient-space), #f5c3fa85, transparent 96%),
+    radial-gradient(ellipse 43% 35% at 99% 79% var(--azze-gradient-space), #c6e5f988, transparent 96%),
+    radial-gradient(ellipse 64% 57% at 51% 33% var(--azze-gradient-space), #fbf8fe, transparent),
+    linear-gradient(120deg var(--azze-gradient-space), #eee6fb, #f7effd 47%, #e6e2fa);
+}
 .overview-world, .overview-wave-layer, .overview-waves {
   position: absolute;
   inset: 0;
 }
 .overview-world {
   opacity: var(--overview-in, 0);
-  background:
-    radial-gradient(ellipse 44% 21% at 58% 104% var(--azze-gradient-space), #9db4fb68, transparent),
-    radial-gradient(ellipse 55% 27% at 5% 81% var(--azze-gradient-space), #f5c3fa85, transparent 96%),
-    radial-gradient(ellipse 43% 35% at 99% 79% var(--azze-gradient-space), #c6e5f988, transparent 96%),
-    radial-gradient(ellipse 64% 57% at 51% 33% var(--azze-gradient-space), #fbf8fe, transparent),
-    linear-gradient(120deg var(--azze-gradient-space), #eee6fb, #f7effd 47%, #e6e2fa);
+  background: var(--everything-backdrop);
 }
 .overview-wave-layer {
   --wave-reference-top: calc(100% * 374 / 606);
@@ -125,8 +128,8 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .viewport { --vision-origin-x: 56%; --vision-origin-y: 85svh; }
   .overview-wave-layer { --wave-reference-top: calc(100% * 419 / 601); }
-  .overview-world {
-    background:
+  :root {
+    --everything-backdrop:
       linear-gradient(180deg var(--azze-gradient-space), transparent 86%, #eee8fc 100%),
       radial-gradient(ellipse 74% 33% at 4% 87% var(--azze-gradient-space), #f3ccf998, transparent 94%),
       radial-gradient(ellipse 66% 31% at 101% 81% var(--azze-gradient-space), #d0edf8bd, transparent 96%),
@@ -178,6 +181,38 @@
   .everything h2 { --overview-reveal: var(--title-in, 1); }
   .everything-summary { --overview-reveal: var(--summary-in, 1); }
   .everything-actions { --overview-reveal: var(--action-in, 1); }
-  .journey-next .scroll-chevrons path { animation-iteration-count: 2; }
-  .everything[inert] .scroll-chevrons path { animation-play-state: paused; }
+
+  [data-overview-settled] .journey-next .scroll-chevrons {
+    animation: overview-chevron-dip 1.25s ease-in-out .1s 3;
+  }
+  [data-overview-settled] .journey-next .scroll-chevrons path {
+    animation: overview-chevron-pulse 1.25s ease-in-out .1s 3;
+  }
+  [data-overview-settled] .journey-next .scroll-chevrons path + path { animation-delay: .24s; }
+
+  [data-overview-settled] [data-reference-ready] .overview-wave-reference {
+    overflow: clip;
+  }
+  [data-overview-settled] [data-reference-ready] .overview-wave-reference img {
+    transform-origin: center bottom;
+    animation: overview-wave-swell 4.6s ease-in-out;
+  }
+}
+
+@keyframes overview-chevron-dip {
+  0%, 100% { translate: 0; }
+  22% { translate: 0 -2px; }
+  58% { translate: 0 7px; }
+}
+
+@keyframes overview-chevron-pulse {
+  0%, 58%, 100% { opacity: 1; }
+  22% { opacity: .65; }
+}
+
+@keyframes overview-wave-swell {
+  0%, 100% { transform: none; }
+  28% { transform: translateY(calc(.32vw + 1px)) scale(1.015, 1.072) skewY(-.32deg); }
+  59% { transform: translateY(calc(.28vw + 1px)) scale(1.01, 1.047) skewY(.25deg); }
+  81% { transform: translateY(calc(.17vw + 1px)) scale(1.006, 1.023) skewY(-.15deg); }
 }

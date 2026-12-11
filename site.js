@@ -174,6 +174,7 @@ function render(time) {
   }
   if (moved || enteredPortal) {
     everything.inert = progress < 1 || portal > .24;
+    viewport.toggleAttribute('data-overview-settled', progress === 1 && portal === 0);
   }
 
   if (scene) {
