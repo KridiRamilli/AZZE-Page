@@ -1,0 +1,183 @@
+.viewport {
+  --vision-origin-x: 60%;
+  --vision-origin-y: 91svh;
+}
+
+.overview-world, .overview-wave-layer, .overview-waves {
+  position: absolute;
+  inset: 0;
+}
+.overview-world {
+  opacity: var(--overview-in, 0);
+  background:
+    radial-gradient(ellipse 44% 21% at 58% 104% var(--azze-gradient-space), #9db4fb68, transparent),
+    radial-gradient(ellipse 55% 27% at 5% 81% var(--azze-gradient-space), #f5c3fa85, transparent 96%),
+    radial-gradient(ellipse 43% 35% at 99% 79% var(--azze-gradient-space), #c6e5f988, transparent 96%),
+    radial-gradient(ellipse 64% 57% at 51% 33% var(--azze-gradient-space), #fbf8fe, transparent),
+    linear-gradient(120deg var(--azze-gradient-space), #eee6fb, #f7effd 47%, #e6e2fa);
+}
+.overview-wave-layer {
+  --wave-reference-top: calc(100% * 374 / 606);
+  --reference-opacity: 0;
+  height: 100svh;
+  opacity: var(--waves-in, 0);
+  transform-origin: var(--vision-origin-x) var(--vision-origin-y);
+  scale: calc(1 + 1.8 * var(--vision-advance, 0));
+}
+[data-vision-portal] .overview-wave-layer {
+  opacity: calc(var(--waves-in, 0) * var(--vision-waves-opacity, 1));
+}
+.overview-wave-layer[data-reference-ready] {
+  --reference-opacity: var(--wave-reference-in, 0);
+}
+.overview-waves {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: calc(1 - var(--reference-opacity));
+}
+.overview-wave-reference {
+  position: absolute;
+  inset: var(--wave-reference-top) 0 0;
+  opacity: var(--reference-opacity);
+}
+.overview-wave-reference img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.everything {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 100svh;
+  padding: 26.6svh 4% 0;
+  color: #100d17;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  pointer-events: none;
+  opacity: calc(1 - min(1, 4 * var(--vision-advance, 0)));
+}
+.everything[hidden] { display: none; }
+.everything h2 {
+  margin: 0;
+  font-size: clamp(3.15rem, min(11.05vw, 17.8svh), 11.1rem);
+  font-weight: 510;
+  line-height: .99;
+  letter-spacing: -.043em;
+}
+.everything h2 span {
+  display: inline-block;
+  padding: 0 .09em .025em 0;
+  color: #6d46ef;
+  font-weight: 670;
+  letter-spacing: -.06em;
+}
+@supports (background-clip: text) {
+  .everything h2 span {
+    background: linear-gradient(112deg, #dc59e7 6%, #a973fa 43%, #55aaff 76%, #13bde7 99%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+.everything-summary {
+  max-width: 60ch;
+  margin: .84em auto 0;
+  color: #494350;
+  font-size: clamp(1.06rem, min(2.34vw, 4.1svh), 2.2rem);
+  font-weight: 400;
+  line-height: 1.33;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.everything-actions {
+  display: grid;
+  justify-items: center;
+  margin-block-start: clamp(22px, 6svh, 62px);
+}
+.journey-next {
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 1.16svh, 12px);
+  width: max-content;
+  border-radius: 22px;
+  font-size: clamp(1rem, 1.56vw, 1.36rem);
+  font-weight: 550;
+  pointer-events: auto;
+}
+.journey-next-label {
+  display: grid;
+  place-items: center;
+  width: max(10.7em, min(17.5vw, 19rem));
+  min-height: max(44px, 2.65em);
+  padding: .42em 1em;
+  color: #fff;
+  border: 1px solid #ffffff7d;
+  border-radius: 100vmax;
+  background: linear-gradient(127deg var(--azze-gradient-space), #a75ce1, #7d4ce9 63%, #466be7);
+  box-shadow: inset 0 2px 9px #fff5, 0 11px 25px #9470db68;
+}
+.journey-next:hover .journey-next-label { border-color: #fff; }
+.journey-next .scroll-chevrons { width: clamp(18px, 2.1svh, 24px); }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .viewport { --vision-origin-x: 56%; --vision-origin-y: 85svh; }
+  .overview-wave-layer { --wave-reference-top: calc(100% * 419 / 601); }
+  .overview-world {
+    background:
+      linear-gradient(180deg var(--azze-gradient-space), transparent 86%, #eee8fc 100%),
+      radial-gradient(ellipse 74% 33% at 4% 87% var(--azze-gradient-space), #f3ccf998, transparent 94%),
+      radial-gradient(ellipse 66% 31% at 101% 81% var(--azze-gradient-space), #d0edf8bd, transparent 96%),
+      radial-gradient(ellipse 93% 53% at 47% 29% var(--azze-gradient-space), #faf7ff, transparent),
+      linear-gradient(166deg var(--azze-gradient-space), #f0eafa, #f5eefe 64%, #e8e2fb);
+  }
+  .everything { padding-top: 24.9svh; }
+  .everything h2 {
+    font-size: clamp(1.9rem, min(16.9vw, 8.9svh), 4.55rem);
+    letter-spacing: -.051em;
+  }
+  .everything h2 span {
+    display: table;
+    padding: 0 .06em .05em;
+    margin: .066em auto 0;
+    font-size: 1.6em;
+    line-height: .94;
+  }
+  .everything-summary {
+    max-width: 25ch;
+    margin-top: .88em;
+    font-size: clamp(1rem, 5.48vw, 1.5rem);
+  }
+  .everything-actions { margin-block-start: clamp(18px, 5.3svh, 50px); }
+  .journey-next { font-size: clamp(1rem, 4.65vw, 1.25rem); }
+  .journey-next-label { width: min(57vw, 17rem); }
+}
+
+@media (max-width: 720px) and (orientation: portrait) and (max-height: 630px) {
+  .everything { padding-top: 21svh; }
+  .everything h2 { font-size: clamp(1.8rem, min(13.6vw, 7.9svh), 4rem); }
+  .everything-summary { font-size: clamp(1rem, 4.7vw, 1.3rem); margin-top: .65em; }
+  .everything-actions { margin-block-start: 4svh; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .everything { padding-top: 24svh; }
+  .everything h2 { font-size: clamp(2rem, 14svh, 4.9rem); }
+  .everything-actions { margin-block-start: 4svh; }
+  .journey-next { gap: 2px; }
+  .journey-next .scroll-chevrons { height: 18px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .everything h2, .everything-summary, .everything-actions {
+    opacity: var(--overview-reveal, 1);
+    translate: 0 calc(12px * (1 - var(--overview-reveal, 1)));
+  }
+  .everything h2 { --overview-reveal: var(--title-in, 1); }
+  .everything-summary { --overview-reveal: var(--summary-in, 1); }
+  .everything-actions { --overview-reveal: var(--action-in, 1); }
+  .journey-next .scroll-chevrons path { animation-iteration-count: 2; }
+  .everything[inert] .scroll-chevrons path { animation-play-state: paused; }
+}

@@ -8,6 +8,7 @@
   <meta name="description" content="Explore the AZZE AI research laboratory.">
   <link rel="icon" href="./brand/logoicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./everything.css">
   <link rel="stylesheet" href="./product-showcase.css">
   <link rel="stylesheet" href="./vision-dashboard.css">
   <title>AZZE — AI Built for the Real World</title>
@@ -43,8 +44,15 @@
         <path class="wave-light wave-light-blue" d="M0 300C175 264 334 243 516 193C657 156 787 39 941 8" stroke="url(#wave-blue-light)"/>
       </svg>
       <div class="lab" id="lab" aria-hidden="true">
-        <div class="close-up-backdrop"></div>
-        <div class="close-up-fallback"><div class="close-up-ripples"></div><span></span></div>
+        <span class="scene-lift-guide" hidden></span>
+        <div class="overview-world"></div>
+        <div class="overview-wave-layer">
+          <canvas class="overview-waves"></canvas>
+          <picture class="overview-wave-reference">
+            <source media="(max-width: 720px) and (orientation: portrait)" srcset="./assets/everything-waves-mobile.png">
+            <img src="./assets/everything-waves-desktop.png" alt="" decoding="async">
+          </picture>
+        </div>
         <div class="lab-art emblem-only" id="lab-art">
           <div class="azze-object">
             <img class="azze-descent-fallback" src="./assets/gradient-descent.svg" alt="">
@@ -89,9 +97,9 @@
           </svg>
         </button>
         <nav id="mobile-menu" class="mobile-menu" popover aria-label="Mobile navigation">
-          <a href="#home">Home</a>
-          <a href="#processor">Explore AZZE</a>
-          <a href="#products">Our Products</a>
+          <a href="#processor">Why AZZE</a>
+          <a href="mailto:hello@azze.ai">Contact</a>
+          <a href="#processor">Explore</a>
         </nav>
       </header>
       <a class="mobile-explore explore-pill" href="#processor">Explore AZZE</a>
@@ -104,30 +112,23 @@
         </svg>
       </a>
       <section class="everything" aria-labelledby="everything-heading" hidden>
-        <h2 id="everything-heading">Everything <span>AI</span></h2>
-        <p class="everything-messages">
-          <span>We research.</span>
-          <span>We build.</span>
-          <span>We train.</span>
-          <span>We deploy.</span>
-        </p>
-        <svg class="everything-leads" fill="none" aria-hidden="true">
-          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
-          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
-          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
-          <g><line pathLength="1"/><circle class="lead-origin" r="2.35"/><circle r="2.25"/></g>
-        </svg>
+        <div class="everything-copy">
+          <h2 id="everything-heading">Everything <span>AI.</span></h2>
+          <p class="everything-summary">We research. We build. We train. We deploy.</p>
+        </div>
         <div class="everything-actions">
-          <a class="journey-next explore-pill" href="#products">Explore</a>
-          <svg class="scroll-chevrons" width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
-            <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m2 2 10 10L22 2"/>
-              <path d="m2 12 10 10 10-10"/>
-            </g>
-          </svg>
+          <a class="journey-next" href="#products">
+            <span class="journey-next-label">Explore Vision</span>
+            <svg class="scroll-chevrons" width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
+              <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m2 2 10 10L22 2"/>
+                <path d="m2 12 10 10 10-10"/>
+              </g>
+            </svg>
+          </a>
         </div>
       </section>
-      <div class="sphere-portal" aria-hidden="true"></div>
+      <div class="vision-portal" aria-hidden="true"></div>
       <span id="processor" class="visually-hidden" tabindex="-1">Everything AI</span>
     </div>
     <div class="scroll-track" aria-hidden="true"></div>

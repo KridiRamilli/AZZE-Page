@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createLiquidReveal } from './liquid-reveal.js';
 import { createGradientDescent } from './gradient-descent.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -506,6 +507,7 @@ export async function createEmblemScene(host) {
   renderer.setClearAlpha(0);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = .96;
+  const liquid = createLiquidReveal(renderer);
 
   const scene = new THREE.Scene();
   const studio = new RoomEnvironment();
@@ -542,71 +544,48 @@ export async function createEmblemScene(host) {
   const initial = new THREE.Vector3();
   const stillAim = new THREE.Vector3();
   const minimum = new THREE.Vector3();
-  const closeUp = new THREE.Vector3();
-  const closeUpDirection = new THREE.Vector3(0, .34, 1.22).normalize();
   const screenMinimum = new THREE.Vector3();
   const focalRatio = 1 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  let homeArtworkScale = 1;
-  let closeUpOffset = 0;
-  let closeUpDistance = 0;
-  let portalSurface = 0;
-  let portalInterior = 0;
 
-  function resize(width, height, renderHeight, sphere, artworkScale) {
+  function resize(width, height, renderHeight, artworkScale) {
     if (!width || !height) return;
-    homeArtworkScale = artworkScale;
     // Keep the small-viewport frame as the browser reveals more of the canvas.
+    camera.zoom = artworkScale;
     camera.setViewOffset(width, height, 0, 0, width, renderHeight);
-    closeUpOffset = height / 2 - sphere.y;
     descent.resize(camera.aspect, width);
     descent.getMinimumPosition(minimum);
-    const minimumRadius = descent.getMinimumRadius();
-    closeUpDistance = minimumRadius * Math.hypot(1, height * focalRatio / sphere.radius);
-    portalSurface = minimumRadius + camera.near;
-    portalInterior = minimumRadius * .65;
-    closeUp.copy(minimum).addScaledVector(closeUpDirection, closeUpDistance);
     const span = Math.max(6.55, 5.17 / (camera.aspect * .89));
     const focus = 1.53 + (span - 6.55) * .115;
     const distance = span * focalRatio;
     initial.set(0, focus + distance * .075, distance);
     stillAim.set(0, focus, 0);
     renderer.setSize(width, renderHeight, false);
-    setCamera(false, 0);
+    liquid.clearFrames();
+    camera.position.copy(initial);
+    camera.lookAt(stillAim);
     camera.updateMatrixWorld();
     screenMinimum.copy(minimum).project(camera);
     return { x: (screenMinimum.x + 1) * width / 2, y: (1 - screenMinimum.y) * renderHeight / 2 };
   }
 
-  function setCamera(overview, portal) {
-    camera.position.copy(overview ? closeUp : initial);
-    if (portal > 0) {
-      const approach = Math.min(1, portal / .92);
-      const surface = closeUpDistance * (portalSurface / closeUpDistance) ** approach;
-      const distance = THREE.MathUtils.lerp(surface, portalInterior, THREE.MathUtils.smoothstep(portal, .9, 1));
-      camera.position.copy(minimum).addScaledVector(closeUpDirection, distance);
-    }
-    camera.lookAt(overview ? minimum : stillAim);
-    const offset = overview ? closeUpOffset : 0;
-    const zoom = overview ? 1 : homeArtworkScale;
-    if (camera.view.offsetY !== offset || camera.zoom !== zoom) {
-      camera.view.offsetY = offset;
-      camera.zoom = zoom;
-      camera.updateProjectionMatrix();
-    }
-  }
-
-  function render(overview, time, portal = 0, traceProgress) {
-    setCamera(overview, portal);
-    emblem.visible = !overview;
-    if (emblem.visible) {
-      hologram.clock.value = time;
-      hologram.updateSparkles(time);
-    }
-    descent.update(time, Number(overview), Number(!overview), traceProgress);
+  function renderHome(time, traceProgress) {
+    hologram.clock.value = time;
+    hologram.updateSparkles(time);
+    descent.update(time, 0, 1, traceProgress);
     renderer.render(scene, camera);
   }
 
+  function render(time, traceProgress, wave) {
+    if (wave) {
+      liquid.draw(wave, () => renderHome(time, 1));
+    } else {
+      liquid.clearFrames();
+      renderHome(time, traceProgress);
+    }
+  }
+
   function dispose() {
+    liquid.dispose();
     descent.dispose();
     scene.traverse(object => {
       object.geometry?.dispose();
@@ -619,6 +598,6 @@ export async function createEmblemScene(host) {
     canvas.remove();
   }
   host.append(canvas);
-  return { canvas, resize, render, dispose };
+  return { canvas, resize, render, clearReveal: liquid.clearFrames, dispose };
 }
 
