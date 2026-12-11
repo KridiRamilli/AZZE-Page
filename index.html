@@ -78,7 +78,11 @@
             <img src="./brand/logo.svg" width="502" height="127" alt="AZZE">
           </a>
         </h1>
-        <a class="explore" href="#processor">Explore <span aria-hidden="true">→</span></a>
+        <nav class="desktop-menu" aria-label="Main navigation">
+          <a class="desktop-menu__link" href="#processor">Why AZZE</a>
+          <a class="desktop-menu__link" href="mailto:hello@azze.ai">Contact</a>
+          <a class="explore" href="#processor">Explore <span aria-hidden="true">→</span></a>
+        </nav>
         <button class="mobile-menu-toggle" type="button" popovertarget="mobile-menu" aria-controls="mobile-menu" aria-label="Menu">
           <svg width="30" height="24" viewBox="0 0 30 24" fill="none" aria-hidden="true">
             <path d="M2 2h26M2 12h26M2 22h26" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
@@ -265,7 +269,7 @@
         </div>
       </section>
     </section>
-    <section class="products" aria-labelledby="products-heading">
+    <section class="products" id="journey-summary" aria-labelledby="products-heading" tabindex="-1">
       <div class="products-content">
         <h2 id="products-heading">The AZZE Journey</h2>
         <ul class="product-list" aria-label="AZZE products">
@@ -280,6 +284,12 @@
       </div>
     </section>
   </main>
+  <nav class="section-dots" aria-label="Page sections">
+    <a href="#home" aria-label="Home" title="Home" aria-current="location"></a>
+    <a href="#processor" aria-label="Everything AI" title="Everything AI"></a>
+    <a href="#products" aria-label="Products" title="Products"></a>
+    <a href="#journey-summary" aria-label="The AZZE Journey" title="The AZZE Journey"></a>
+  </nav>
   <script type="module" src="./site.js"></script>
   <script type="module" src="./vision-dashboard.js"></script>
 </body>

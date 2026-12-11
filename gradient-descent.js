@@ -306,8 +306,13 @@ export function createGradientDescent(parent) {
     const arrow = new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:'#fffaff',side:THREE.DoubleSide,transparent:true,opacity:.87,depthWrite:false,toneMapped:false}));
     guides.add(arrow);
   }
+  const captionPrefix = 'AI Built for the ';
+  const captionEmphasis = 'Real World!';
+  const desktopCaptionScale = 1.2;
   function label(text,x,y,pixelWidth,pixelHeight,pill=false,mobile=false) {
-    const canvas=document.createElement('canvas');canvas.width=pill||mobile?960:256;canvas.height=128;
+    const canvas = document.createElement('canvas');
+    canvas.width = pill ? 960 * desktopCaptionScale : mobile ? 960 : 256;
+    canvas.height = 128;
     const context=canvas.getContext('2d');
     if (pill) {
       context.strokeStyle = '#effaffd8';
@@ -316,17 +321,36 @@ export function createGradientDescent(parent) {
       context.roundRect(3, 3, canvas.width - 6, 122, 61);
       context.stroke();
     }
-    context.fillStyle='#ffffff';context.textAlign='center';context.textBaseline='middle';
-    context.font = mobile ? '600 70px Arial' : pill ? '64px Arial' : 'italic 100px Georgia';
-    if (mobile) context.fillText(text, canvas.width / 2, 64, canvas.width - 68);
-    else context.fillText(text, canvas.width / 2, 64);
-    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.push(texture);
+    context.textBaseline = 'middle';
+    if (pill || mobile) {
+      const fontSize = mobile ? 70 : 64 * desktopCaptionScale;
+      const prefixFont = `500 ${fontSize}px Arial`;
+      const boldFont = `700 ${fontSize}px Arial`;
+      context.font = prefixFont;
+      const prefixWidth = context.measureText(captionPrefix).width;
+      context.font = boldFont;
+      const startX = (canvas.width - prefixWidth - context.measureText(captionEmphasis).width) / 2;
+      context.fillStyle = '#fff';
+      context.fillText(captionEmphasis, startX + prefixWidth, 64);
+      context.font = prefixFont;
+      context.fillText(captionPrefix, startX, 64);
+    } else {
+      context.fillStyle = '#fff';
+      context.font = 'italic 100px Georgia';
+      context.textAlign = 'center';
+      context.fillText(text, canvas.width / 2, 64);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    // Filter the lettering and outline with their coverage to avoid dark fringes at small sizes.
+    texture.premultiplyAlpha = true;
+    textures.push(texture);
     const labelMaterial = new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
-    // Use the glyph coverage as alpha, keeping thin white lettering crisp when minified.
-    if (!mobile) labelMaterial.onBeforeCompile = shader => {
+    labelMaterial.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
         #ifdef USE_MAP
-          diffuseColor.a *= texture2D(map, vMapUv).a;
+          vec4 ink = texture2D(map, vMapUv);
+          ink.rgb /= max(ink.a, 0.0001);
+          diffuseColor *= sRGBTransferEOTF(ink);
         #endif`);
     };
     const sprite=new THREE.Sprite(labelMaterial);
@@ -338,8 +362,9 @@ export function createGradientDescent(parent) {
     return sprite;
   }
   guides.add(label('L(θ)',159,447,61,29), label('θ',1103,662,53,29));
-  const caption = 'AI Built for the Real World!';
-  const desktopCaption = label(caption,810,575,212,27,true);
+  const caption = captionPrefix + captionEmphasis;
+  const desktopWidth = 212 * desktopCaptionScale;
+  const desktopCaption = label(caption,704 + desktopWidth / 2,575,desktopWidth,27,true);
   const mobileCaption = label(caption,810,570,212,27,false,true);
   const captionLeader = line([onSurface(...pathUV(1),.02),ref(687,586),ref(704,586)],'#edffff',.8,group);
   captionLeader.name = 'descent-caption-leader';

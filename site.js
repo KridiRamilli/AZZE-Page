@@ -18,7 +18,8 @@ const trainingLab = document.querySelector('#training-lab');
 const productPanels = [...document.querySelectorAll('.product-panel')];
 const showcase = createProductShowcase(productPanels);
 const productList = document.querySelector('.products');
-const explore = document.querySelector('.explore');
+const desktopMenu = document.querySelector('.desktop-menu');
+const sectionDots = [...document.querySelectorAll('.section-dots a')];
 const mobileExplore = document.querySelector('.mobile-explore');
 const cue = document.querySelector('.cue');
 const mobileMenu = document.querySelector('#mobile-menu');
@@ -28,7 +29,10 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const supportsSphereMask = CSS.supports('mask-image', 'radial-gradient(circle, transparent, black)');
 const mobileLayout = matchMedia('(max-width: 720px)');
 const hasPopover = typeof mobileMenu.hidePopover === 'function';
-const chapterLinks = { '#home': 0, '#processor': 1, '#products': 2, '#training-lab': 3, '#alm': 3 };
+const chapterLinks = {
+  '#home': 0, '#processor': 1, '#products': 2, '#training-lab': 3, '#alm': 3,
+  '#journey-summary': 2 + productPanels.length,
+};
 const goToChapter = createChapterScroll(() => {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
   return [
@@ -53,6 +57,9 @@ let scene;
 let lastDraw = -Infinity;
 let lastProgress;
 let lastPortal;
+let currentDot = sectionDots[0];
+let productsBoundary = 0;
+let summaryBoundary = 0;
 let portalStart = 0;
 let portalLength = 1;
 let stickyEnd = 0;
@@ -68,6 +75,16 @@ function schedule() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
 
+function syncSectionDots(y, overview) {
+  let dot = overview ? sectionDots[1] : sectionDots[0];
+  if (y >= summaryBoundary) dot = sectionDots[3];
+  else if (y >= productsBoundary) dot = sectionDots[2];
+  if (dot === currentDot) return;
+  currentDot.removeAttribute('aria-current');
+  dot.setAttribute('aria-current', 'location');
+  currentDot = dot;
+}
+
 function render(time) {
   frame = 0;
   const y = scrollY;
@@ -75,6 +92,7 @@ function render(time) {
   const progress = motion.matches ? Number(raw >= .5) : raw;
   // Swap the two fixed frames at the low point of the dissolve.
   const overview = progress >= .64;
+  syncSectionDots(y, overview);
   const tracing = progress > 0 && !overview;
   const pulse = tracing ? smooth(progress / .49) : undefined;
   const portal = motion.matches ? 0 : clamp((y - portalStart) / portalLength);
@@ -86,7 +104,7 @@ function render(time) {
   showcase.render(y, aperture, !motion.matches);
   if (moved) {
     const opacity = 1 - clamp(progress / .38);
-    for (const item of [explore, mobileExplore, cue]) {
+    for (const item of [desktopMenu, mobileExplore, cue]) {
       item.inert = opacity === 0;
       item.style.opacity = opacity;
       item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
@@ -164,6 +182,8 @@ function measure() {
   const sphere = { x: width / 2, y: height * .485, radius: Math.min(width * .088, height * .065) };
   const homeArtworkScale = mobileLayout.matches ? 1 : .9;
   const firstProduct = showcase.positions[0];
+  productsBoundary = (track.offsetHeight + firstProduct) / 2;
+  summaryBoundary = (showcase.positions.at(-1) + productList.offsetTop) / 2;
   portalStart = track.offsetHeight + (firstProduct - track.offsetHeight) * .08;
   portalLength = Math.max(1, firstProduct - portalStart);
   stickyEnd = firstProduct - viewport.offsetHeight;
@@ -279,6 +299,7 @@ document.addEventListener('click', event => {
   goToChapter(chapter, () => {
     if (approach) processor.focus({ preventScroll: true });
     else if (link.hash === '#products') products.focus({ preventScroll: true });
+    else if (link.hash === '#journey-summary') productList.focus({ preventScroll: true });
     else if (chapter === chapterLinks['#training-lab']) trainingLab.focus({ preventScroll: true });
     else if (fromMenu) document.querySelector('.brand').focus({ preventScroll: true });
   });

@@ -16,6 +16,7 @@ globalThis.document = {
         assert.equal(type, '2d');
         return {
           createRadialGradient() { return { addColorStop() {} }; },
+          measureText() { return { width: 0 }; },
           fillRect() {}, beginPath() {}, roundRect() {}, stroke() {}, fillText() {},
         };
       },

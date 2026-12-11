@@ -187,6 +187,34 @@ a:focus-visible, .mobile-menu-toggle:focus-visible { outline: 3px solid #28226d;
   inset: var(--header-top) var(--header-side) auto;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
+.desktop-menu, .section-dots { display: none; }
+@media (min-width: 721px) {
+  .desktop-menu {
+    display: flex; align-items: center; gap: clamp(24px, 3.8vw, 64px);
+  }
+  .desktop-menu__link {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: #191321; font-size: clamp(15px, 1.2vw, 20px); white-space: nowrap;
+  }
+  .desktop-menu__link:is(:hover, :focus-visible) { color: #6634c4; }
+  .section-dots {
+    position: fixed; z-index: 6; top: 49%; right: calc(clamp(20px, 3.6vw, 64px) - 18px);
+    translate: 0 -50%; display: grid;
+  }
+  .section-dots a {
+    display: grid; place-items: center; width: 36px; height: clamp(28px, 2.16vw, 36px);
+    border-radius: 50%;
+  }
+  .section-dots a::before {
+    content: ''; width: clamp(11px, .84vw, 14px); aspect-ratio: 1;
+    border-radius: 50%; background: #ccbbff;
+  }
+  .section-dots a:is(:hover, :focus-visible)::before { background: #a780f3; }
+  .section-dots a[aria-current]::before {
+    background: linear-gradient(135deg, #a15bff, #7135f8); transform: scale(1.1);
+    box-shadow: 0 0 0 1px #ffffffbf;
+  }
+}
 .brand-heading { margin: 0; min-width: 0; }
 /* The wordmark starts at x=162 in the 502px-wide brand asset. */
 .brand {
