@@ -242,6 +242,10 @@ for (const button of buttons) {
 }
 
 camera.addEventListener('change', renderFeeds);
+dashboard.querySelector('.vision-tour').addEventListener('click', () => {
+  const active = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+  buttons[(active + 1) % buttons.length].click();
+});
 dashboard.querySelector('.vision-dashboard__insights button').addEventListener('click', () => {
   insightIndex = (insightIndex + 1) % sector.insights.length;
   renderInsight();

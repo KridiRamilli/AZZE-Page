@@ -1,6 +1,7 @@
 import { createChapterScroll } from './chapter-scroll.js';
 import { createProductShowcase } from './product-showcase.js';
 import { createOverviewWaves } from './overview-waves.js';
+import { initContact } from './contact.js';
 
 const journey = document.querySelector('.journey');
 const viewport = journey.querySelector('.viewport');
@@ -16,11 +17,25 @@ const everythingActions = everything.querySelector('.everything-actions');
 const waveLayer = lab.querySelector('.overview-wave-layer');
 const waveReference = waveLayer.querySelector('img');
 const overviewWaves = createOverviewWaves(waveLayer.querySelector('.overview-waves'));
-const products = document.querySelector('#products');
-const trainingLab = document.querySelector('#training-lab');
 const productPanels = [...document.querySelectorAll('.product-panel')];
+const productList = document.querySelector('#journey-summary');
+const homeLogo = document.querySelector('.brand-heading .brand');
+for (const slot of document.querySelectorAll('.product-brand, .vision-dashboard__brand, .contact-bar')) {
+  const name = slot.querySelector('strong');
+  if (name?.textContent === 'AZZE') name.remove();
+  const logo = homeLogo.cloneNode(true);
+  if (slot.matches('.contact-bar')) {
+    slot.prepend(logo);
+    continue;
+  }
+  // Anchor the wordmark to the whole panel, independent of the artwork grid.
+  const header = document.createElement('div');
+  header.className = 'header product-header';
+  slot.closest('.product-panel__face').prepend(header);
+  header.append(logo, slot);
+}
+const revealContact = initContact(productList);
 const showcase = createProductShowcase(productPanels);
-const productList = document.querySelector('.products');
 const sectionDots = [...document.querySelectorAll('.section-dots a')];
 const mobileExplore = document.querySelector('.mobile-explore');
 const cue = document.querySelector('.cue');
@@ -28,12 +43,11 @@ const mobileMenu = document.querySelector('#mobile-menu');
 const menuToggle = document.querySelector('.mobile-menu-toggle');
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const supportsPortalMask = CSS.supports('mask-image', 'radial-gradient(circle, transparent, black)');
 const mobileLayout = matchMedia('(max-width: 720px)');
 const hasPopover = typeof mobileMenu.hidePopover === 'function';
 const chapterLinks = {
-  '#home': 0, '#processor': 1, '#products': 2, '#training-lab': 3, '#alm': 3,
-  '#journey-summary': 2 + productPanels.length,
+  '#home': 0, '#processor': 1, '#alm': 3,
+  ...Object.fromEntries(productPanels.map((panel, index) => ['#' + panel.id, index + 2])),
 };
 const syncWaveReference = () => {
   waveLayer.toggleAttribute('data-reference-ready', waveReference.complete && waveReference.naturalWidth > 0);
@@ -47,15 +61,16 @@ const goToChapter = createChapterScroll(() => {
     0,
     track.offsetHeight,
     ...showcase.positions,
-    productList.offsetTop,
   ].map(top => Math.min(top, maxScroll));
 }, motion, (from, to) => {
   const overview = track.offsetHeight;
   if (Math.max(from, to) <= overview) return 1160;
-  const firstProduct = showcase.positions[0];
-  const lower = Math.min(from, to);
-  const upper = Math.max(from, to);
-  return lower >= overview - 2 && lower < firstProduct - 2 && upper >= firstProduct - 2 ? 1420 : 920;
+  return Math.min(from, to) < showcase.positions[0] ? 1320 : 1280;
+}, (time, y) => {
+  if (y >= measuredOverview || lastPortal > 0) {
+    cancelAnimationFrame(frame);
+    render(time, y);
+  }
 });
 
 let frame = 0;
@@ -71,11 +86,7 @@ let measuredOverview = 0;
 let currentDot = sectionDots[0];
 let productsBoundary = 0;
 let summaryBoundary = 0;
-let portalStart = 0;
 let portalLength = 1;
-let stickyEnd = 0;
-let apertureReach = 0;
-let apertureFeather = 0;
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => {
   const t = clamp(value);
@@ -117,23 +128,21 @@ function revealEverything(progress) {
   everythingActions.style.setProperty('--action-in', smooth((progress - .82) / .18));
 }
 
-function render(time) {
+function render(time, y = scrollY) {
   frame = 0;
-  const y = scrollY;
-  const raw = clamp(y / Math.max(1, track.offsetHeight));
+  const raw = y >= measuredOverview - 1 ? 1 : clamp(y / Math.max(1, measuredOverview));
   const progress = motion.matches ? Number(raw >= .5) : raw;
   const overview = progress >= .68;
   const overviewFrame = progress >= waveEnd;
   syncSectionDots(y, overview);
   const pulse = progress > 0 && progress <= waveStart ? smooth(progress / waveStart) : undefined;
   const wave = progress > waveStart && progress < waveEnd ? liquidWave : undefined;
-  const portal = motion.matches ? 0 : clamp((y - portalStart) / portalLength);
-  const portalComplete = portal === 1;
-  const advance = smooth(portal);
-  const aperture = smooth((portal - .27) / .73) ** 1.45;
+  const distance = y - measuredOverview;
+  const arrived = distance >= portalLength - 1;
+  const portal = motion.matches || arrived || distance <= 1 ? Number(arrived) : distance / portalLength;
   const moved = progress !== lastProgress;
   const enteredPortal = portal !== lastPortal;
-  showcase.render(y, aperture, !motion.matches);
+  showcase.render(y, portal, !motion.matches);
   if (moved) {
     const opacity = 1 - clamp(progress / .38);
     for (const item of [mobileExplore, cue]) {
@@ -156,25 +165,15 @@ function render(time) {
     lastProgress = progress;
   }
   if (enteredPortal) {
-    viewport.style.setProperty('--vision-advance', advance);
-    const passing = portal > 0 && !portalComplete;
-    const masking = supportsPortalMask && aperture > 0 && passing;
-    viewport.toggleAttribute('data-vision-portal', masking);
-    viewport.style.setProperty('--vision-lift', passing ? '0 ' + Math.max(0, y - stickyEnd) + 'px' : 'none');
-    viewport.style.setProperty('--vision-open', supportsPortalMask ? Number(portalComplete) : smooth((portal - .52) / .48));
-    if (masking) {
-      const radius = aperture * apertureReach;
-      viewport.style.setProperty('--vision-inner', Math.max(0, radius - apertureFeather) + 'px');
-      viewport.style.setProperty('--vision-outer', radius + apertureFeather + 'px');
-      viewport.style.setProperty('--vision-veil', smooth((portal - .27) / .15) * (1 - smooth((portal - .88) / .12)));
-      viewport.style.setProperty('--vision-waves-opacity', 1 - .78 * smooth((portal - .29) / .51));
-    }
-    viewport.inert = portalComplete;
+    viewport.style.opacity = 1 - smooth(portal / .41);
+    everything.style.opacity = 1 - smooth(portal / .43);
+    everything.style.transform = portal > 0 ? 'translateY(' + (-24 * smooth(portal / .55)) + 'px)' : '';
+    viewport.inert = portal >= .81;
     lastPortal = portal;
   }
   if (moved || enteredPortal) {
     everything.inert = progress < 1 || portal > .24;
-    viewport.toggleAttribute('data-overview-settled', progress === 1 && portal === 0);
+    viewport.toggleAttribute('data-overview-settled', progress === 1 && portal < .85);
   }
 
   if (scene) {
@@ -217,20 +216,11 @@ function measure() {
   showcase.measure();
   const { offsetWidth: width, offsetHeight: height } = art;
   const portrait = mobileLayout.matches && height > width;
-  const visionX = width * (portrait ? .56 : .59);
-  const visionY = height * (portrait ? .85 : .91);
-  viewport.style.setProperty('--vision-origin-x', visionX + 'px');
-  viewport.style.setProperty('--vision-origin-y', visionY + 'px');
   const homeArtworkScale = mobileLayout.matches ? 1 : .9;
   const firstProduct = showcase.positions[0];
   productsBoundary = (overviewTop + firstProduct) / 2;
-  summaryBoundary = (showcase.positions.at(-1) + productList.offsetTop) / 2;
-  portalStart = overviewTop + (firstProduct - overviewTop) * .08;
-  portalLength = Math.max(1, firstProduct - portalStart);
-  stickyEnd = firstProduct - viewport.offsetHeight;
-  apertureFeather = Math.max(12, Math.min(width, height) * .025);
-  apertureReach = Math.hypot(Math.max(visionX, width - visionX),
-    Math.max(visionY, viewport.offsetHeight - visionY)) + apertureFeather * 2;
+  summaryBoundary = (showcase.positions.at(-2) + showcase.positions.at(-1)) / 2;
+  portalLength = Math.max(1, firstProduct - overviewTop);
   const emblemWidth = Math.max(1, emblem.offsetWidth);
   const emblemHeight = Math.max(1, emblem.offsetHeight);
   const chartWidth = descentFallback.offsetWidth;
@@ -316,18 +306,23 @@ document.addEventListener('click', event => {
   if (chapter === undefined || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const approach = link.hash === '#processor';
+  const directContact = link.hash === '#contact' && scrollY < showcase.positions.at(-2) - 2;
   const fromMenu = mobileMenu.contains(link);
   if (fromMenu) closeMobileMenu();
+  if (productList.open) productList.close();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   goToChapter(chapter, () => {
+    if (directContact && !motion.matches) revealContact();
     if (approach) processor.focus({ preventScroll: true });
-    else if (link.hash === '#products') products.focus({ preventScroll: true });
-    else if (link.hash === '#journey-summary') productList.focus({ preventScroll: true });
-    else if (chapter === chapterLinks['#training-lab']) trainingLab.focus({ preventScroll: true });
-    else if (fromMenu) document.querySelector('.brand').focus({ preventScroll: true });
+    else if (productPanels[chapter - 2]) productPanels[chapter - 2].focus({ preventScroll: true });
+    else if (link.hash === '#home') homeLogo.focus({ preventScroll: true });
   });
 });
 if (location.hash === '#processor') scrollTo(0, track.offsetHeight);
+if (location.hash === '#journey-summary') {
+  scrollTo(0, showcase.positions.at(-1));
+  productList.showModal();
+}
 schedule();
 
 lab.classList.add('loading-emblem');

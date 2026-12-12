@@ -4,9 +4,13 @@ const SWIPE_DISTANCE = 28;
 const CHAPTER_TIME_MS = 920;
 const POSITION_TOLERANCE = 2;
 
-function hasLocalScroll(target, direction) {
+function hasLocalScroll(target, direction, keyboard = false) {
   if (!(target instanceof Element)) return false;
-  if (target.closest('input, select, textarea, [contenteditable], .mobile-menu')) return true;
+  if (target.closest('[contenteditable], .mobile-menu, dialog[open]')) return true;
+  // A wheel or swipe over Contact belongs to the chapter unless the field
+  // can actually scroll in that direction. Keep editing keys native.
+  if (target.closest('input, select, textarea') && (keyboard || !target.closest('#contact'))) return true;
+  if (target instanceof HTMLSelectElement && CSS.supports('selector(:open)') && target.matches(':open')) return true;
   for (let element = target; element && element !== document.body; element = element.parentElement) {
     const space = element.scrollHeight - element.clientHeight;
     if (space <= POSITION_TOLERANCE || !/^(auto|scroll)$/.test(getComputedStyle(element).overflowY)) continue;
@@ -15,11 +19,10 @@ function hasLocalScroll(target, direction) {
   return false;
 }
 
-export function createChapterScroll(getPositions, reducedMotion, getDuration = () => CHAPTER_TIME_MS) {
+export function createChapterScroll(getPositions, reducedMotion, getDuration = () => CHAPTER_TIME_MS, renderStep) {
   let active = false;
   let frame = 0;
   let lastArrival = -Infinity;
-  const jump = top => scrollTo({ top, behavior: 'instant' });
 
   function cancel() {
     cancelAnimationFrame(frame);
@@ -30,32 +33,51 @@ export function createChapterScroll(getPositions, reducedMotion, getDuration = (
   function begin(request) {
     active = true;
     const from = scrollY;
-    const target = getPositions()[request.index];
+    const stops = getPositions();
+    const target = stops[request.index];
+    // Adjacent products share the same stage. Composite the transition in place
+    // and move the document just once, with the final paint.
+    const inPlace = renderStep && request.index > 0 &&
+      stops.some((top, i) => i > 0 &&
+        Math.abs(i - request.index) === 1 && Math.abs(top - from) <= POSITION_TOLERANCE);
 
-    function finish() {
+    function finish(time = performance.now()) {
       frame = 0;
-      jump(getPositions()[request.index]);
+      scrollTo({ top: getPositions()[request.index], behavior: 'instant' });
+      renderStep?.(time, scrollY);
       lastArrival = performance.now();
       active = false;
       request.onArrival?.();
     }
 
-    if (reducedMotion.matches || Math.abs(from - target) <= POSITION_TOLERANCE) {
+    // A direct menu jump should not flash through every product on the way.
+    if (reducedMotion.matches || Math.abs(from - target) <= POSITION_TOLERANCE ||
+        (request.onArrival && Math.abs(target - from) > innerHeight * 2)) {
       finish();
       return;
     }
 
     const duration = getDuration(from, target);
-    let startTime;
+    let previousTime;
+    let elapsed = 0;
     function draw(time) {
-      startTime ??= time;
-      const progress = (time - startTime) / duration;
+      const delta = time - (previousTime ?? time);
+      previousTime = time;
+      elapsed += inPlace ? Math.min(delta, 64) : delta;
+      const progress = elapsed / duration;
       if (progress >= 1 || reducedMotion.matches) {
-        finish();
+        finish(time);
         return;
       }
       const ease = progress * progress * (3 - 2 * progress);
-      jump(from + (target - from) * ease);
+      const top = from + (target - from) * ease;
+      // Commit before the resting-state tolerance can uncover the previous panel.
+      if (inPlace && Math.abs(target - top) <= POSITION_TOLERANCE) {
+        finish(time);
+        return;
+      }
+      if (!inPlace) scrollTo({ top, behavior: 'instant' });
+      renderStep?.(time, inPlace ? top : scrollY);
       frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
@@ -71,6 +93,7 @@ export function createChapterScroll(getPositions, reducedMotion, getDuration = (
   }
 
   let lastWheel = -Infinity;
+  let lastDirection = 0;
   let wheelDistance = 0;
   let wheelConsumed = false;
   addEventListener('wheel', event => {
@@ -79,11 +102,14 @@ export function createChapterScroll(getPositions, reducedMotion, getDuration = (
 
     const direction = Math.sign(event.deltaY);
     if (hasLocalScroll(event.target, direction)) return;
-    if (event.timeStamp - lastWheel >= WHEEL_GAP_MS) {
+    const leavingContact = direction < 0 && lastDirection > 0 && !active &&
+      Math.abs(scrollY - getPositions().at(-1)) <= POSITION_TOLERANCE;
+    if (leavingContact || event.timeStamp - lastWheel >= WHEEL_GAP_MS) {
       wheelDistance = 0;
       wheelConsumed = false;
     }
     lastWheel = event.timeStamp;
+    lastDirection = direction;
     // A wheel event can be dispatched before arrival and delivered one frame later.
     if (active || event.timeStamp < lastArrival || wheelConsumed) {
       wheelConsumed = true;
@@ -149,7 +175,7 @@ export function createChapterScroll(getPositions, reducedMotion, getDuration = (
     if (!down && !up) return;
     if (space && event.target instanceof Element && event.target.closest('button, a, summary')) return;
     const direction = down ? 1 : -1;
-    if (hasLocalScroll(event.target, direction)) return;
+    if (hasLocalScroll(event.target, direction, true)) return;
     if (active) {
       event.preventDefault();
       return;

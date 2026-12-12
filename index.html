@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./everything.css">
   <link rel="stylesheet" href="./product-showcase.css">
   <link rel="stylesheet" href="./vision-dashboard.css">
+  <link rel="stylesheet" href="./contact.css">
   <title>AZZE — AI Built for the Real World</title>
 </head>
 <body>
@@ -88,7 +89,7 @@
         </h1>
         <nav class="desktop-menu" aria-label="Main navigation">
           <a class="desktop-menu__link" href="#processor">Why AZZE</a>
-          <a class="desktop-menu__link" href="mailto:hello@azze.ai">Contact</a>
+          <a class="desktop-menu__link" href="#contact">Contact</a>
           <a class="explore" href="#processor">Explore <span aria-hidden="true">→</span></a>
         </nav>
         <button class="mobile-menu-toggle" type="button" popovertarget="mobile-menu" aria-controls="mobile-menu" aria-label="Menu">
@@ -98,7 +99,7 @@
         </button>
         <nav id="mobile-menu" class="mobile-menu" popover aria-label="Mobile navigation">
           <a href="#processor">Why AZZE</a>
-          <a href="mailto:hello@azze.ai">Contact</a>
+          <a href="#contact">Contact</a>
           <a href="#processor">Explore</a>
         </nav>
       </header>
@@ -128,16 +129,46 @@
           </a>
         </div>
       </section>
-      <div class="vision-portal" aria-hidden="true"></div>
       <span id="processor" class="visually-hidden" tabindex="-1">Everything AI</span>
     </div>
     <div class="scroll-track" aria-hidden="true"></div>
     </div>
     <section class="product-showcase" aria-label="AZZE products">
-      <div class="product-showcase__backdrop" aria-hidden="true"></div>
-      <div class="models-handoff" aria-hidden="true" hidden>
-        <div class="models-handoff__pulse"></div>
+      <div class="product-showcase__backdrop" aria-hidden="true">
+        <svg class="product-tide" viewBox="0 0 1000 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="tide-color">
+              <stop stop-color="#ffb3ef"/><stop offset=".26" stop-color="#d078fd"/>
+              <stop offset=".5" stop-color="#9071fa"/><stop offset=".78" stop-color="#57dafa"/>
+              <stop offset="1" stop-color="#bbe7ff"/>
+            </linearGradient>
+            <linearGradient id="tide-glint" gradientUnits="userSpaceOnUse" x1="-125" x2="125">
+              <stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <path id="tide-ridge" d="M-100 76 C145 85 173 -22 434 51 S765 -8 1100 33 V120 H-100Z"/>
+          </defs>
+          <path class="tide-back" d="M-100 56 C181 -62 315 107 577 55 S867 -4 1100 82 V120 H-100Z"/>
+          <g class="tide-front">
+            <use href="#tide-ridge"/>
+            <use class="tide-flash" href="#tide-ridge"/>
+          </g>
+        </svg>
       </div>
+      <svg class="product-signal" aria-hidden="true">
+        <defs>
+          <linearGradient id="signal-color" x2="100%" y2="70%">
+            <stop stop-color="#ff90ef"/><stop offset=".48" stop-color="#9660ff"/><stop offset="1" stop-color="#28d8ff"/>
+          </linearGradient>
+          <radialGradient id="signal-glow">
+            <stop stop-color="white"/><stop offset=".22" stop-color="#8fffff" stop-opacity=".8"/>
+            <stop offset="1" stop-color="#78baff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path class="signal-ribbon" fill="url(#signal-color)"/>
+        <g class="signal-thread"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/></g>
+        <g class="signal-tip"><circle r="36"/><circle r="7"/><circle r="4"/></g>
+      </svg>
       <section class="product-panel vision-dashboard" id="products" aria-labelledby="perception-heading" tabindex="-1">
         <div class="product-panel__face">
         <svg class="vision-dashboard__symbols" aria-hidden="true">
@@ -156,10 +187,11 @@
 
         <div class="vision-dashboard__layout">
           <p class="vision-dashboard__brand"><svg aria-hidden="true"><use href="#vd-focus"/></svg><strong>AZZE</strong> <span>Vision</span></p>
+          <button class="product-explore vision-tour" type="button" aria-label="Explore Vision by cycling through industries">Explore Vision <span aria-hidden="true">→</span></button>
           <header class="vision-dashboard__intro">
             <p>Physical Intelligence Platform</p>
             <h2 id="perception-heading">We See.</h2>
-            <p>Turn your cameras into real-time operational understanding.</p>
+            <p>We use AI to spot events in your camera feeds in real time.</p>
           </header>
           <div class="vision-dashboard__sectors" role="group" aria-label="Demo industries">
             <button type="button" data-vision-sector="restaurants" aria-pressed="false"><svg aria-hidden="true"><use href="#vd-food"/></svg>Restaurants</button>
@@ -231,65 +263,224 @@
         </div>
         </div>
       </section>
-      <section class="product-panel product-panel--featured" id="training-lab" aria-labelledby="training-lab-heading" tabindex="-1">
+      <section class="product-panel product-story" id="training-lab" aria-labelledby="training-lab-heading" tabindex="-1">
         <span id="alm" class="visually-hidden" aria-hidden="true"></span>
         <div class="product-panel__face">
-          <header class="product-panel__heading">
-            <p>02 — Understanding</p>
-            <h2 id="training-lab-heading">We Understand.</h2>
-          </header>
-          <img class="product-panel__art" src="./assets/products/azze-models-hd.webp" width="1536" height="1024"
-            decoding="async" fetchpriority="low" alt="Text, video, images, audio, and data flow into model training, evaluation, and fine-tuning.">
-          <div class="product-panel__footer models-product">
-            <p>We train and fine-tune language, vision, speech, and custom models.</p>
+          <div class="product-story__layout">
+            <p class="product-brand">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-4m6 4V9m6 9V5m5 13V2"/></svg>
+              <strong>AZZE</strong> <span>Models</span>
+            </p>
+            <header class="product-copy">
+              <h2 id="training-lab-heading">We <span>Understand.</span></h2>
+              <p>We train and fine-tune AI models for language, vision and speech on your own data.</p>
+            </header>
+            <figure class="product-visual">
+              <img class="product-panel__art" src="./assets/products/azze-models-hd.webp" width="1536" height="1024"
+                decoding="async" fetchpriority="low" alt="Data flowing into a custom model training chip.">
+            </figure>
+            <div class="product-action">
+              <button class="product-explore" type="button" aria-expanded="false" aria-controls="training-lab-demo">Explore Models <span aria-hidden="true">→</span></button>
+              <div class="product-demo" id="training-lab-demo" hidden></div>
+            </div>
           </div>
         </div>
       </section>
-      <section class="product-panel" id="azze-rag" aria-label="AZZE RAG">
+      <section class="product-panel product-story" id="azze-rag" aria-labelledby="azze-rag-heading" tabindex="-1">
         <div class="product-panel__face">
-          <img class="product-panel__art" src="./assets/products/azze-rag-hd.webp" width="1752" height="897"
-            decoding="async" loading="lazy" alt="Documents flowing through an AI knowledge network into a response.">
+          <div class="product-story__layout">
+            <p class="product-brand">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 5 17h14ZM15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0m14 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
+              <span>AKTI</span>
+            </p>
+            <header class="product-copy">
+              <h2 id="azze-rag-heading">We <span>Connect.</span></h2>
+              <p>AKTI uses AI to answer questions from your documents and cite the sources.</p>
+            </header>
+            <figure class="product-visual">
+              <img class="product-panel__art" src="./assets/products/azze-rag-hd.webp" width="1752" height="897"
+                decoding="async" loading="lazy" alt="Documents connected to a knowledge network and a response.">
+            </figure>
+            <div class="product-action">
+              <button class="product-explore" type="button" aria-expanded="false" aria-controls="azze-rag-demo">Explore AKTI <span aria-hidden="true">→</span></button>
+              <div class="product-demo" id="azze-rag-demo" hidden></div>
+            </div>
+          </div>
         </div>
       </section>
-      <section class="product-panel" id="liferoute-ai" aria-label="LifeRoute AI">
+      <section class="product-panel product-story" id="liferoute-ai" aria-labelledby="liferoute-ai-heading" tabindex="-1">
         <div class="product-panel__face">
-          <img class="product-panel__art" src="./assets/products/azze-liferoute-hd.webp" width="1672" height="941"
-            decoding="async" loading="lazy" alt="An emergency dispatcher and an ambulance following an illuminated route to a hospital.">
+          <div class="product-story__layout">
+            <p class="product-brand">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5l3-9 4 18 2-9h4"/></svg>
+              <strong>LifeRoute</strong> <span>AI</span>
+            </p>
+            <header class="product-copy">
+              <h2 id="liferoute-ai-heading">We <span>Act.</span></h2>
+              <p>We use AI to help dispatchers, crews and hospitals coordinate emergency routes.</p>
+            </header>
+            <figure class="product-visual">
+              <img class="product-panel__art" src="./assets/products/azze-liferoute-hd.webp" width="1672" height="941"
+                decoding="async" loading="lazy" alt="An emergency dispatcher and an ambulance on a route to hospital.">
+            </figure>
+            <div class="product-action">
+              <button class="product-explore" type="button" aria-expanded="false" aria-controls="liferoute-ai-demo">Explore LifeRoute AI <span aria-hidden="true">→</span></button>
+              <div class="product-demo" id="liferoute-ai-demo" hidden></div>
+            </div>
+          </div>
         </div>
       </section>
-      <section class="product-panel" id="azze-clip" aria-label="AZZE Clip">
+      <section class="product-panel product-story" id="azze-clip" aria-labelledby="azze-clip-heading" tabindex="-1">
         <div class="product-panel__face">
-          <img class="product-panel__art" src="./assets/products/azze-clip-hd.webp" width="1752" height="897"
-            decoding="async" loading="lazy" alt="A video editing timeline splitting a landscape video into several clips.">
+          <div class="product-story__layout">
+            <p class="product-brand">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l11-7ZM4 5v14"/></svg>
+              <strong>AZZE</strong> <span>Clip</span>
+            </p>
+            <header class="product-copy">
+              <h2 id="azze-clip-heading">We <span>Create.</span></h2>
+              <p>Our AI finds the highlights in long videos and turns them into clips ready to share.</p>
+            </header>
+            <figure class="product-visual">
+              <img class="product-panel__art" src="./assets/products/azze-clip-hd.webp" width="1752" height="897"
+                decoding="async" loading="lazy" alt="A video timeline split into three short clips.">
+            </figure>
+            <div class="product-action">
+              <button class="product-explore" type="button" aria-expanded="false" aria-controls="azze-clip-demo">Explore Clip <span aria-hidden="true">→</span></button>
+              <div class="product-demo" id="azze-clip-demo" hidden></div>
+            </div>
+          </div>
         </div>
       </section>
-      <section class="product-panel" id="azze-smart-board" aria-label="AZZE Smart Board">
+      <section class="product-panel product-story" id="azze-smart-board" aria-labelledby="azze-smart-board-heading" tabindex="-1">
         <div class="product-panel__face">
-          <img class="product-panel__art" src="./assets/products/azze-smart-board-hd.webp" width="1568" height="1003"
-            decoding="async" loading="lazy" alt="An interactive classroom board with formulas, diagrams, and a digital pen.">
+          <div class="product-story__layout">
+            <p class="product-brand">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM9 21h6m-3-4v4M7 13l4-4 2 2 4-4"/></svg>
+              <strong>AZZE</strong> <span>Smart Board</span>
+            </p>
+            <header class="product-copy">
+              <h2 id="azze-smart-board-heading">We <span>Educate.</span></h2>
+              <p>We use AI to turn handwritten equations into visual explanations students can explore.</p>
+            </header>
+            <figure class="product-visual">
+              <img class="product-panel__art" src="./assets/products/azze-smart-board-hd.webp" width="1568" height="1003"
+                decoding="async" loading="lazy" alt="A digital pen, equations and interactive diagrams on a classroom board.">
+              <svg class="board-prism" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M450 247 450 425 564 425Z"/>
+                <g>
+                  <path d="M450 247 498 202 612 380 564 425Z"/>
+                  <path d="M450 425 498 380 612 380 564 425Z"/>
+                  <path d="M450 247 498 202 498 380 450 425Z"/>
+                </g>
+              </svg>
+            </figure>
+            <div class="product-action">
+              <button class="product-explore" type="button" aria-expanded="false" aria-controls="azze-smart-board-demo">Explore Smart Board <span aria-hidden="true">→</span></button>
+              <div class="product-demo" id="azze-smart-board-demo" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="product-panel contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+        <div class="product-panel__face">
+          <div class="contact-layout">
+            <header class="contact-bar">
+              <button class="product-explore" type="button" aria-haspopup="dialog" aria-controls="journey-summary">
+                <svg width="17" height="17" aria-hidden="true"><use href="#vd-grid"/></svg> All products
+              </button>
+            </header>
+            <div class="contact-copy">
+              <h2 id="contact-title">Let’s <span>talk.</span></h2>
+              <p>What would you like to build with AI?</p>
+              <a href="mailto:hello@azze.ai">hello@azze.ai <span aria-hidden="true">↗</span></a>
+              <svg class="contact-flight" viewBox="0 0 480 212" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="flight-trail">
+                    <stop stop-color="#ee72ef" stop-opacity="0"/><stop offset=".32" stop-color="#ed7fe6"/>
+                    <stop offset=".68" stop-color="#9061ff"/><stop offset="1" stop-color="#30ceff"/>
+                  </linearGradient>
+                  <linearGradient id="wing-top" x2=".9" y2=".45">
+                    <stop stop-color="#ffb0f8"/><stop offset=".32" stop-color="#ec81f2"/>
+                    <stop offset=".74" stop-color="#bb80ff"/><stop offset="1" stop-color="#92afff"/>
+                  </linearGradient>
+                  <linearGradient id="wing-front" x2=".95" y2=".32">
+                    <stop stop-color="#ffd0fa"/><stop offset=".34" stop-color="#a071ff"/>
+                    <stop offset=".66" stop-color="#7164fb"/><stop offset="1" stop-color="#57e6fe"/>
+                  </linearGradient>
+                  <linearGradient id="wing-fold" x2=".22" y2="1">
+                    <stop stop-color="#befaff"/><stop offset=".46" stop-color="#9384fe"/><stop offset="1" stop-color="#5e31d3"/>
+                  </linearGradient>
+                  <path id="flight-line" pathLength="1" d="M-20 148C69 197 219 133 172 98C115 56 112 252 295 134"/>
+                </defs>
+                <use href="#flight-line" stroke="url(#flight-trail)" stroke-width="2" stroke-dasharray=".009 .016" stroke-linecap="round"/>
+                <use class="flight-light" href="#flight-line" stroke="white" stroke-width="4" stroke-linecap="round"/>
+                <g class="paper-plane" stroke="#ffffffc9" stroke-width="1.4" stroke-linejoin="round">
+                  <path d="M232 87Q225 83 234 80L438 18Q448 15 442 24L315 112Z" fill="url(#wing-top)"/>
+                  <path d="M307 109L440 20L327 172Z" fill="url(#wing-fold)"/>
+                  <path d="M327 172L338 121L377 138Z" fill="#7453e6"/>
+                  <path d="M338 121L443 19L409 148Q407 156 400 152Z" fill="url(#wing-front)"/>
+                  <path d="M235 82L431 21M339 121L439 23" stroke="white" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+            <form class="contact-form" action="mailto:hello@azze.ai" method="post" enctype="text/plain" aria-labelledby="contact-title">
+              <div class="contact-field">
+                <label for="contact-name">Your name</label>
+                <input id="contact-name" name="name" autocomplete="name" placeholder="Full name" required maxlength="100">
+              </div>
+              <div class="contact-field">
+                <label for="contact-email">Email address</label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@work.com" required maxlength="254">
+              </div>
+              <div class="contact-field">
+                <label for="contact-topic">I’m interested in</label>
+                <select id="contact-topic" name="topic">
+                  <option>A new project</option>
+                  <option>Vision</option><option>Models</option><option>AKTI (RAG)</option>
+                  <option>LifeRoute AI</option><option>Clip</option><option>Smart Board</option>
+                  <option>Partnerships</option><option>Something else</option>
+                </select>
+              </div>
+              <div class="contact-field">
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" name="message" rows="3" required maxlength="1500" placeholder="Tell us about your idea…"></textarea>
+              </div>
+              <div class="contact-actions">
+                <button class="contact-send" type="submit">Continue to email
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 9 22 2l-7 20-4-9-9-4ZM11 13 22 2"/>
+                  </svg>
+                </button>
+                <button type="button" class="contact-copy-button">Copy message</button>
+              </div>
+              <p class="contact-status" role="status">Review and send in your email app.</p>
+            </form>
+          </div>
         </div>
       </section>
     </section>
-    <section class="products" id="journey-summary" aria-labelledby="products-heading" tabindex="-1">
+    <dialog class="products" id="journey-summary" aria-labelledby="products-heading" closedby="any">
       <div class="products-content">
+        <button class="products-close" type="button" aria-label="Close products">×</button>
         <h2 id="products-heading">The AZZE Journey</h2>
         <ul class="product-list" aria-label="AZZE products">
-          <li><span>We See.</span><strong>AZZE Vision</strong></li>
+          <li><span>We See.</span><strong><a href="#products">AZZE Vision</a></strong></li>
           <li><span>We Understand.</span><strong><a href="#training-lab">AZZE Models</a></strong></li>
-          <li><span>We Connect.</span><strong>AZZE RAG</strong></li>
-          <li><span>We Act.</span><strong>LifeRoute AI</strong></li>
-          <li><span>We Create.</span><strong>AZZE Clip</strong></li>
-          <li><span>We Educate.</span><strong>AZZE Smart Board</strong></li>
+          <li><span>We Connect.</span><strong><a href="#azze-rag">AKTI</a></strong></li>
+          <li><span>We Act.</span><strong><a href="#liferoute-ai">LifeRoute AI</a></strong></li>
+          <li><span>We Create.</span><strong><a href="#azze-clip">AZZE Clip</a></strong></li>
+          <li><span>We Educate.</span><strong><a href="#azze-smart-board">AZZE Smart Board</a></strong></li>
         </ul>
         <a class="products-link" href="./world.html?view=products">Explore AZZE Vision <span aria-hidden="true">→</span></a>
       </div>
-    </section>
+    </dialog>
   </main>
   <nav class="section-dots" aria-label="Page sections">
     <a href="#home" aria-label="Home" title="Home" aria-current="location"></a>
     <a href="#processor" aria-label="Everything AI" title="Everything AI"></a>
     <a href="#products" aria-label="Products" title="Products"></a>
-    <a href="#journey-summary" aria-label="The AZZE Journey" title="The AZZE Journey"></a>
+    <a href="#contact" aria-label="Contact" title="Contact"></a>
   </nav>
   <script type="module" src="./site.js"></script>
   <script type="module" src="./vision-dashboard.js"></script>

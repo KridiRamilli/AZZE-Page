@@ -1,8 +1,3 @@
-.viewport {
-  --vision-origin-x: 60%;
-  --vision-origin-y: 91svh;
-}
-
 :root {
   --everything-backdrop:
     radial-gradient(ellipse 44% 21% at 58% 104% var(--azze-gradient-space), #9db4fb68, transparent),
@@ -24,11 +19,6 @@
   --reference-opacity: 0;
   height: 100svh;
   opacity: var(--waves-in, 0);
-  transform-origin: var(--vision-origin-x) var(--vision-origin-y);
-  scale: calc(1 + 1.8 * var(--vision-advance, 0));
-}
-[data-vision-portal] .overview-wave-layer {
-  opacity: calc(var(--waves-in, 0) * var(--vision-waves-opacity, 1));
 }
 .overview-wave-layer[data-reference-ready] {
   --reference-opacity: var(--wave-reference-in, 0);
@@ -51,6 +41,13 @@
   object-fit: fill;
 }
 
+/* At the resting point the product backdrop is aligned with the overview.
+   Only the title and wave crest need to be composited above it. */
+.viewport[data-overview-settled] { background: transparent; }
+[data-overview-settled] :is(.floor, .wave, .overview-world),
+.viewport[data-overview-settled]::before { visibility: hidden; }
+[data-overview-settled] .everything { will-change: opacity, transform; }
+
 .everything {
   position: absolute;
   inset: 0 0 auto;
@@ -61,7 +58,6 @@
   text-align: center;
   font-family: system-ui, sans-serif;
   pointer-events: none;
-  opacity: calc(1 - min(1, 4 * var(--vision-advance, 0)));
 }
 .everything[hidden] { display: none; }
 .everything h2 {
@@ -126,7 +122,6 @@
 .journey-next .scroll-chevrons { width: clamp(18px, 2.1svh, 24px); }
 
 @media (max-width: 720px) and (orientation: portrait) {
-  .viewport { --vision-origin-x: 56%; --vision-origin-y: 85svh; }
   .overview-wave-layer { --wave-reference-top: calc(100% * 419 / 601); }
   :root {
     --everything-backdrop:
