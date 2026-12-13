@@ -6,22 +6,17 @@
     radial-gradient(ellipse 64% 57% at 51% 33% var(--azze-gradient-space), #fbf8fe, transparent),
     linear-gradient(120deg var(--azze-gradient-space), #eee6fb, #f7effd 47%, #e6e2fa);
 }
-.overview-world, .overview-wave-layer, .overview-waves {
+.overview-wave-layer, .overview-waves {
   position: absolute;
   inset: 0;
-}
-.overview-world {
-  opacity: var(--overview-in, 0);
-  background: var(--everything-backdrop);
 }
 .overview-wave-layer {
   --wave-reference-top: calc(100% * 374 / 606);
   --reference-opacity: 0;
   height: 100svh;
-  opacity: var(--waves-in, 0);
 }
 .overview-wave-layer[data-reference-ready] {
-  --reference-opacity: var(--wave-reference-in, 0);
+  --reference-opacity: 1;
 }
 .overview-waves {
   display: block;
@@ -41,25 +36,20 @@
   object-fit: fill;
 }
 
-/* At the resting point the product backdrop is aligned with the overview.
-   Only the title and wave crest need to be composited above it. */
-.viewport[data-overview-settled] { background: transparent; }
-[data-overview-settled] :is(.floor, .wave, .overview-world),
-.viewport[data-overview-settled]::before { visibility: hidden; }
-[data-overview-settled] .everything { will-change: opacity, transform; }
-
 .everything {
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  height: 100svh;
+  height: 100%;
+  background: var(--everything-backdrop);
   padding: 26.6svh 4% 0;
   color: #100d17;
   text-align: center;
   font-family: system-ui, sans-serif;
   pointer-events: none;
 }
-.everything[hidden] { display: none; }
+.everything[hidden] { display: block; visibility: hidden; }
+.everything-content { position: relative; }
 .everything h2 {
   margin: 0;
   font-size: clamp(3.15rem, min(11.05vw, 17.8svh), 11.1rem);
@@ -169,14 +159,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .everything h2, .everything-summary, .everything-actions {
-    opacity: var(--overview-reveal, 1);
-    translate: 0 calc(12px * (1 - var(--overview-reveal, 1)));
-  }
-  .everything h2 { --overview-reveal: var(--title-in, 1); }
-  .everything-summary { --overview-reveal: var(--summary-in, 1); }
-  .everything-actions { --overview-reveal: var(--action-in, 1); }
-
   [data-overview-settled] .journey-next .scroll-chevrons {
     animation: overview-chevron-dip 1.25s ease-in-out .1s 3;
   }

@@ -1,5 +1,7 @@
+import { initNavigation } from './navigation.js';
 import { createChapterScroll } from './chapter-scroll.js';
 import { createProductShowcase } from './product-showcase.js';
+import { createTransitionBrand, depthFrame, ramp, setDepth } from './product-signal.js';
 import { createOverviewWaves } from './overview-waves.js';
 import { initContact } from './contact.js';
 
@@ -13,8 +15,8 @@ const transitionPulse = lab.querySelector('.transition-pulse');
 const sceneLiftGuide = lab.querySelector('.scene-lift-guide');
 const track = document.querySelector('.scroll-track');
 const everything = document.querySelector('.everything');
-const everythingActions = everything.querySelector('.everything-actions');
-const waveLayer = lab.querySelector('.overview-wave-layer');
+const everythingContent = everything.querySelector('.everything-content');
+const waveLayer = everything.querySelector('.overview-wave-layer');
 const waveReference = waveLayer.querySelector('img');
 const overviewWaves = createOverviewWaves(waveLayer.querySelector('.overview-waves'));
 const productPanels = [...document.querySelectorAll('.product-panel')];
@@ -35,16 +37,21 @@ for (const slot of document.querySelectorAll('.product-brand, .vision-dashboard_
   header.append(logo, slot);
 }
 const revealContact = initContact(productList);
-const showcase = createProductShowcase(productPanels);
+// Keep the wordmark in focus alongside the fixed navigation.
+const pinnedBrand = document.createElement('div');
+pinnedBrand.className = 'header pinned-brand';
+pinnedBrand.inert = true;
+pinnedBrand.append(homeLogo.cloneNode(true));
+journey.before(pinnedBrand);
+const brand = createTransitionBrand(pinnedBrand);
+const showcase = createProductShowcase(productPanels, brand, viewport);
 const sectionDots = [...document.querySelectorAll('.section-dots a')];
 const mobileExplore = document.querySelector('.mobile-explore');
 const cue = document.querySelector('.cue');
-const mobileMenu = document.querySelector('#mobile-menu');
-const menuToggle = document.querySelector('.mobile-menu-toggle');
+initNavigation(document.querySelector('.site-navigation'));
 const processor = document.querySelector('#processor');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileLayout = matchMedia('(max-width: 720px)');
-const hasPopover = typeof mobileMenu.hidePopover === 'function';
 const chapterLinks = {
   '#home': 0, '#processor': 1, '#alm': 3,
   ...Object.fromEntries(productPanels.map((panel, index) => ['#' + panel.id, index + 2])),
@@ -62,11 +69,7 @@ const goToChapter = createChapterScroll(() => {
     track.offsetHeight,
     ...showcase.positions,
   ].map(top => Math.min(top, maxScroll));
-}, motion, (from, to) => {
-  const overview = track.offsetHeight;
-  if (Math.max(from, to) <= overview) return 1160;
-  return Math.min(from, to) < showcase.positions[0] ? 1320 : 1280;
-}, (time, y) => {
+}, motion, (from, to) => Math.min(from, to) >= showcase.positions.at(-2) - 2 ? 1280 : 1100, (time, y) => {
   if (y >= measuredOverview || lastPortal > 0) {
     cancelAnimationFrame(frame);
     render(time, y);
@@ -75,9 +78,6 @@ const goToChapter = createChapterScroll(() => {
 
 let frame = 0;
 let fallbackChart;
-let liquidWave;
-const waveStart = .42;
-const waveEnd = .94;
 let scene;
 let lastDraw = -Infinity;
 let lastProgress;
@@ -107,73 +107,53 @@ function syncSectionDots(y, overview) {
   currentDot = dot;
 }
 
-function drawLiquid(progress) {
-  const active = progress > waveStart && progress < waveEnd;
-  viewport.toggleAttribute('data-liquid-reveal', active);
-  if (!active) return;
+function revealEverything(progress, portal) {
+  const leavingHome = progress > 0 && progress < 1;
+  setDepth(lab, leavingHome ? depthFrame(progress) : null);
 
-  const phase = (progress - waveStart) / (waveEnd - waveStart);
-  const { feather, reach } = liquidWave;
-  const radius = -feather + (reach + feather) * (1 - (1 - phase) ** 1.28);
-  const strength = smooth(phase / .10) * (1 - smooth((phase - .73) / .27));
-  Object.assign(liquidWave, { radius, progress: phase, strength });
-  viewport.style.setProperty('--liquid-radius', Math.max(0, radius * 1.2) + 'px');
-  viewport.style.setProperty('--liquid-strength', strength);
-}
-
-function revealEverything(progress) {
-  everything.hidden = progress <= .54;
-  everything.style.setProperty('--title-in', smooth((progress - .66) / .20));
-  everything.style.setProperty('--summary-in', smooth((progress - .74) / .19));
-  everythingActions.style.setProperty('--action-in', smooth((progress - .82) / .18));
+  // Keep both backgrounds edge-to-edge. Only the foreground changes scale.
+  everything.hidden = progress === 0;
+  everything.style.opacity = leavingHome ? ramp(progress, .16, .56) : '';
+  viewport.style.opacity = portal > 0 ? 1 - ramp(portal, .13, .59) : '';
+  const distance = 1 - progress + portal;
+  const frame = distance > 0 && distance < 1 ? depthFrame(distance) : null;
+  setDepth(everythingContent, frame);
 }
 
 function render(time, y = scrollY) {
   frame = 0;
   const raw = y >= measuredOverview - 1 ? 1 : clamp(y / Math.max(1, measuredOverview));
   const progress = motion.matches ? Number(raw >= .5) : raw;
-  const overview = progress >= .68;
-  const overviewFrame = progress >= waveEnd;
+  const overview = progress >= .5;
+  const overviewFrame = progress === 1;
   syncSectionDots(y, overview);
-  const pulse = progress > 0 && progress <= waveStart ? smooth(progress / waveStart) : undefined;
-  const wave = progress > waveStart && progress < waveEnd ? liquidWave : undefined;
+  const pulse = progress > 0 ? smooth(progress / .24) : undefined;
   const distance = y - measuredOverview;
   const arrived = distance >= portalLength - 1;
   const portal = motion.matches || arrived || distance <= 1 ? Number(arrived) : distance / portalLength;
   const moved = progress !== lastProgress;
   const enteredPortal = portal !== lastPortal;
-  showcase.render(y, portal, !motion.matches);
+  if (progress === 0 || progress === 1 || enteredPortal) showcase.render(y, portal, !motion.matches);
   if (moved) {
-    const opacity = 1 - clamp(progress / .38);
+    const opacity = 1 - ramp(progress, .04, .46);
     for (const item of [mobileExplore, cue]) {
       item.inert = opacity === 0;
       item.style.opacity = opacity;
       item.style.visibility = opacity === 0 ? 'hidden' : 'visible';
     }
-    drawLiquid(progress);
-    revealEverything(progress);
-    const homeOpacity = 1 - smooth((progress - .46) / .30);
     viewport.style.setProperty('--hero-reveal', opacity);
     viewport.toggleAttribute('data-overview-frame', overviewFrame);
-    viewport.style.setProperty('--overview-in', smooth((progress - .46) / .44));
-    viewport.style.setProperty('--waves-in', smooth((progress - .46) / .29));
-    const wavePhase = smooth((progress - waveStart) / (waveEnd - waveStart));
-    overviewWaves.draw(wavePhase);
-    waveLayer.style.setProperty('--wave-reference-in', smooth((wavePhase - .72) / .28));
-    viewport.style.setProperty('--home-art-opacity', homeOpacity);
-    drawFallbackPulse(pulse, homeOpacity);
+    drawFallbackPulse(pulse, opacity);
     lastProgress = progress;
   }
   if (enteredPortal) {
-    viewport.style.opacity = 1 - smooth(portal / .41);
-    everything.style.opacity = 1 - smooth(portal / .43);
-    everything.style.transform = portal > 0 ? 'translateY(' + (-24 * smooth(portal / .55)) + 'px)' : '';
     viewport.inert = portal >= .81;
     lastPortal = portal;
   }
   if (moved || enteredPortal) {
+    revealEverything(progress, portal);
     everything.inert = progress < 1 || portal > .24;
-    viewport.toggleAttribute('data-overview-settled', progress === 1 && portal < .85);
+    viewport.toggleAttribute('data-overview-settled', progress === 1 && portal === 0);
   }
 
   if (scene) {
@@ -182,8 +162,8 @@ function render(time, y = scrollY) {
       return;
     }
     const animate = !motion.matches;
-    if (moved || lastDraw === -Infinity || (animate && !wave && time - lastDraw >= 24)) {
-      scene.render(animate ? time / 1000 : 0, pulse, wave);
+    if (moved || lastDraw === -Infinity || (animate && time - lastDraw >= 24)) {
+      scene.render(animate ? time / 1000 : 0, pulse);
       lastDraw = time;
     }
     if (animate) schedule();
@@ -241,19 +221,10 @@ function measure() {
     y: fallbackChart.y + 218 * fallbackChart.scale,
   };
   const lift = parseFloat(getComputedStyle(sceneLiftGuide).top) || 0;
-  const waveHeight = lab.offsetHeight;
   const { x } = homeMinimum;
   const y = homeMinimum.y - lift;
   overviewWaves.resize(x, y, portrait);
-  const feather = Math.max(24, Math.min(58, Math.min(width, height) * .064));
-  const reach = Math.hypot(Math.max(x, width - x) / 1.2, Math.max(y, waveHeight - y)) + 2.2 * feather;
-  liquidWave = { x, y, width, height: waveHeight, lift, feather, reach };
-  viewport.style.setProperty('--liquid-center', x + 'px ' + y + 'px');
-  viewport.style.setProperty('--liquid-feather', 1.6 * feather + 'px');
-  const fallbackX = (x - width / 2) / homeArtworkScale + width / 2;
-  const fallbackY = (homeMinimum.y - height / 2) / homeArtworkScale + height / 2;
-  art.style.setProperty('--liquid-fallback-center', fallbackX + 'px ' + fallbackY + 'px');
-  art.style.setProperty('--liquid-fallback-scale', homeArtworkScale);
+  overviewWaves.draw(1);
   lastDraw = -Infinity;
   lastProgress = undefined;
   lastPortal = undefined;
@@ -272,34 +243,6 @@ motion.addEventListener('change', () => {
 document.addEventListener('visibilitychange', schedule);
 measure();
 
-function closeMobileMenu() {
-  if (hasPopover) {
-    if (mobileMenu.matches(':popover-open')) mobileMenu.hidePopover();
-  } else {
-    mobileMenu.removeAttribute('data-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-  }
-}
-
-if (!hasPopover) {
-  menuToggle.setAttribute('aria-expanded', 'false');
-  menuToggle.addEventListener('click', () => {
-    menuToggle.setAttribute('aria-expanded', String(mobileMenu.toggleAttribute('data-open')));
-  });
-  document.addEventListener('pointerdown', event => {
-    if (!mobileMenu.contains(event.target) && !menuToggle.contains(event.target)) closeMobileMenu();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && mobileMenu.hasAttribute('data-open')) {
-      closeMobileMenu();
-      menuToggle.focus();
-    }
-  });
-}
-mobileLayout.addEventListener('change', event => {
-  if (!event.matches) closeMobileMenu();
-});
-
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   const chapter = chapterLinks[link?.hash];
@@ -307,8 +250,6 @@ document.addEventListener('click', event => {
   event.preventDefault();
   const approach = link.hash === '#processor';
   const directContact = link.hash === '#contact' && scrollY < showcase.positions.at(-2) - 2;
-  const fromMenu = mobileMenu.contains(link);
-  if (fromMenu) closeMobileMenu();
   if (productList.open) productList.close();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   goToChapter(chapter, () => {

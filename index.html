@@ -16,6 +16,7 @@
 </head>
 <body>
   <main id="home">
+    <div class="header site-navigation"></div>
     <div class="journey">
     <div class="viewport">
       <div class="floor" aria-hidden="true"></div>
@@ -46,14 +47,6 @@
       </svg>
       <div class="lab" id="lab" aria-hidden="true">
         <span class="scene-lift-guide" hidden></span>
-        <div class="overview-world"></div>
-        <div class="overview-wave-layer">
-          <canvas class="overview-waves"></canvas>
-          <picture class="overview-wave-reference">
-            <source media="(max-width: 720px) and (orientation: portrait)" srcset="./assets/everything-waves-mobile.png">
-            <img src="./assets/everything-waves-desktop.png" alt="" decoding="async">
-          </picture>
-        </div>
         <div class="lab-art emblem-only" id="lab-art">
           <div class="azze-object">
             <img class="azze-descent-fallback" src="./assets/gradient-descent.svg" alt="">
@@ -87,21 +80,6 @@
             <img src="./brand/logo.svg" width="502" height="127" alt="AZZE">
           </a>
         </h1>
-        <nav class="desktop-menu" aria-label="Main navigation">
-          <a class="desktop-menu__link" href="#processor">Why AZZE</a>
-          <a class="desktop-menu__link" href="#contact">Contact</a>
-          <a class="explore" href="#processor">Explore <span aria-hidden="true">→</span></a>
-        </nav>
-        <button class="mobile-menu-toggle" type="button" popovertarget="mobile-menu" aria-controls="mobile-menu" aria-label="Menu">
-          <svg width="30" height="24" viewBox="0 0 30 24" fill="none" aria-hidden="true">
-            <path d="M2 2h26M2 12h26M2 22h26" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <nav id="mobile-menu" class="mobile-menu" popover aria-label="Mobile navigation">
-          <a href="#processor">Why AZZE</a>
-          <a href="#contact">Contact</a>
-          <a href="#processor">Explore</a>
-        </nav>
       </header>
       <a class="mobile-explore explore-pill" href="#processor">Explore AZZE</a>
       <a class="cue" href="#processor" aria-label="Scroll to discover">
@@ -113,20 +91,29 @@
         </svg>
       </a>
       <section class="everything" aria-labelledby="everything-heading" hidden>
-        <div class="everything-copy">
-          <h2 id="everything-heading">Everything <span>AI.</span></h2>
-          <p class="everything-summary">We research. We build. We train. We deploy.</p>
+        <div class="overview-wave-layer" aria-hidden="true">
+          <canvas class="overview-waves"></canvas>
+          <picture class="overview-wave-reference">
+            <source media="(max-width: 720px) and (orientation: portrait)" srcset="./assets/everything-waves-mobile.png">
+            <img src="./assets/everything-waves-desktop.png" alt="" decoding="async">
+          </picture>
         </div>
-        <div class="everything-actions">
-          <a class="journey-next" href="#products">
-            <span class="journey-next-label">Explore Vision</span>
-            <svg class="scroll-chevrons" width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
-              <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m2 2 10 10L22 2"/>
-                <path d="m2 12 10 10 10-10"/>
-              </g>
-            </svg>
-          </a>
+        <div class="everything-content">
+          <div class="everything-copy">
+            <h2 id="everything-heading">Everything <span>AI.</span></h2>
+            <p class="everything-summary">We research. We build. We train. We deploy.</p>
+          </div>
+          <div class="everything-actions">
+            <a class="journey-next" href="#products">
+              <span class="journey-next-label">Explore Vision</span>
+              <svg class="scroll-chevrons" width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true">
+                <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m2 2 10 10L22 2"/>
+                  <path d="m2 12 10 10 10-10"/>
+                </g>
+              </svg>
+            </a>
+          </div>
         </div>
       </section>
       <span id="processor" class="visually-hidden" tabindex="-1">Everything AI</span>
@@ -155,20 +142,6 @@
           </g>
         </svg>
       </div>
-      <svg class="product-signal" aria-hidden="true">
-        <defs>
-          <linearGradient id="signal-color" x2="100%" y2="70%">
-            <stop stop-color="#ff90ef"/><stop offset=".48" stop-color="#9660ff"/><stop offset="1" stop-color="#28d8ff"/>
-          </linearGradient>
-          <radialGradient id="signal-glow">
-            <stop stop-color="white"/><stop offset=".22" stop-color="#8fffff" stop-opacity=".8"/>
-            <stop offset="1" stop-color="#78baff" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <path class="signal-ribbon" fill="url(#signal-color)"/>
-        <g class="signal-thread"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/></g>
-        <g class="signal-tip"><circle r="36"/><circle r="7"/><circle r="4"/></g>
-      </svg>
       <section class="product-panel vision-dashboard" id="products" aria-labelledby="perception-heading" tabindex="-1">
         <div class="product-panel__face">
         <svg class="vision-dashboard__symbols" aria-hidden="true">
@@ -187,11 +160,10 @@
 
         <div class="vision-dashboard__layout">
           <p class="vision-dashboard__brand"><svg aria-hidden="true"><use href="#vd-focus"/></svg><strong>AZZE</strong> <span>Vision</span></p>
-          <button class="product-explore vision-tour" type="button" aria-label="Explore Vision by cycling through industries">Explore Vision <span aria-hidden="true">→</span></button>
           <header class="vision-dashboard__intro">
             <p>Physical Intelligence Platform</p>
-            <h2 id="perception-heading">We See.</h2>
-            <p>We use AI to spot events in your camera feeds in real time.</p>
+            <h2 id="perception-heading">We <span>See.</span></h2>
+            <p>Turn your cameras into real-time AI intelligence.</p>
           </header>
           <div class="vision-dashboard__sectors" role="group" aria-label="Demo industries">
             <button type="button" data-vision-sector="restaurants" aria-pressed="false"><svg aria-hidden="true"><use href="#vd-food"/></svg>Restaurants</button>
@@ -205,7 +177,7 @@
           <div class="vision-dashboard__demo">
             <div class="vision-dashboard__lens" aria-hidden="true"></div>
             <figure class="vision-dashboard__camera" aria-hidden="true">
-              <img src="./assets/products/azze-vision-camera.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy">
+              <img src="./assets/products/azze-vision-camera-flat.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy">
             </figure>
             <div class="vision-dashboard__monitor" role="img" aria-label="Illustrated demo camera feeds">
               <div class="vision-dashboard__feeds" aria-hidden="true">
@@ -243,7 +215,7 @@
             </dl>
             <div class="vision-dashboard__insights">
               <p><svg aria-hidden="true"><use href="#vd-spark"/></svg><strong>Insights</strong> <span>(Real-time)</span></p>
-              <span class="vision-dashboard__insight-copy" aria-live="polite">Assign one staff member to the queue.<br>Wait time is expected to rise 15% in 10 minutes.</span>
+              <span class="vision-dashboard__insight-copy">Send help to the queue.<br>Wait times may rise 15%.</span>
               <button type="button" aria-label="Next demo insight">→</button>
             </div>
           </div>
@@ -276,13 +248,9 @@
               <p>We train and fine-tune AI models for language, vision and speech on your own data.</p>
             </header>
             <figure class="product-visual">
-              <img class="product-panel__art" src="./assets/products/azze-models-hd.webp" width="1536" height="1024"
-                decoding="async" fetchpriority="low" alt="Data flowing into a custom model training chip.">
+              <img class="product-panel__art" src="./assets/products/azze-models-training.png" width="1536" height="1024"
+                decoding="async" fetchpriority="low" alt="Text, video, images, audio and data feed an AZZE processor below a chart showing model training, fine-tuning and evaluation.">
             </figure>
-            <div class="product-action">
-              <button class="product-explore" type="button" aria-expanded="false" aria-controls="training-lab-demo">Explore Models <span aria-hidden="true">→</span></button>
-              <div class="product-demo" id="training-lab-demo" hidden></div>
-            </div>
           </div>
         </div>
       </section>
@@ -298,13 +266,9 @@
               <p>AKTI uses AI to answer questions from your documents and cite the sources.</p>
             </header>
             <figure class="product-visual">
-              <img class="product-panel__art" src="./assets/products/azze-rag-hd.webp" width="1752" height="897"
-                decoding="async" loading="lazy" alt="Documents connected to a knowledge network and a response.">
+              <img class="product-panel__art" src="./assets/products/azze-akti-rag.png" width="1671" height="941"
+                decoding="async" loading="lazy" alt="Documents flow through a RAG chip into an AI answer with source citations.">
             </figure>
-            <div class="product-action">
-              <button class="product-explore" type="button" aria-expanded="false" aria-controls="azze-rag-demo">Explore AKTI <span aria-hidden="true">→</span></button>
-              <div class="product-demo" id="azze-rag-demo" hidden></div>
-            </div>
           </div>
         </div>
       </section>
@@ -320,13 +284,9 @@
               <p>We use AI to help dispatchers, crews and hospitals coordinate emergency routes.</p>
             </header>
             <figure class="product-visual">
-              <img class="product-panel__art" src="./assets/products/azze-liferoute-hd.webp" width="1672" height="941"
-                decoding="async" loading="lazy" alt="An emergency dispatcher and an ambulance on a route to hospital.">
+              <img class="product-panel__art" src="./assets/products/azze-liferoute-emergency.png" width="1670" height="942"
+                decoding="async" loading="lazy" alt="AI assists an emergency dispatcher with communication and routing for an ambulance, police car and fire engine.">
             </figure>
-            <div class="product-action">
-              <button class="product-explore" type="button" aria-expanded="false" aria-controls="liferoute-ai-demo">Explore LifeRoute AI <span aria-hidden="true">→</span></button>
-              <div class="product-demo" id="liferoute-ai-demo" hidden></div>
-            </div>
           </div>
         </div>
       </section>
@@ -345,10 +305,6 @@
               <img class="product-panel__art" src="./assets/products/azze-clip-hd.webp" width="1752" height="897"
                 decoding="async" loading="lazy" alt="A video timeline split into three short clips.">
             </figure>
-            <div class="product-action">
-              <button class="product-explore" type="button" aria-expanded="false" aria-controls="azze-clip-demo">Explore Clip <span aria-hidden="true">→</span></button>
-              <div class="product-demo" id="azze-clip-demo" hidden></div>
-            </div>
           </div>
         </div>
       </section>
@@ -364,24 +320,34 @@
               <p>We use AI to turn handwritten equations into visual explanations students can explore.</p>
             </header>
             <figure class="product-visual">
-              <img class="product-panel__art" src="./assets/products/azze-smart-board-hd.webp" width="1568" height="1003"
-                decoding="async" loading="lazy" alt="A digital pen, equations and interactive diagrams on a classroom board.">
+              <img class="product-panel__art" src="./assets/products/azze-smart-board-ai.png" width="1568" height="1003"
+                decoding="async" loading="lazy" alt="A smart board with an AI chip, digital pen, equations and interactive science diagrams.">
               <svg class="board-prism" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M450 247 450 425 564 425Z"/>
+                <path d="M359 333 363 485 463 475Z"/>
                 <g>
-                  <path d="M450 247 498 202 612 380 564 425Z"/>
-                  <path d="M450 425 498 380 612 380 564 425Z"/>
-                  <path d="M450 247 498 202 498 380 450 425Z"/>
+                  <path d="M359 333 385 309 489 451 463 475Z"/>
+                  <path d="M363 485 389 461 489 451 463 475Z"/>
+                  <path d="M359 333 385 309 389 461 363 485Z"/>
                 </g>
               </svg>
             </figure>
-            <div class="product-action">
-              <button class="product-explore" type="button" aria-expanded="false" aria-controls="azze-smart-board-demo">Explore Smart Board <span aria-hidden="true">→</span></button>
-              <div class="product-demo" id="azze-smart-board-demo" hidden></div>
-            </div>
           </div>
         </div>
       </section>
+      <svg class="contact-signal" aria-hidden="true">
+        <defs>
+          <linearGradient id="signal-color" x2="100%" y2="70%">
+            <stop stop-color="#ff90ef"/><stop offset=".48" stop-color="#9660ff"/><stop offset="1" stop-color="#28d8ff"/>
+          </linearGradient>
+          <radialGradient id="signal-glow">
+            <stop stop-color="white"/><stop offset=".22" stop-color="#8fffff" stop-opacity=".8"/>
+            <stop offset="1" stop-color="#78baff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path class="signal-ribbon" fill="url(#signal-color)"/>
+        <g class="signal-thread" opacity=".87"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/></g>
+        <g class="signal-tip"><circle r="36"/><circle r="7"/><circle r="4"/></g>
+      </svg>
       <section class="product-panel contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
         <div class="product-panel__face">
           <div class="contact-layout">

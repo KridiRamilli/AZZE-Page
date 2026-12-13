@@ -43,13 +43,6 @@
 }
 
 .vision-dashboard__brand span { font-style: italic; font-weight: 500; }
-.vision-dashboard .vision-tour {
-  grid-area: sectors;
-  place-self: end start;
-  margin-left: .8rem;
-  font-size: clamp(.85rem, 1.14cqw, 1.1rem);
-  font-weight: 600;
-}
 .vision-dashboard__brand svg {
   width: 1.12em;
   height: 1.12em;
@@ -133,9 +126,9 @@
 .vision-dashboard__camera {
   position: absolute;
   z-index: 3;
-  top: -4.7%;
+  top: -1%;
   right: .4%;
-  width: 15%;
+  width: 13%;
   pointer-events: none;
 }
 .vision-dashboard__camera::before {
@@ -149,8 +142,8 @@
 .vision-dashboard__camera::after {
   content: '';
   position: absolute;
-  top: 63%;
-  left: 26%;
+  top: 66%;
+  left: 30%;
   width: 11%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -163,12 +156,11 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: saturate(.76) drop-shadow(0 3px 4px #655a963c);
 }
 .vision-dashboard__lens {
   position: absolute;
-  right: 11.5%;
-  top: 6.4%;
+  right: 9.5%;
+  top: calc(4.26cqw - 1%);
   width: 55%;
   height: 59%;
   z-index: 2;
@@ -197,19 +189,18 @@
   position: absolute;
   inset: 13% 18% 8% 3.5%;
   overflow: hidden;
-  border: clamp(4px, .63cqw, 9px) solid #e8e9ef;
+  border: clamp(3px, .4cqw, 6px) solid #f4f2fa;
   border-radius: 8% / 13%;
   background: #e4e6ec;
-  box-shadow: 0 0 0 1px #fffdfde8, 0 0 18px #e5c7ff9c, 12px 15px 44px #584ea14f, 2px -2px 20px #d1f6ffb8;
-  transform: perspective(110rem) rotateY(-9deg) skew(-7deg, -4deg);
+  box-shadow: 0 8px 24px #584ea123;
+  transform: perspective(110rem) rotateY(-4deg) skew(-3deg, -2deg);
 }
 .vision-dashboard__monitor::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 16px #e8e8f784;
-  background: linear-gradient(125deg, #27153c14, transparent 45%, #988eff18);
+  background: #eeeaff0a;
 }
 .vision-dashboard__feeds { position: absolute; inset: 0; }
 .vision-dashboard__feeds svg { position: absolute; width: 100%; height: 100%; overflow: hidden; }
@@ -217,13 +208,11 @@
   width: 61%;
   left: 0;
   clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%);
-  filter: saturate(1.12) contrast(1.12);
 }
 .vision-dashboard__feeds svg:last-child {
   width: 50%;
   right: 0;
   clip-path: polygon(21% 0, 100% 0, 100% 100%, 0 100%);
-  filter: saturate(1.15) contrast(1.17);
 }
 .vision-dashboard__feeds::after {
   content: '';
@@ -449,14 +438,35 @@
   grid-template-columns: max-content minmax(0, 1fr) auto;
   gap: clamp(.5rem, 1.5cqw, 1.4rem);
   align-items: center;
-  padding: .6em .75em;
+  padding: .3em .75em;
   border-radius: clamp(.85rem, 2cqw, 2rem);
   font-size: clamp(.73rem, 1.31cqw, 1.24rem);
 }
 .vision-dashboard__insights p { display: flex; align-items: center; gap: .35em; white-space: nowrap; }
 .vision-dashboard__insights p strong { font-size: 1.3em; letter-spacing: -.04em; }
 .vision-dashboard__insights svg { color: #7457da; }
-.vision-dashboard__insight-copy { border-inline-start: 1px solid #735aaf85; padding-inline-start: .85em; line-height: 1.24; }
+.vision-dashboard__insight-copy {
+  display: grid;
+  overflow: hidden;
+  border-inline-start: 1px solid #735aaf85;
+  padding-inline-start: .85em;
+  line-height: 1.24;
+}
+/* All messages share the same cell so the tallest sets a stable height. */
+.vision-dashboard__insight-copy > span { grid-area: 1 / 1; align-content: center; visibility: hidden; }
+.vision-dashboard__insight-copy > .is-current { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .vision-dashboard__insight-copy > .is-current { animation: insight-enter .52s ease-in-out; }
+  .vision-dashboard__insight-copy > .is-previous { animation: insight-leave .52s ease-in-out; }
+}
+@keyframes insight-enter {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes insight-leave {
+  from { transform: translateY(0); opacity: 1; visibility: visible; }
+  to { transform: translateY(-100%); opacity: 0; visibility: visible; }
+}
 .vision-dashboard__insights button { display: grid; place-items: center; min-width: 2rem; min-height: 2rem; background: none; border: 0; color: #4730b5; font-size: 1.4em; }
 
 .vision-dashboard__network { grid-area: network; position: relative; min-width: 0; pointer-events: none; }
@@ -483,8 +493,8 @@
   color: #fff;
 }
 .vision-network__pin:nth-last-child(3) { --pin-x: 20%; }
-.vision-network__pin:nth-last-child(2) { --pin-x: 50%; }
-.vision-network__pin:last-child { --pin-x: 77%; }
+.vision-network__pin:nth-last-child(2) { --pin-x: 50%; --pin-delay: 1.2s; }
+.vision-network__pin:last-child { --pin-x: 77%; --pin-delay: 2.4s; }
 .vision-network__pin svg { transform: rotate(45deg); width: 52%; height: 52%; }
 .vision-network__bars { position: absolute; inset: 26% auto 28% 30%; display: flex; align-items: end; gap: .38cqw; width: 14%; opacity: .38; }
 .vision-network__bars + .vision-network__bars { left: 58%; }
@@ -507,6 +517,17 @@
   .vision-detection:nth-child(2n) { --d-delay: -1.8s; }
   .vision-dashboard.is-in-view .vision-network__bars i { transform-origin: bottom; animation: vision-network-level 3s ease-in-out infinite alternate; }
   .vision-dashboard .vision-network__bars i:nth-child(2n) { animation-delay: -1s; }
+  .vision-dashboard.is-in-view .vision-network__pin {
+    animation: vision-pin-pulse 3.6s ease-in-out var(--pin-delay, 0s) infinite;
+  }
+}
+@keyframes vision-pin-pulse {
+  0%, 38%, 100% { translate: 0 0; scale: 1; }
+  18% {
+    translate: 0 -14%;
+    scale: 1.1;
+    box-shadow: 0 0 18px #da9aff, 0 10px 22px #7244ed88;
+  }
 }
 @keyframes vision-lens-light { 17%, 65% { opacity: 1; } 0%, 86%, 100% { opacity: .35; } }
 @keyframes vision-beam-sweep {
@@ -530,9 +551,61 @@
 @keyframes vision-detection-pulse { 50% { opacity: .65; } }
 @keyframes vision-network-level { to { scale: 1 .63; } }
 
+/* Small feeds show one label at a time, from the right edge to the left.
+   Keep the photos clear between sweeps and when motion is disabled. */
+.vision-dashboard[data-compact-feeds] :is(.vision-detection, .vision-inference, .vision-badge) {
+  opacity: 0;
+}
+.vision-dashboard[data-compact-feeds] .vision-badge {
+  font-size: .68rem;
+  padding: .3em .46em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-compact-feeds] [data-kind="forklift-detection"] { --scan-phase: .19; }
+  [data-compact-feeds] [data-kind="worker-detection"] { --scan-phase: .32; }
+  [data-compact-feeds] [data-kind="staff-detection"] { --scan-phase: .45; }
+  [data-compact-feeds] [data-kind="table-detection"] { --scan-phase: .58; }
+  [data-compact-feeds] [data-kind$="-detection"] {
+    --signal-delay: calc(var(--vision-scan-cycle) * var(--scan-phase) + var(--object-delay, 0s));
+  }
+  .vision-dashboard[data-compact-feeds].is-in-view :is(.vision-detection, .vision-inference, .vision-badge) {
+    animation: vision-inference-pass var(--vision-scan-cycle) var(--signal-delay) linear infinite both;
+  }
+  /* With AI insights, use the next sweep for the object labels. */
+  .vision-dashboard[data-alternate-scans].is-in-view :is(.vision-detection, .vision-inference, .vision-badge) {
+    --object-delay: var(--vision-scan-cycle);
+    animation-name: vision-alternate-pass;
+    animation-duration: calc(2 * var(--vision-scan-cycle));
+  }
+}
+@keyframes vision-alternate-pass {
+  0% { opacity: 0; }
+  .75%, 5.25% { opacity: 1; }
+  6.5%, 100% { opacity: 0; }
+}
+
+@media (min-width: 901px), (orientation: landscape) {
+  .vision-dashboard__demo { margin-top: max(3.75rem, 7svh); }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 720px), (max-height: 560px) and (pointer: coarse) {
+  .vision-dashboard__intro { padding: 0; text-align: center; }
+  .vision-dashboard__intro p:first-child { display: none; }
+  .vision-dashboard__intro h2 span {
+    padding-right: .07em;
+    background: linear-gradient(110deg, #7737e6, #3477e8);
+    background-clip: text;
+    color: transparent;
+  }
+  .vision-dashboard__intro p:last-child {
+    margin-inline: auto;
+    max-inline-size: 33ch;
+    color: #403758;
+    text-wrap: balance;
+  }
+}
 @media (max-width: 900px) and (orientation: portrait) {
   .vision-dashboard__layout {
-    grid-template: "brand" auto "intro" auto "sectors" auto "demo" auto "network" auto / minmax(0, 1fr);
+    grid-template: "brand" 2.75rem "intro" auto "sectors" auto "demo" auto "network" auto / minmax(0, 1fr);
     align-content: center;
     gap: clamp(.42rem, 1.35svh, .95rem);
     height: auto;
@@ -541,17 +614,19 @@
     padding: clamp(.85rem, 2.8svh, 2rem) 4%;
   }
   .vision-dashboard__brand { place-self: center start; padding-inline-start: 0; font-size: 1.48rem; }
-  .vision-dashboard .vision-tour {
-    grid-area: brand;
-    place-self: center end;
-    font-size: .8rem;
-    min-height: 38px;
-    padding: .55em .95em;
-    gap: .55em;
+  .vision-dashboard__intro h2 {
+    margin: 0;
+    color: #16112a;
+    font-size: min(13vw, 7.8svh);
+    line-height: 1.04;
+    letter-spacing: -.075em;
   }
-  .vision-dashboard__intro { padding: 0; }
-  .vision-dashboard__intro h2 { margin-block: .05em .10em; font-size: clamp(2.2rem, 9cqw, 3.6rem); }
-  .vision-dashboard__intro p:last-child { max-inline-size: 34ch; font-size: clamp(.88rem, 3.9cqw, 1.07rem); }
+  .vision-dashboard__intro p:last-child {
+    margin-block: min(1.6svh, .8rem) .45em;
+    font-size: clamp(1rem, min(4.6vw, 2.45svh), 1.4rem);
+    line-height: 1.35;
+    letter-spacing: -.029em;
+  }
   .vision-dashboard__sectors { margin: 0; gap: .3rem; }
   .vision-dashboard__sectors button {
     min-block-size: 2.75rem;
@@ -583,38 +658,36 @@
   .vision-dashboard__metrics dt { font-size: .66rem; }
   .vision-dashboard__metrics strong { font-size: 1.05rem; }
   .vision-dashboard__metrics dd span { font-size: .65rem; }
-  .vision-dashboard__insights { position: static; gap: .5rem; padding: .32rem .48rem; font-size: .68rem; }
+  .vision-dashboard__insights { position: static; gap: .45rem; padding: .15rem .48rem; font-size: .72rem; }
   .vision-dashboard__insights p { flex-wrap: wrap; }
   .vision-dashboard__insights p span { display: none; }
   .vision-dashboard__network { height: clamp(1.9rem, 5svh, 3rem); }
 }
 
-@media (max-height: 640px) and (orientation: portrait) {
-  .vision-dashboard__layout { gap: .35rem; padding-block: .4rem; }
-  .vision-dashboard__intro p:first-child, .vision-dashboard__network { display: none; }
+@media (max-height: 720px) and (orientation: portrait) {
+  .vision-dashboard__layout {
+    grid-template-rows: 2.75rem auto auto auto;
+    grid-template-areas: "brand" "intro" "sectors" "demo";
+    gap: .35rem;
+    padding-block: 1.35rem .4rem;
+  }
+  .vision-dashboard__network { display: none; }
+  .vision-dashboard__monitor { width: min(97%, 52svh); }
+  .vision-dashboard__intro p:last-child { margin-block: .44em .26em; line-height: 1.25; }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .vision-dashboard__layout { padding-block: .9rem .2rem; }
+  .vision-dashboard__monitor { width: min(97%, 46svh); }
+  .vision-dashboard__intro p:last-child { font-size: .93rem; }
+  .vision-dashboard__sectors button { min-block-size: 2.3rem; }
+  .vision-dashboard__demo { gap: .3rem; }
+  .vision-dashboard__metrics > div { min-height: 2.45rem; }
+  .vision-dashboard__insights { gap: .25rem; font-size: .69rem; }
+  .vision-dashboard__insights svg { display: none; }
 }
 @media (max-width: 350px) {
   .vision-dashboard__brand { font-size: 1.25rem; }
-  .vision-dashboard .vision-tour { min-height: 32px; font-size: .73rem; }
 }
-@media (max-width: 480px) and (prefers-reduced-motion: reduce) {
-  .vision-badge { font-size: .62rem; padding: .2em .35em; }
-  .vision-badge small { display: none; }
-  .vision-badge--inference { max-width: 45cqw; }
-}
-
-@media (min-aspect-ratio: 17/10), (orientation: landscape) and (max-height: 660px) {
-  .vision-dashboard .vision-tour {
-    grid-area: brand;
-    align-self: start;
-    justify-self: start;
-    margin: 0 0 0 105%;
-    width: max-content;
-    min-height: 36px;
-    padding: .65em 1em;
-  }
-}
-
 @media (max-height: 560px) and (orientation: landscape) {
   .vision-dashboard__layout { height: var(--product-frame); padding-block: 3svh 1svh; }
   .vision-dashboard__brand { font-size: 5.4svh; padding: 0; }

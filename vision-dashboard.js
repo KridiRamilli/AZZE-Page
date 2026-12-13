@@ -32,37 +32,85 @@ const sectors = {
     cameras: ['dining', 'tables', 'entrance', 'access'],
     firstPair: ['dining', 'tables'],
     metrics: [['Footfall', '134', '↑ +9%'], ['Queue', '3', '↑ +1'], ['Time to Serve', '3:45', '↓ −12%'], ['Table Cleaning', '2:10', '↓ −19%']],
-    insights: [['Assign a staff member to Table T12.', 'Three people are waiting at the entrance.'], ['Prepare Zone A for the next rush.', 'Average service time is falling.']],
+    insights: [
+      ['Send help to the entrance.', 'Three guests are waiting.'],
+      ['Prepare Zone A for the rush.', 'Service is getting faster.'],
+      ['Send a waiter to T12.', 'A guest needs help.'],
+      ['Clear the window table.', 'It’s been empty for 5 min.'],
+      ['Check the pickup counter.', 'Two orders are ready.'],
+      ['Seat the next party.', 'A table for four is free.'],
+      ['Review table turnover.', 'Cleaning time fell 19%.'],
+    ],
   },
   retail: {
     cameras: ['shop', 'entrance', 'access', 'forecourt'],
     firstPair: ['shop', 'entrance'],
     metrics: [['Footfall', '182', '↑ +8%'], ['Queue', '4', '↑ +2'], ['Entry Flow', '21/m', '↑ +11%'], ['Dwell Time', '5:18', '↑ +6%']],
-    insights: [['Open an additional service point.', 'Foot traffic is rising near the entrance.'], ['Check the display area.', 'Visitors are spending more time in Zone A.']],
+    insights: [
+      ['Open another register.', 'More shoppers are arriving.'],
+      ['Check the display in Zone A.', 'Shoppers are staying longer.'],
+      ['Open another checkout.', 'Four shoppers are waiting.'],
+      ['Check the fitting rooms.', 'Three shoppers are in line.'],
+      ['Restock the front display.', 'Two shelves are nearly bare.'],
+      ['Send help to returns.', 'The line doubled in 5 min.'],
+      ['Check the heatmap.', 'The front display is busiest.'],
+    ],
   },
   industries: {
     cameras: ['dining', 'warehouse', 'shop', 'loading'],
     firstPair: ['dining', 'warehouse'],
     metrics: [['Footfall', '238', '↑ +12%'], ['Queue', '5', '↑ +3'], ['Time to Serve', '4:21', '↓ −18%'], ['Table Cleaning', '2:14', '↓ −27%']],
-    insights: [['Assign one staff member to the queue.', 'Wait time is expected to rise 15% in 10 minutes.'], ['Check the warehouse lane.', 'A forklift is crossing the loading zone.']],
+    insights: [
+      ['Send help to the queue.', 'Wait times may rise 15%.'],
+      ['Check the loading zone.', 'A forklift is crossing.'],
+      ['Clear the table by the door.', 'It’s been empty for 5 min.'],
+      ['Check the window table.', 'A guest needs a waiter.'],
+      ['Check the loading bay.', 'A pallet blocks the lane.'],
+      ['Review staff performance.', 'The team scored 82%.'],
+      ['Check the store entrance.', 'Foot traffic is up 12%.'],
+    ],
   },
   warehouses: {
     cameras: ['warehouse', 'loading', 'forecourt', 'access'],
     firstPair: ['warehouse', 'loading'],
     metrics: [['Movements', '86', '↑ +7%'], ['Queue', '2', '↑ +1'], ['Loading Time', '5:32', '↓ −10%'], ['Active Zones', '4', '↑ +1']],
-    insights: [['Keep the loading zone clear.', 'A moving forklift was detected.'], ['Split the workload between two zones.', 'The loading queue has grown.']],
+    insights: [
+      ['Keep the loading area clear.', 'A forklift is moving.'],
+      ['Use both loading zones.', 'The queue is growing.'],
+      ['Check Bay 3.', 'A truck has waited 6 min.'],
+      ['Review the loading queue.', 'Two trucks need a bay.'],
+      ['Check the staging area.', 'Three pallets are ready.'],
+      ['Review loading times.', 'They fell 10% this shift.'],
+      ['Check the outbound lane.', 'A pallet sat idle for 12 min.'],
+    ],
   },
   parking: {
     cameras: ['forecourt', 'access', 'entrance', 'loading'],
     firstPair: ['forecourt', 'access'],
     metrics: [['Entries', '72', '↑ +6%'], ['Queue', '3', '↑ +1'], ['Entry Time', '0:41', '↓ −9%'], ['Exit Flow', '12/m', '↑ +5%']],
-    insights: [['Monitor the entrance lane.', 'Traffic is expected to increase in 10 minutes.'], ['Keep the exit lane clear.', 'Traffic in Zone 01 is normal.']],
+    insights: [
+      ['Watch the entrance.', 'More cars are due in 10 min.'],
+      ['Keep the exit lane clear.', 'Traffic in Zone 1 is normal.'],
+      ['Send drivers to Level 2.', 'Twelve spaces are free.'],
+      ['Check the drop-off area.', 'A car has stopped for 6 min.'],
+      ['Review entry times.', 'Entry now takes 41 seconds.'],
+      ['Check visitor parking.', 'Two spots just opened.'],
+      ['Monitor the exit queue.', '12 cars leave per minute.'],
+    ],
   },
   buildings: {
     cameras: ['access', 'entrance', 'forecourt', 'shop'],
     firstPair: ['access', 'entrance'],
     metrics: [['Footfall', '158', '↑ +8%'], ['Queue', '2', '↑ +1'], ['Access Time', '0:24', '↓ −11%'], ['Active Entries', '3', '↑ +1']],
-    insights: [['Monitor the main entrance.', 'People are moving through faster.'], ['Direct visitors to Entrance 02.', 'The main area is nearing capacity.']],
+    insights: [
+      ['Watch the main entrance.', 'Visitors are entering faster.'],
+      ['Use Entrance 2.', 'The main hall is nearly full.'],
+      ['Open another front desk.', 'Four visitors are waiting.'],
+      ['Check the elevator lobby.', 'Eight people are waiting.'],
+      ['Review access times.', 'Entry now takes 24 seconds.'],
+      ['Check the delivery desk.', 'A courier is waiting.'],
+      ['Use the east lobby.', 'The main lobby is nearly full.'],
+    ],
   },
 };
 
@@ -83,14 +131,17 @@ const metricsLayer = dashboard.querySelector('.vision-dashboard__metrics');
 const feedControls = [...dashboard.querySelectorAll('.vision-dashboard__live, .vision-dashboard__picker')];
 const insightCopy = dashboard.querySelector('.vision-dashboard__insight-copy');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const compactFeeds = matchMedia('(max-width: 900px) and (orientation: portrait), (max-width: 720px), (max-height: 560px) and (pointer: coarse)');
 
 let sector = sectors.industries;
 let insightIndex = 0;
 let tick = 0;
 let updateTimer;
+let insightTimer;
 let labelPlacements = [];
 
 function renderFeeds() {
+  dashboard.toggleAttribute('data-compact-feeds', compactFeeds.matches);
   const index = Number(camera.value);
   const pair = index === 0 ? sector.firstPair : [sector.cameras[index], sector.cameras[(index + 1) % sector.cameras.length]];
   const [left, right] = pair.map(name => views[name]);
@@ -103,9 +154,15 @@ function renderFeeds() {
     addLabel(detections[i], label, detail);
   });
   const inferences = renderInferences(pair);
+  dashboard.toggleAttribute('data-alternate-scans', compactFeeds.matches && inferences.length > 0);
   const description = inferences.length ? ` Demo inferences: ${inferences.join(', ')}.` : '';
   monitor.setAttribute('aria-label', `Illustrated demo feeds showing the ${left.name} and ${right.name}.${description}`);
   labelLayer.replaceChildren(...labelPlacements.map(({ badge }) => badge));
+  // Start reused frames and newly created labels on the same camera sweep.
+  const restart = compactFeeds.matches ? [...scanner, ...detections] : scanner;
+  for (const layer of restart) {
+    for (const animation of layer.getAnimations()) animation.currentTime = 0;
+  }
   positionLabels();
 }
 
@@ -153,7 +210,7 @@ function positionLabels() {
       conflicts.every(box => y + height + gap <= box.top || y >= box.bottom + gap)) ?? preferred;
 
     positions.push({ badge, top, left });
-    if (reducedMotion.matches || !badge.classList.contains('vision-badge--inference')) {
+    if (!compactFeeds.matches && (reducedMotion.matches || !badge.classList.contains('vision-badge--inference'))) {
       occupied.push({ top, bottom: top + height, left, right });
     }
   }
@@ -183,9 +240,14 @@ function renderInferences(pair) {
   cues.sort((a, b) => (b.x + b.width / 2) - (a.x + a.width / 2));
 
   let previous = 0;
-  const nodes = cues.map(cue => {
+  const nodes = cues.map((cue, index) => {
     const center = cue.x + cue.width / 2;
-    const phase = Math.max(.13 + .65 * (1 - center), previous + .13);
+    // The bright edge travels from 111.9% to -1.35% between 10% and 76%
+    // of the sweep. Center each mobile label's 13% window on that crossing.
+    const crossing = .10 + (1.119 - center) * .66 / 1.1325;
+    const latest = .76 - .13 * (cues.length - index);
+    const start = compactFeeds.matches ? Math.min(crossing - .065, latest) : .13 + .65 * (1 - center);
+    const phase = Math.max(start, previous + .13);
     previous = phase;
 
     const frame = document.createElement('div');
@@ -207,9 +269,6 @@ function renderInferences(pair) {
     return frame;
   });
   inferenceLayer.replaceChildren(...nodes);
-  for (const layer of scanner) {
-    for (const animation of layer.getAnimations()) animation.currentTime = 0;
-  }
   return cues.map(({ label, value }) => value ? `${label} ${value}` : label);
 }
 
@@ -223,9 +282,32 @@ function renderMetrics() {
   });
 }
 
-function renderInsight() {
-  const [headline, detail] = sector.insights[insightIndex];
-  insightCopy.replaceChildren(headline, document.createElement('br'), detail);
+function renderInsights() {
+  insightIndex = 0;
+  insightCopy.replaceChildren(...sector.insights.map(([headline, detail], index) => {
+    const slide = document.createElement('span');
+    slide.append(headline, document.createElement('br'), detail);
+    slide.classList.toggle('is-current', index === 0);
+    slide.setAttribute('aria-hidden', String(index !== 0));
+    return slide;
+  }));
+}
+
+function nextInsight() {
+  const slides = insightCopy.children;
+  insightCopy.querySelector('.is-previous')?.classList.remove('is-previous');
+  slides[insightIndex].className = 'is-previous';
+  slides[insightIndex].setAttribute('aria-hidden', 'true');
+  insightIndex = (insightIndex + 1) % slides.length;
+  slides[insightIndex].className = 'is-current';
+  slides[insightIndex].setAttribute('aria-hidden', 'false');
+}
+
+function scheduleInsights() {
+  clearInterval(insightTimer);
+  if (!reducedMotion.matches && !document.hidden && dashboard.classList.contains('is-in-view')) {
+    insightTimer = setInterval(nextInsight, 5000);
+  }
 }
 
 for (const button of buttons) {
@@ -233,25 +315,23 @@ for (const button of buttons) {
     for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
     sector = sectors[button.dataset.visionSector];
     camera.value = '0';
-    insightIndex = 0;
     tick = 0;
     renderFeeds();
     renderMetrics();
-    renderInsight();
+    renderInsights();
+    scheduleInsights();
   });
 }
 
 camera.addEventListener('change', renderFeeds);
-dashboard.querySelector('.vision-tour').addEventListener('click', () => {
-  const active = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
-  buttons[(active + 1) % buttons.length].click();
-});
+compactFeeds.addEventListener('change', renderFeeds);
 dashboard.querySelector('.vision-dashboard__insights button').addEventListener('click', () => {
-  insightIndex = (insightIndex + 1) % sector.insights.length;
-  renderInsight();
+  nextInsight();
+  scheduleInsights();
 });
 
 function updatePlayback() {
+  scheduleInsights();
   clearInterval(updateTimer);
   if (reducedMotion.matches || document.hidden || !dashboard.classList.contains('is-in-view')) return;
   updateTimer = setInterval(() => {
@@ -274,4 +354,5 @@ const labelObserver = new ResizeObserver(positionLabels);
 labelObserver.observe(monitor);
 labelObserver.observe(labelLayer);
 document.fonts.ready.then(positionLabels);
+renderInsights();
 renderFeeds();

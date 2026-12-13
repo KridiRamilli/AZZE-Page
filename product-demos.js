@@ -1,45 +1,47 @@
-// Coordinates follow the transparent WebP artwork in a 1000 × 1000 viewBox.
+// Steps: x, y on the 1000 × 1000 artwork, icon, feature, value, example.
 const stories = {
   'training-lab': {
     paths: [
-      'M173 321 C260 355 234 563 387 575',
-      'M173 443 C254 455 279 567 387 575',
-      'M173 570 L387 575',
-      'M173 705 C254 705 240 580 387 575',
-      'M173 820 C220 798 250 580 387 575',
-      'M670 545 C792 548 734 363 864 363',
-      'M670 550 L868 565',
-      'M670 555 C766 565 770 730 864 730',
+      'M170 310 C260 361 272 525 369 565',
+      'M175 435 C254 470 284 541 364 569',
+      'M179 563 C238 550 296 573 362 573',
+      'M179 701 C244 673 291 595 364 579',
+      'M177 822 C240 769 285 619 367 585',
+      'M660 566 C729 557 749 428 821 407',
+      'M660 581 C724 600 771 567 823 567',
+      'M677 610 C734 633 762 705 821 730',
     ],
     steps: [
-      [130, 570, 'Prepare', 'Pair product photos with the descriptions your team has approved.'],
-      [535, 565, 'Fine-tune', 'Train a vision-language model to describe each item in your brand’s voice.'],
-      [862, 370, 'Evaluate', 'Compare the captions with expert examples on photos the model hasn’t seen.'],
+      [132, 565, 'grid', 'Training data', 'Text + images', 'Pair product photos with the descriptions your team has approved.'],
+      [510, 562, 'spark', 'Adaptation', 'Fine-tuning', 'Train a vision-language model to describe each item in your brand’s voice.'],
+      [605, 342, 'focus', 'Evaluation', 'Unseen photos', 'Compare the captions with expert examples on photos the model hasn’t seen.'],
+      [884, 578, 'layers', 'Model types', 'LLM · VLM', 'Use an LLM for text or a VLM for images and text.'],
     ],
   },
   'azze-rag': {
     paths: [
-      'M112 277 Q260 500 405 462',
-      'M175 390 Q265 477 405 462',
-      'M254 477 L405 462',
-      'M590 464 Q651 453 748 487',
-      'M766 441 L871 402 M757 509 L863 470',
+      'M230 374 C285 453 304 534 388 550 H422',
+      'M277 605 Q332 554 388 550',
+      'M603 533 Q644 539 708 540',
     ],
     steps: [
-      [180, 384, 'Ask', '“Can I return an online order to a store?”'],
-      [510, 385, 'Retrieve', 'Find the relevant passages in the returns policy and store handbook.'],
-      [836, 512, 'Answer', '“Yes. Bring your receipt within 30 days.” Source: Returns policy, section 3.'],
+      [226, 569, 'layers', 'Sources', 'Documents', 'Use your returns policy and store handbook as the sources for answers.'],
+      [512, 445, 'search', 'Retrieval', 'RAG', 'AKTI finds the policy for “Can I return an online order in store?”'],
+      [815, 516, 'spark', 'AI answers', 'Policy Q&A', '“Yes. Bring your receipt within 30 days.”'],
+      [871, 628, 'quote', 'Verification', 'Citations', 'Check the answer against the original text in section 3 of the returns policy.'],
     ],
   },
   'liferoute-ai': {
     paths: [
-      'M248 265 Q276 280 255 339',
-      'M208 830 Q290 779 456 703 T680 612 Q745 600 702 564 T751 538',
+      'M410 228 Q454 179 488 164',
+      'M569 155 Q666 137 768 182',
+      'M364 646 C455 605 578 587 648 553 C701 526 628 494 747 485',
     ],
     steps: [
-      [206, 246, 'Receive', 'A dispatcher confirms the caller’s location and records the incident.'],
-      [393, 736, 'Coordinate', 'The crew receives the pickup point and follows the highlighted route.'],
-      [752, 531, 'Arrive', 'The hospital sees the updated arrival time and can prepare for the handoff.'],
+      [293, 300, 'focus', 'Call intake', 'Location', 'A dispatcher confirms the caller’s location and records the incident.'],
+      [529, 164, 'people', 'Dispatch', 'Crew handoff', 'The crew receives the pickup point from the dispatcher.'],
+      [618, 560, 'route', 'Navigation', 'Route map', 'The highlighted route connects the pickup point to the hospital.'],
+      [747, 485, 'clock', 'Hospital', 'ETA updates', 'The hospital sees the updated arrival time and can prepare for the handoff.'],
     ],
   },
   'azze-clip': {
@@ -51,24 +53,37 @@ const stories = {
       'M594 475 Q665 565 720 686',
     ],
     steps: [
-      [337, 456, 'Find', 'Scan a travel video for moments where the scene or story changes.'],
-      [580, 854, 'Cut', 'Set the cuts between the presenter, the city panorama and the castle.'],
-      [835, 466, 'Preview', 'Review three separate clips and choose the one you want to share.'],
+      [337, 456, 'play', 'Video input', 'Long form', 'Start with the full video of a city walk and a castle tour.'],
+      [450, 647, 'spark', 'AI detection', 'Highlights', 'Find moments where the scene or story changes.'],
+      [580, 854, 'cut', 'Editing', 'Scene cuts', 'Set the cuts between the presenter, the city panorama and the castle.'],
+      [835, 466, 'layers', 'Output', 'Short clips', 'Review three separate clips and choose the one you want to share.'],
     ],
   },
   'azze-smart-board': {
     paths: [
-      'M445 537 L568 537',
-      'M450 247 L450 425 L564 425 Z',
-      'M585 500 C618 388 626 215 650 395 S698 235 722 375',
-      'M590 600 Q647 598 700 532',
+      'M354 255 L490 266',
+      'M359 333 L363 485 L463 475 Z',
+      'M414 690 C425 648 430 627 442 627 C466 627 469 714 492 714 S516 584 539 584 S566 670 584 670',
+      'M606 641 C641 644 666 589 700 578',
     ],
     steps: [
-      [702, 532, 'Write', 'Write a² + b² = c² on the board with a digital pen.'],
-      [497, 370, 'Visualize', 'Connect each term to its corresponding side of a right triangle.'],
-      [503, 522, 'Solve', 'Try legs of 3 and 4 units. Their squares add up to 25, so the hypotenuse is 5.'],
+      [700, 578, 'pen', 'Input', 'Digital pen', 'Write a² + b² = c² on the board with a digital pen.'],
+      [395, 430, 'triangle', 'Visuals', 'Geometry', 'Connect each term to its corresponding side of a right triangle.'],
+      [410, 504, 'focus', 'Recognition', 'Handwriting', 'Write 3 and 4 beside the two legs. The AI reads the handwritten values.'],
+      [524, 491, 'spark', 'Guidance', 'Step by step', 'The squares of 3 and 4 add up to 25, so the hypotenuse is 5.'],
     ],
   },
+};
+
+const icons = {
+  layers: 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
+  quote: 'M4 7h6v6l-4 5M4 7v6h6M14 7h6v6l-4 5M14 7v6h6',
+  play: 'M6 4v16l14-8z',
+  cut: 'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 8l12 12M8 16 20 4',
+  pen: 'M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4',
+  triangle: 'M3 3v17h18zM3 15h5v5',
+  route: 'M7 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h13m-3-3 3 3-3 3',
 };
 
 export function createProductDemo(panel) {
@@ -95,51 +110,53 @@ export function createProductDemo(panel) {
   spot.hidden = true;
   visual.append(trace, spot);
 
-  const explore = panel.querySelector('.product-explore');
-  const controls = panel.querySelector('.product-demo');
   const copy = panel.querySelector('.product-copy p');
   copy.setAttribute('aria-live', 'polite');
   const description = copy.textContent;
-  controls.innerHTML = `
-    <button type="button" aria-label="Previous step">←</button>
-    <output></output>
-    <button type="button" aria-label="Next step">→</button>
-    <button type="button" class="demo-close" aria-label="Close example">×</button>`;
-  const [previous, next, close] = controls.querySelectorAll('button');
-  const count = controls.querySelector('output');
-  let current = 0;
+  const stage = document.createElement('div');
+  stage.className = 'product-stage';
+  const features = document.createElement('div');
+  features.className = 'product-features';
+  features.setAttribute('role', 'group');
+  features.setAttribute('aria-label', 'Product features');
+  visual.replaceWith(stage);
+  stage.append(visual, features);
+  const cards = steps.map(([, , icon, label, value], index) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.setAttribute('aria-pressed', 'false');
+    card.innerHTML = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        ${icons[icon] ? `<path d="${icons[icon]}"/>` : `<use href="#vd-${icon}"/>`}
+      </svg>
+      <span>${label}</span><strong>${value}</strong>`;
+    card.addEventListener('click', () => showStep(index === current ? -1 : index));
+    features.append(card);
+    return card;
+  });
+  let current = -1;
 
   function showStep(index) {
-    current = (index + steps.length) % steps.length;
-    visual.dataset.step = current;
-    const [x, y, title, detail] = steps[current];
+    current = index;
+    cards.forEach((card, i) => card.setAttribute('aria-pressed', String(i === current)));
+    if (index < 0) delete visual.dataset.step;
+    else visual.dataset.step = index;
+    spot.hidden = index < 0;
+    if (spot.hidden) {
+      copy.textContent = description;
+      return;
+    }
+
+    const [x, y, , title, , detail] = steps[index];
     spot.style.left = x / 10 + '%';
     spot.style.top = y / 10 + '%';
     const label = document.createElement('strong');
     label.textContent = title + '. ';
     copy.replaceChildren(label, detail);
-    count.textContent = (current + 1) + ' / ' + steps.length;
   }
 
-  function toggle(open) {
-    explore.hidden = open;
-    controls.hidden = !open;
-    spot.hidden = !open;
-    explore.setAttribute('aria-expanded', String(open));
-    if (open) showStep(0);
-    else {
-      delete visual.dataset.step;
-      copy.textContent = description;
-    }
-    (open ? next : explore).focus({ preventScroll: true });
-  }
-
-  explore.addEventListener('click', () => toggle(true));
-  next.addEventListener('click', () => showStep(current + 1));
-  previous.addEventListener('click', () => showStep(current - 1));
-  close.addEventListener('click', () => toggle(false));
-  controls.addEventListener('keydown', event => {
-    if (event.key === 'Escape') toggle(false);
+  features.addEventListener('keydown', event => {
+    if (event.key === 'Escape') showStep(-1);
   });
   return visual;
 }

@@ -1,15 +1,16 @@
-import { createProductSignal, ramp } from './product-signal.js';
+import { depthFrame, ramp, setDepth } from './product-signal.js';
 import { createProductDemo } from './product-demos.js';
+import { contactFrame, createContactSignal } from './contact-signal.js';
 
-export function createProductShowcase(panels) {
+export function createProductShowcase(panels, brand, viewport) {
   const faces = panels.map(panel => panel.querySelector('.product-panel__face'));
-  const visuals = panels.map(panel => panel.matches('.product-story') ? createProductDemo(panel) : null);
-  const captions = faces.map(face => face.querySelectorAll(
-    '.product-header, .product-copy, .product-action, .vision-dashboard__intro, .vision-dashboard__sectors, .vision-tour, .contact-bar, .contact-form, .contact-copy > :not(svg)'
-  ));
   const showcase = panels[0].parentElement;
+  const contactPanel = showcase.querySelector('.contact');
+  const boardPanel = showcase.querySelector('#azze-smart-board');
+  const signal = createContactSignal(showcase, boardPanel, contactPanel);
+  const visuals = panels.map(panel => panel.matches('.product-story') ? createProductDemo(panel) : null);
   const tide = showcase.querySelector('.product-tide');
-  const signal = createProductSignal(showcase, panels);
+  const backdrop = showcase.querySelector('.product-showcase__backdrop');
   const moving = new Set();
   // Decode each illustration one screen before its first animated frame.
   const preload = new IntersectionObserver(entries => {
@@ -29,20 +30,25 @@ export function createProductShowcase(panels) {
   let lastPortal;
 
   function resetFace(face) {
-    const index = faces.indexOf(face);
     face.removeAttribute('data-product-motion');
-    face.style.removeProperty('transform');
-    face.style.removeProperty('opacity');
-    visuals[index]?.style.removeProperty('transform');
-    for (const item of captions[index]) item.style.removeProperty('opacity');
+    face.style.removeProperty('translate');
+    face.style.removeProperty('--caption-focus');
+    face.style.removeProperty('--board-scale');
+    setDepth(face);
     moving.delete(face);
   }
 
   function measure() {
     moving.forEach(resetFace);
     const y = scrollY;
+    const settled = positions.findIndex(top => Math.abs(top - y) <= 2);
     positions = panels.map(panel => Math.round(panel.getBoundingClientRect().top + y));
+    brand.measure(viewport, contactPanel);
     signal.measure();
+    // Resizing at a chapter stop must not leave a partial transition.
+    if (settled >= 0 && Math.abs(positions[settled] - y) > 2) {
+      scrollTo({ top: positions[settled], behavior: 'instant' });
+    }
     lastY = undefined;
   }
 
@@ -55,7 +61,13 @@ export function createProductShowcase(panels) {
 
   function render(y, portal, animate) {
     if (y === lastY && portal === lastPortal && animate === lastAnimate) return;
-    if (lastPortal !== portal) tide.style.opacity = ramp(portal, .27, .68);
+    // The settled Everything AI scene and Contact both show the original backdrop.
+    const reveal = ramp(portal, .27, .68);
+    // Vision has its own network graphic. Fade in the tide with Models.
+    const fromVision = (y - positions[0]) / (positions[1] - positions[0]);
+    tide.style.opacity = ramp(fromVision, .42, .85);
+    const contact = ramp(y, positions.at(-2), positions.at(-1));
+    backdrop.style.setProperty('--product-wash', reveal * (1 - contact));
     lastY = y;
     lastPortal = portal;
     lastAnimate = animate;
@@ -67,40 +79,42 @@ export function createProductShowcase(panels) {
 
     const outgoing = faces[index];
     const incoming = entering ? faces[0] : index >= 0 ? faces[index + 1] : null;
+    const flight = panels[index] === boardPanel && panels[index + 1] === contactPanel;
+    if (!flight) signal.hide();
     for (const face of moving) {
       if (face !== outgoing && face !== incoming) resetFace(face);
     }
     if (!incoming) {
-      signal.hide();
+      brand.hide();
       play(animate ? positions.findIndex(top => Math.abs(y - top) < 2) : -1);
       return;
     }
 
     play(-1);
     const scrollTop = scrollY;
-    function place(i, mode, opacity, lift, captionOpacity) {
+    const progress = entering ? portal : (y - positions[index]) / (positions[index + 1] - positions[index]);
+    brand.show(progress, flight);
+
+    function place(i, mode, frame) {
       const face = faces[i];
       moving.add(face);
       if (face.dataset.productMotion !== mode) face.dataset.productMotion = mode;
-      face.style.transform = `translate3d(0, ${scrollTop - positions[i] + lift}px, 0)`;
-      face.style.opacity = opacity;
-      if (visuals[i]) visuals[i].style.transform = `scale(${.91 + opacity * .09})`;
-      for (const item of captions[i]) item.style.opacity = captionOpacity;
+      face.style.translate = `0 ${scrollTop - positions[i] + (frame.lift ?? 0)}px`;
+      face.style.setProperty('--caption-focus', frame.caption);
+      if (!flight) face.style.removeProperty('--board-scale');
+      setDepth(face, frame);
     }
 
-    if (entering) {
-      const reveal = ramp(portal, .30, .90);
-      place(0, 'portal', reveal, 18 * (1 - reveal), ramp(portal, .42, .72));
-      signal.render(-1, portal);
+    if (flight) {
+      const { board, contact } = contactFrame(progress);
+      place(index, 'leave', board);
+      place(index + 1, 'enter', contact);
+      outgoing.style.setProperty('--board-scale', .91 + board.opacity * .09);
+      signal.render(progress);
       return;
     }
-
-    const progress = (y - positions[index]) / (positions[index + 1] - positions[index]);
-    const fadeOut = ramp(progress, .15, .58);
-    const fadeIn = ramp(progress, .42, .85);
-    place(index, 'leave', 1 - fadeOut, -12 * fadeOut, 1 - ramp(progress, .13, .45));
-    place(index + 1, 'enter', fadeIn, 12 * (1 - fadeIn), ramp(progress, .49, .78));
-    signal.render(index, progress);
+    if (!entering) place(index, 'leave', depthFrame(progress));
+    place(index + 1, 'enter', depthFrame(1 - progress));
   }
 
   return { measure, render, get positions() { return positions; } };

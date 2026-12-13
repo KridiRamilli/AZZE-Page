@@ -48,12 +48,29 @@
 @media (max-width: 390px), (max-width: 760px) and (orientation: landscape) {
   .product-header .vision-dashboard__brand svg { display: none; }
 }
-@media (max-height: 620px) and (orientation: portrait) {
-  .vision-dashboard .vision-dashboard__layout { padding-block: 1.35rem .2rem; }
+
+.contact-signal {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
 }
-@media (max-width: 650px) and (orientation: landscape) {
-  .vision-dashboard .vision-tour { margin-inline-start: max(105%, 9.9rem); }
+.signal-thread {
+  fill: none;
+  stroke: url(#signal-color);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
+.signal-thread path + path { stroke-width: 1; }
+.signal-tip { fill: white; }
+.signal-tip circle:first-child { fill: url(#signal-glow); }
+.signal-tip circle:nth-child(2) { fill: #70faff; }
+
+.tide-flash { fill: none; stroke: url(#tide-glint); stroke-width: 2; opacity: 0; }
+.contact [data-product-motion] :is(.contact-bar, .contact-form, .contact-copy > :not(svg)) { opacity: var(--caption-focus); }
 
 .contact { color: #18122e; }
 .contact-layout {
@@ -70,7 +87,7 @@
   grid-area: bar;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: clamp(12px, 2vw, 32px);
   font-size: clamp(1.65rem, 3.1vw, 3rem);
 }
 .contact-bar .product-explore { gap: .65em; font-size: clamp(.88rem, 1.1vw, 1.05rem); }
@@ -240,6 +257,7 @@
   .contact-field label { font-size: .82rem; }
 }
 @media (max-width: 365px) {
+  .product-header .product-brand { font-size: 5.4vw; }
   .contact-actions .contact-send { padding-inline: .88em; font-size: .8rem; }
   .contact-actions .contact-copy-button { font-size: .75rem; }
   .contact-copy p { font-size: .91rem; }
@@ -266,7 +284,7 @@
   .contact-copy h2 { font-size: min(7vw, 13svh); }
   .contact-copy p { margin: 0; }
   .contact-copy a { font-size: .92rem; }
-  .contact-form { grid-template-columns: 1fr 1fr; padding: 3svh 2.8vw; gap: 2svh 1rem; }
+  .contact-form { grid-template-columns: 1fr 1fr; margin-top: 3.5rem; padding: 2svh 2.8vw; gap: 1.5svh 1rem; }
   .contact-form > :nth-child(n+3) { grid-column: 1 / -1; }
   .contact-field :is(input, select) { min-height: 36px; padding-block: .24em; }
   .contact-field textarea { height: 14svh; }
