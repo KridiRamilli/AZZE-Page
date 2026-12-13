@@ -192,10 +192,22 @@
                 <div class="vision-detection" data-kind="forklift-detection"><i class="vision-label-anchor"></i></div>
               </div>
               <div class="vision-dashboard__inferences" aria-hidden="true"></div>
+              <div class="vision-inspector" aria-hidden="true">
+                <div class="vision-glass">
+                  <div class="vision-glass__field">
+                    <svg><image width="1774" height="887"/></svg>
+                  </div>
+                  <span></span>
+                </div>
+              </div>
             </div>
             <div class="vision-dashboard__labels" aria-hidden="true"></div>
             <div class="vision-dashboard__controls">
               <span class="vision-dashboard__live">LIVE <small>DEMO</small></span>
+              <button class="vision-lens-toggle" type="button" aria-pressed="false" aria-describedby="lens-help">
+                <svg aria-hidden="true"><use href="#vd-focus"/></svg>AI Lens
+              </button>
+              <span class="visually-hidden" id="lens-help">Move or drag across the image to inspect simulated detections. Use left and right arrows to explore zones. Escape closes the lens.</span>
               <label class="vision-dashboard__picker">
                 <svg aria-hidden="true"><use href="#vd-grid"/></svg>
                 <span class="visually-hidden">Demo camera</span>
@@ -216,6 +228,7 @@
             <div class="vision-dashboard__insights">
               <p><svg aria-hidden="true"><use href="#vd-spark"/></svg><strong>Insights</strong> <span>(Real-time)</span></p>
               <span class="vision-dashboard__insight-copy">Send help to the queue.<br>Wait times may rise 15%.</span>
+              <span class="vision-lens-result" role="status" aria-atomic="true"></span>
               <button type="button" aria-label="Next demo insight">→</button>
             </div>
           </div>

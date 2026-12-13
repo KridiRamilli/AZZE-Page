@@ -1,5 +1,6 @@
 import interiorPhotos from './assets/products/azze-vision-feeds-interiors.webp?url';
 import accessPhotos from './assets/products/azze-vision-feeds-access.webp?url';
+import { createVisionLens } from './vision-lens.js';
 
 const views = {
   dining: { source: interiorPhotos, crop: '0 0 887 887', name: 'restaurant dining room', detections: [['Staff', 'Serving table'], ['Table T12', 'Occupied · 28 min']] },
@@ -140,11 +141,20 @@ let updateTimer;
 let insightTimer;
 let labelPlacements = [];
 
+const lensResult = dashboard.querySelector('.vision-lens-result');
+const insightButton = dashboard.querySelector('.vision-dashboard__insights button');
+const lens = createVisionLens(dashboard, result => {
+  insightButton.setAttribute('aria-label', result ? 'Inspect next zone' : 'Next demo insight');
+  lensResult.textContent = result ? result.name + ' · ' + result.message : '';
+  renderMetrics(result?.stats);
+});
+
 function renderFeeds() {
   dashboard.toggleAttribute('data-compact-feeds', compactFeeds.matches);
   const index = Number(camera.value);
   const pair = index === 0 ? sector.firstPair : [sector.cameras[index], sector.cameras[(index + 1) % sector.cameras.length]];
   const [left, right] = pair.map(name => views[name]);
+  lens.setFeeds(pair, views);
   for (const [i, view] of [left, right].entries()) {
     feeds[i].setAttribute('viewBox', view.crop);
     feeds[i].querySelector('image').setAttribute('href', view.source);
@@ -272,13 +282,13 @@ function renderInferences(pair) {
   return cues.map(({ label, value }) => value ? `${label} ${value}` : label);
 }
 
-function renderMetrics() {
+function renderMetrics(stats = sector.metrics) {
   const change = [0, 1, 2, 1, 0][tick];
-  sector.metrics.forEach(([label, value, delta], i) => {
+  stats.forEach(([label, value, delta], i) => {
     const card = metrics[i];
     card.querySelector('dt').textContent = label;
-    card.querySelector('strong').textContent = i < 2 ? Number(value) + Math.min(i === 0 ? 2 : 1, change) : value;
-    card.querySelector('dd span').textContent = delta;
+    card.querySelector('strong').textContent = delta && i < 2 ? Number(value) + Math.min(i === 0 ? 2 : 1, change) : value;
+    card.querySelector('dd span').textContent = delta ?? '';
   });
 }
 
@@ -294,6 +304,7 @@ function renderInsights() {
 }
 
 function nextInsight() {
+  if (lens.active) return;
   const slides = insightCopy.children;
   insightCopy.querySelector('.is-previous')?.classList.remove('is-previous');
   slides[insightIndex].className = 'is-previous';
@@ -325,16 +336,19 @@ for (const button of buttons) {
 
 camera.addEventListener('change', renderFeeds);
 compactFeeds.addEventListener('change', renderFeeds);
-dashboard.querySelector('.vision-dashboard__insights button').addEventListener('click', () => {
+insightButton.addEventListener('click', () => {
+  if (lens.active) return lens.next();
   nextInsight();
   scheduleInsights();
 });
 
 function updatePlayback() {
+  if (document.hidden || !dashboard.classList.contains('is-in-view')) lens.close();
   scheduleInsights();
   clearInterval(updateTimer);
   if (reducedMotion.matches || document.hidden || !dashboard.classList.contains('is-in-view')) return;
   updateTimer = setInterval(() => {
+    if (lens.active) return;
     tick = (tick + 1) % 5;
     renderMetrics();
   }, 4200);
