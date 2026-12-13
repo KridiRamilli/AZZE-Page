@@ -1,3 +1,8 @@
+import { createModelDemo } from './model-demo.js';
+import './model-demo.css';
+import { createAktiDemo } from './akti-demo.js';
+import './akti-demo.css';
+
 // Steps: x, y on the 1000 × 1000 artwork, icon, feature, value, example.
 const stories = {
   'training-lab': {
@@ -27,8 +32,8 @@ const stories = {
     steps: [
       [226, 569, 'layers', 'Sources', 'Documents', 'Use your returns policy and store handbook as the sources for answers.'],
       [512, 445, 'search', 'Retrieval', 'RAG', 'AKTI finds the policy for “Can I return an online order in store?”'],
-      [815, 516, 'spark', 'AI answers', 'Policy Q&A', '“Yes. Bring your receipt within 30 days.”'],
-      [871, 628, 'quote', 'Verification', 'Citations', 'Check the answer against the original text in section 3 of the returns policy.'],
+      [815, 516, 'spark', 'AI answers', 'Policy Q&A', '“Yes, with your receipt.”'],
+      [871, 628, 'quote', 'Verification', 'Citations', 'Check the answer against the original text in section 2 of the returns policy.'],
     ],
   },
   'liferoute-ai': {
@@ -135,8 +140,12 @@ export function createProductDemo(panel) {
     return card;
   });
   let current = -1;
+  const clearFeature = () => { if (current >= 0) showStep(-1); };
+  const interactive = panel.id === 'training-lab' ? createModelDemo(visual, copy, paths, clearFeature)
+    : panel.id === 'azze-rag' ? createAktiDemo(visual, copy, clearFeature) : null;
 
   function showStep(index) {
+    interactive?.reset();
     current = index;
     cards.forEach((card, i) => card.setAttribute('aria-pressed', String(i === current)));
     if (index < 0) delete visual.dataset.step;

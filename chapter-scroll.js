@@ -2,7 +2,7 @@ const WHEEL_GAP_MS = 200;
 const WHEEL_DISTANCE = 10;
 const SWIPE_DISTANCE = 28;
 const CHAPTER_TIME_MS = 920;
-const POSITION_TOLERANCE = 2;
+export const POSITION_TOLERANCE = 2;
 
 function hasLocalScroll(target, direction, keyboard = false) {
   if (!(target instanceof Element)) return false;

@@ -1,0 +1,80 @@
+#training-lab .product-copy { position: relative; }
+.model-hint {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  color: #6641bc;
+  font-size: clamp(.8rem, 1.13vw, 1.1rem);
+  font-weight: 600;
+  margin-top: .85em;
+}
+.model-hint::before {
+  content: '';
+  width: .54em;
+  height: .54em;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #bb5aff, #4e6afa);
+  box-shadow: 0 0 0 .25em #8343fb18;
+}
+.model-simulation, .model-inputs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.model-simulation { display: none; pointer-events: none; }
+[data-training] .model-simulation { display: block; }
+[data-training] .product-trace, #training-lab [data-training]::after { display: none; }
+.model-links, .loss-point { filter: drop-shadow(0 0 6px #9f41ff); }
+.model-neurons { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 26px #34fcff); }
+.model-output { filter: drop-shadow(0 0 9px #5c40ff) drop-shadow(0 0 22px #39eaff); }
+.model-inputs button {
+  position: absolute;
+  left: 12.7%;
+  translate: -50% -50%;
+  width: 10.4%;
+  height: 13.3%;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 26%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.model-inputs button::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -12%;
+  top: -4%;
+  width: clamp(13px, 3.7cqw, 24px);
+  aspect-ratio: 1;
+  border: 1px solid white;
+  border-radius: 50%;
+  color: #6334c8;
+  background: #faf7ff;
+  font: 600 clamp(11px, 2.65cqw, 18px)/1 sans-serif;
+  box-shadow: 0 2px 6px #4423b04d;
+}
+.model-inputs button:focus-visible { outline: 2px solid #5124bb; outline-offset: 1px; }
+.model-inputs button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #7856ff, inset 0 0 14px #7b5fff42, 0 0 15px #8766ff88;
+}
+.model-inputs button[aria-pressed="true"]::before {
+  content: '✓';
+  color: white;
+  background: linear-gradient(125deg,#ad4def,#3866ea);
+}
+@media (hover: hover) {
+  .model-inputs button:hover { box-shadow: inset 0 0 0 2px #9970ff, 0 0 18px #985aff77; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .model-inputs button { transition: box-shadow .16s ease; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .model-hint { justify-content: center; margin: .45em auto; }
+}

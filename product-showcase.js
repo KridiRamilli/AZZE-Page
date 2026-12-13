@@ -1,5 +1,6 @@
 import { depthFrame, ramp, setDepth } from './product-signal.js';
 import { createProductDemo } from './product-demos.js';
+import { POSITION_TOLERANCE } from './chapter-scroll.js';
 import { contactFrame, createContactSignal } from './contact-signal.js';
 
 export function createProductShowcase(panels, brand, viewport) {
@@ -41,12 +42,12 @@ export function createProductShowcase(panels, brand, viewport) {
   function measure() {
     moving.forEach(resetFace);
     const y = scrollY;
-    const settled = positions.findIndex(top => Math.abs(top - y) <= 2);
+    const settled = positions.findIndex(top => Math.abs(top - y) <= POSITION_TOLERANCE);
     positions = panels.map(panel => Math.round(panel.getBoundingClientRect().top + y));
     brand.measure(viewport, contactPanel);
     signal.measure();
     // Resizing at a chapter stop must not leave a partial transition.
-    if (settled >= 0 && Math.abs(positions[settled] - y) > 2) {
+    if (settled >= 0 && Math.abs(positions[settled] - y) > POSITION_TOLERANCE) {
       scrollTo({ top: positions[settled], behavior: 'instant' });
     }
     lastY = undefined;
@@ -74,7 +75,7 @@ export function createProductShowcase(panels, brand, viewport) {
 
     const entering = animate && portal > 0 && portal < 1;
     const index = animate && !entering
-      ? positions.findIndex((top, i) => y > top + 1 && y < positions[i + 1] - 1)
+      ? positions.findIndex((top, i) => y > top + POSITION_TOLERANCE && y < positions[i + 1] - POSITION_TOLERANCE)
       : -1;
 
     const outgoing = faces[index];
@@ -86,7 +87,7 @@ export function createProductShowcase(panels, brand, viewport) {
     }
     if (!incoming) {
       brand.hide();
-      play(animate ? positions.findIndex(top => Math.abs(y - top) < 2) : -1);
+      play(animate ? positions.findIndex(top => Math.abs(y - top) <= POSITION_TOLERANCE) : -1);
       return;
     }
 
