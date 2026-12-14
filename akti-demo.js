@@ -48,17 +48,13 @@ export function replyFrame(text, elapsed) {
 
 export function createAktiDemo(visual, copy, clearFeature) {
   const panel = visual.closest('#azze-rag');
-  const menu = document.createElement('div');
-  menu.className = 'akti-menu';
-  menu.innerHTML = `
-    <small>Choose a file to try the demo</small>
-    <div class="akti-questions" hidden>
-      <div class="akti-heading"><strong></strong><button type="button" aria-label="Close demo">×</button></div>
-      <div role="group" aria-label="Suggested questions"></div>
-    </div>`;
-  copy.after(menu);
-  const hint = menu.querySelector('small');
-  const questions = menu.querySelector('.akti-questions');
+  const questions = document.createElement('div');
+  questions.className = 'akti-questions';
+  questions.hidden = true;
+  questions.innerHTML = `
+    <div class="akti-heading"><strong></strong><button type="button" aria-label="Close demo">×</button></div>
+    <div role="group" aria-label="Suggested questions"></div>`;
+  copy.after(questions);
   const choices = questions.querySelector('[role="group"]');
   const demo = document.createElement('div');
   demo.className = 'akti-demo';
@@ -101,7 +97,7 @@ export function createAktiDemo(visual, copy, clearFeature) {
       active = source;
       file.setAttribute('aria-pressed', 'true');
       panel.dataset.akti = 'choose';
-      copy.hidden = hint.hidden = true;
+      copy.hidden = true;
       questions.hidden = false;
       questions.querySelector('strong').textContent = 'Demo · ' + source.file;
       demo.querySelector('.akti-retrieve').setAttribute('d', source.route);
@@ -125,7 +121,7 @@ export function createAktiDemo(visual, copy, clearFeature) {
     delete panel.dataset.akti;
     files.forEach(file => file.setAttribute('aria-pressed', 'false'));
     questions.hidden = reply.hidden = true;
-    copy.hidden = hint.hidden = false;
+    copy.hidden = false;
     status.textContent = '';
     active = question = null;
   }

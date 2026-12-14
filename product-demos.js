@@ -2,6 +2,12 @@ import { createModelDemo } from './model-demo.js';
 import './model-demo.css';
 import { createAktiDemo } from './akti-demo.js';
 import './akti-demo.css';
+import { createLifeRouteDemo } from './liferoute-demo.js';
+import './liferoute-demo.css';
+import { createClipDemo } from './clip-demo.js';
+import './clip-demo.css';
+import { createBoardDemo } from './board-demo.js';
+import './board-demo.css';
 
 // Steps: x, y on the 1000 × 1000 artwork, icon, feature, value, example.
 const stories = {
@@ -43,10 +49,10 @@ const stories = {
       'M364 646 C455 605 578 587 648 553 C701 526 628 494 747 485',
     ],
     steps: [
-      [293, 300, 'focus', 'Call intake', 'Location', 'A dispatcher confirms the caller’s location and records the incident.'],
-      [529, 164, 'people', 'Dispatch', 'Crew handoff', 'The crew receives the pickup point from the dispatcher.'],
-      [618, 560, 'route', 'Navigation', 'Route map', 'The highlighted route connects the pickup point to the hospital.'],
-      [747, 485, 'clock', 'Hospital', 'ETA updates', 'The hospital sees the updated arrival time and can prepare for the handoff.'],
+      [293, 300, 'focus', 'Call intake', 'AI extraction', 'AI picks out the location and incident as the caller speaks.'],
+      [529, 164, 'people', 'Operator', 'AI prompts', 'AI suggests what to ask next based on the caller’s description of the emergency.'],
+      [618, 560, 'route', 'AI routing', 'Green wave', 'LifeRoute selects the fastest route and coordinates green lights ahead of the vehicle.'],
+      [747, 485, 'clock', 'Arrival', 'ETA updates', 'The dispatcher can follow the crew and see how soon it will arrive.'],
     ],
   },
   'azze-clip': {
@@ -141,8 +147,14 @@ export function createProductDemo(panel) {
   });
   let current = -1;
   const clearFeature = () => { if (current >= 0) showStep(-1); };
-  const interactive = panel.id === 'training-lab' ? createModelDemo(visual, copy, paths, clearFeature)
-    : panel.id === 'azze-rag' ? createAktiDemo(visual, copy, clearFeature) : null;
+  const demos = {
+    'training-lab': () => createModelDemo(visual, copy, paths, clearFeature),
+    'azze-rag': () => createAktiDemo(visual, copy, clearFeature),
+    'liferoute-ai': () => createLifeRouteDemo(visual, copy, clearFeature),
+    'azze-clip': () => createClipDemo(visual, copy, clearFeature),
+    'azze-smart-board': () => createBoardDemo(visual, copy, clearFeature),
+  };
+  const interactive = demos[panel.id]?.();
 
   function showStep(index) {
     interactive?.reset();

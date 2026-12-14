@@ -5,7 +5,7 @@
   height: 100%;
 }
 .akti-demo > svg { pointer-events: none; }
-.akti-demo button, .akti-menu button {
+.akti-demo button, .akti-questions button {
   border: 0;
   padding: 0;
   color: inherit;
@@ -14,26 +14,9 @@
   font: inherit;
   touch-action: manipulation;
 }
-.akti-demo button:focus-visible, .akti-menu button:focus-visible {
+.akti-demo button:focus-visible, .akti-questions button:focus-visible {
   outline: 2px solid #5930ca;
   outline-offset: 2px;
-}
-.akti-menu small:not([hidden]) {
-  display: flex;
-  gap: .5em;
-  align-items: center;
-  color: #6641bc;
-  font-size: clamp(.8rem, 1.13vw, 1.1rem);
-  font-weight: 600;
-  margin-top: .85em;
-}
-.akti-menu small::before {
-  content: '';
-  width: .54em;
-  height: .54em;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #bb5aff, #4e6afa);
-  box-shadow: 0 0 0 .25em #8343fb18;
 }
 .akti-questions {
   width: min(100%, 23em);
@@ -180,7 +163,6 @@
   45%, 65% { opacity: 1; }
 }
 @media (max-width: 900px) and (orientation: portrait) {
-  .akti-menu small:not([hidden]) { justify-content: center; margin: .45em auto; }
   .akti-questions { margin: .45em auto; font-size: clamp(.8rem, 3.6vw, 1.05rem); }
 }
 @media (max-height: 660px) {

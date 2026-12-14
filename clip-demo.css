@@ -1,0 +1,91 @@
+#azze-clip [data-clip] .product-trace,
+#azze-clip [data-clip]::after { display: none; }
+.clip-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-clip="scan"] .clip-player,
+[data-clip="done"] .clip-link,
+[data-clip]:not([data-clip="scan"]) :is(.clip-scanner, .clip-scan-label) { display: none; }
+.clip-backdrop { filter: blur(15px); }
+.clip-beam, .clip-link, .clip-cursor, .clip-range {
+  filter: drop-shadow(0 0 9px #7824ec);
+}
+.clip-scan-label {
+  stroke: #36194c;
+  stroke-width: 5;
+  paint-order: stroke;
+  filter: drop-shadow(0 2px 7px #281034);
+}
+.clip-hotspot {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  width: 12%;
+  aspect-ratio: 1;
+  min-width: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.clip-hotspot::after {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: inherit;
+  opacity: 0;
+  box-shadow: 0 0 0 1.5px white, 0 0 10px 2px #ac68ffa3, inset 0 0 12px #fff9;
+}
+.clip-cut::after { rotate: 45deg; border-radius: 22%; }
+.clip-thumb {
+  width: 24%;
+  height: 21%;
+  border-radius: 4cqw;
+  rotate: -5deg;
+}
+.clip-thumb + .clip-thumb { rotate: -2deg; }
+.clip-thumb:last-child { rotate: 2deg; width: 20%; height: 18%; }
+.clip-thumb::after { inset: 1%; }
+.clip-outline { filter: drop-shadow(0 0 6px #80fbff) drop-shadow(0 0 14px #8040e5); }
+@media (hover: hover) {
+  .clip-hotspot:not(.clip-thumb):hover::after { opacity: 1; }
+  .clip-thumb:hover { background: radial-gradient(ellipse, #fff5, transparent 70%); }
+  [data-clip] .clip-play:hover::after { opacity: 0; }
+}
+.clip-controls {
+  margin-top: .65em;
+  font-size: clamp(.82rem, 1.13vw, 1.1rem);
+  gap: .55em;
+}
+.clip-controls:not([hidden]) { display: flex; }
+.clip-controls button {
+  padding: .45em .95em;
+  min-height: 2.65em;
+  min-width: 5.8em;
+  border-radius: 2em;
+  border: 1px solid #d9d4fa;
+  background: #ffffffb8;
+  box-shadow: 0 4px 12px #5821b010;
+  color: #5540bc;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+.clip-controls button:last-child { padding: 0; min-width: 2em; min-height: 2em; font-size: 1.32em; }
+.clip-controls button:hover { background: #f3f0ff; border-color: #9485e8; }
+.clip-controls button:focus-visible, .clip-hotspot:focus-visible { outline: 2px solid #4427c8; outline-offset: 3px; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .clip-controls { justify-content: center; margin: .45em auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clip-hotspot::after { transition: opacity .2s ease; }
+  .clip-player { animation: clip-in .32s ease-out; }
+}
+@keyframes clip-in { from { opacity: 0; } }

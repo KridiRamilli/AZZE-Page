@@ -76,10 +76,8 @@ function trainingOverlay(paths) {
 export function createModelDemo(visual, copy, paths, clearFeature) {
   const description = copy.textContent;
   const overlay = trainingOverlay(paths);
-  const hint = document.createElement('small');
-  hint.className = 'model-hint';
-  hint.textContent = 'Select inputs to simulate training';
-  copy.after(hint);
+  const progress = document.createElement('small');
+  progress.className = 'model-progress';
   const group = document.createElement('div');
   group.className = 'model-inputs';
   group.setAttribute('role', 'group');
@@ -118,7 +116,7 @@ export function createModelDemo(visual, copy, paths, clearFeature) {
     for (const button of buttons) button.setAttribute('aria-pressed', 'false');
     values.forEach((el, i) => el.textContent = defaults[i]);
     copy.textContent = description;
-    hint.textContent = 'Select inputs to simulate training';
+    progress.remove();
   }
 
   function run() {
@@ -129,6 +127,7 @@ export function createModelDemo(visual, copy, paths, clearFeature) {
     const [x, y] = outputs[destination];
     output.setAttribute('transform', `translate(${x} ${y})`);
     visual.dataset.training = 'running';
+    if (!progress.isConnected) copy.after(progress);
     const title = document.createElement('strong');
     const sources = selected.length > 3 ? selected.length + ' inputs' : selected.join(' + ');
     title.textContent = sources;
@@ -160,14 +159,14 @@ export function createModelDemo(visual, copy, paths, clearFeature) {
       output.style.opacity = clamp((p - .93) / .07);
       if (p < 1) {
         const status = phase + ' · ' + Math.floor(p * 100) + '%';
-        if (hint.textContent !== status) hint.textContent = status;
+        if (progress.textContent !== status) progress.textContent = status;
         if (p >= .76 && values[2].textContent === 'Pending') values[2].textContent = 'Checking…';
         frame = requestAnimationFrame(draw);
       } else {
         visual.dataset.training = 'complete';
         title.textContent = name;
         copy.replaceChildren(title, document.createElement('br'), example);
-        hint.textContent = phase + ' · ' + sources;
+        progress.textContent = phase + ' · ' + sources;
         values[2].textContent = 'Complete';
         values[3].textContent = type;
       }

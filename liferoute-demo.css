@@ -1,0 +1,235 @@
+.dispatch-controls {
+  margin-top: .65em;
+  min-height: 2.65em;
+  gap: .55em;
+  align-items: center;
+  color: #5540bc;
+  font-size: clamp(.82rem, 1.13vw, 1.1rem);
+  font-weight: 600;
+}
+.dispatch-controls:not([hidden]) { display: flex; }
+.dispatch-controls button, .dispatch-pick button {
+  cursor: pointer;
+  touch-action: manipulation;
+  font: inherit;
+  color: inherit;
+  border: none;
+}
+.dispatch-controls button {
+  min-height: 2.65em;
+  padding: .45em .85em;
+  background: #ffffffb8;
+  border: 1px solid #d9d4fa;
+  border-radius: 2em;
+  box-shadow: 0 4px 12px #5821b010;
+}
+.dispatch-controls button:hover { background: #f3f0ff; border-color: #9485e8; }
+.dispatch-controls button:nth-child(2) { min-width: 5.8em; }
+.dispatch-controls button:focus-visible, .dispatch-pick button:focus-visible {
+  outline: 2px solid #4427c8;
+  outline-offset: 3px;
+}
+.dispatch-pick button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 22%;
+  height: 22%;
+  padding: 0;
+  background: transparent;
+  border-radius: 20%;
+}
+.dispatch-pick svg {
+  position: absolute;
+  right: 3%;
+  top: 0;
+  translate: 0 -45%;
+  width: clamp(18px, 4.8cqw, 36px);
+  padding: 2%;
+  fill: #5432c6;
+  background: #fff;
+  border: 1px solid #e9defa;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #4423b060, 0 0 0 3px #ffffff5c;
+}
+.dispatch-pick button:is(:hover,:focus-visible) svg {
+  background: #5936d7;
+  fill: white;
+  scale: 1.14;
+}
+.dispatch-map {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  overflow: hidden;
+  background: url('./assets/products/liferoute-map.svg') center / cover;
+  border-radius: 5cqw;
+  box-shadow: 0 18px 36px -18px #5437b23d, 0 0 0 2px #fff;
+}
+.dispatch-vehicle { filter: drop-shadow(0 5px 6px #38267266); }
+.dispatch-signals, .dispatch-corridor { visibility: hidden; }
+:is([data-dispatch="routing"], [data-dispatch="moving"], [data-dispatch="arrived"]) :is(.dispatch-signals, .dispatch-corridor) {
+  visibility: visible;
+}
+.dispatch-signal { color: #ec4566; }
+.dispatch-signal :is(.dispatch-red, .dispatch-green) { fill: #514f6a; }
+.dispatch-signal:not(.is-green) .dispatch-red { fill: #ff4967; filter: drop-shadow(0 0 8px #ff3158); }
+.dispatch-signal.is-green { color: #00a97d; }
+.dispatch-signal.is-green .dispatch-green {
+  fill: #3bffb0;
+  filter: drop-shadow(0 0 9px #00ff9d);
+}
+.dispatch-signal.is-green rect { stroke: #78ffc9; }
+.dispatch-corridor { filter: drop-shadow(0 0 6px #00cb8c80); }
+#liferoute-ai .product-stage:has([data-dispatch="moving"], [data-dispatch="arrived"]) .product-features button:first-child {
+  background: linear-gradient(130deg, #fff, #caffeb);
+  border-color: #67d4b5;
+}
+#liferoute-ai .product-stage:has([data-dispatch="moving"], [data-dispatch="arrived"]) .product-features button:first-child :is(strong, svg) {
+  color: #00785e;
+}
+.dispatch-times text {
+  text-anchor: middle;
+  fill: white;
+  font-size: 36px;
+  font-weight: 600;
+}
+[data-dispatch]:not([data-dispatch="comparing"]) .dispatch-alternate { opacity: .35; }
+[data-dispatch="comparing"] .dispatch-track { opacity: 0; }
+[data-dispatch="comparing"] .dispatch-route { stroke: #776ab7; stroke-width: 12; }
+.dispatch-call {
+  position: absolute;
+  inset: 0;
+  display: none;
+  text-align: left;
+  padding: 4% 5%;
+  border-radius: 5cqw;
+  border: 1px solid white;
+  color: #241f4e;
+  background: linear-gradient(125deg, #f7efff, #fff 48%, #e4f3ff);
+  box-shadow: inset 0 0 0 1px #7165ce26, 0 18px 36px -18px #5437b23d;
+  font-size: clamp(13px, 3.8cqw, 28px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+[data-call] .dispatch-call { display: flex; flex-direction: column; justify-content: space-between; }
+.dispatch-caller { display: flex; align-items: center; gap: .55em; color: #5c42c2; font-size: .92em; }
+.dispatch-avatar {
+  position: relative;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px white, 0 2px 8px #7f60be42;
+}
+.dispatch-avatar img { position: absolute; width: 680%; height: auto; max-width: none; top: -35%; left: -133%; }
+.dispatch-waveform {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  margin-left: auto;
+  width: 20%;
+  height: 5cqw;
+}
+.dispatch-waveform i {
+  width: 4.2%;
+  border-radius: 1cqw;
+  background: linear-gradient(#9e51ed, #217ffb);
+}
+.dispatch-transcript b, .dispatch-reply b {
+  color: #514586;
+  font-size: .89em;
+  margin-right: .35em;
+}
+.dispatch-call mark {
+  border-radius: .23em;
+  color: #5130b4;
+  background: #e4d6ff;
+  font-weight: 600;
+}
+.dispatch-call mark + mark { color: #04528a; background: #c4edff; }
+.dispatch-prompt {
+  padding: .55em .73em;
+  background: linear-gradient(115deg, #ece3ff, #d9efff);
+  border-radius: .8em;
+  box-shadow: inset 0 0 0 1px #5c56de2b;
+  font-weight: 600;
+}
+.dispatch-prompt b { display: block; margin-bottom: .22em; font-size: .87em; color: #5432bc; }
+[data-dispatch="listening"] .dispatch-prompt,
+[data-dispatch]:not([data-dispatch="confirmed"]) .dispatch-reply { visibility: hidden; }
+[data-dispatch="confirmed"] .dispatch-reply span { color: #086960; font-weight: 600; }
+#liferoute-ai .product-features button:disabled {
+  color: #22183e;
+  cursor: default;
+  opacity: 1;
+  font-variant-numeric: tabular-nums;
+}
+#liferoute-ai .product-features button:disabled strong { color: #38259b; }
+@container (width < 43rem) {
+  /* Reserve two lines for the address so the map stays put during dispatch. */
+  #liferoute-ai .product-features button:disabled {
+    min-height: 4.45em;
+    padding-block: .4em;
+  }
+}
+@container (width < 19rem) {
+  .dispatch-call { font-size: clamp(11px, 4.65cqw, 13px); padding: 2.5% 3%; }
+  .dispatch-prompt { padding: .4em .55em; }
+}
+#liferoute-ai [data-dispatch] .product-trace,
+#liferoute-ai [data-dispatch]::before,
+#liferoute-ai [data-dispatch]::after { display: none; }
+[data-dispatch]:not([data-call]) .dispatch-map { visibility: visible; }
+[data-dispatch] .product-panel__art { opacity: 0; }
+[data-paused] * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .dispatch-signal.is-green rect { animation: traffic-clear .72s ease-out; }
+  .dispatch-corridor { transition: stroke-dashoffset .3s ease-out; }
+  [data-paused] .dispatch-corridor { transition: none; }
+  .dispatch-pick svg { transition: scale .18s, background .18s, fill .18s; }
+  .dispatch-waveform i { animation: dispatch-sound .37s ease-in-out infinite alternate; }
+  [data-call] .dispatch-call, [data-call]:not([data-dispatch="listening"]) .dispatch-prompt,
+  [data-dispatch="confirmed"] .dispatch-reply, [data-dispatch]:not([data-call]) .dispatch-map {
+    animation: dispatch-reveal .42s ease-out both;
+  }
+  .dispatch-call mark { animation: dispatch-extract .5s ease-out .5s both; }
+  .dispatch-call mark + mark { animation-delay: 1.25s; }
+  .dispatch-alternate, .dispatch-route { transition: opacity .4s, stroke .4s, stroke-width .4s; }
+  [data-dispatch="moving"] .dispatch-lights { animation: dispatch-lights .7s ease-in-out infinite alternate; }
+  [data-dispatch="arrived"] .dispatch-vehicle circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dispatch-signal 1.1s ease-out 2;
+  }
+}
+@keyframes traffic-clear {
+  from { filter: drop-shadow(0 0 24px #00ed99); }
+  to { filter: drop-shadow(0 0 0 transparent); }
+}
+@keyframes dispatch-extract { from { background: transparent; color: inherit; } }
+@keyframes dispatch-sound { to { transform: scaleY(.24); } }
+@keyframes dispatch-signal {
+  from { opacity: 1; scale: .95; }
+  to { opacity: 0; scale: 1.72; }
+}
+@keyframes dispatch-reveal {
+  from { opacity: 0; transform: translateY(3%) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dispatch-lights {
+  from { filter: drop-shadow(0 -4px 6px #28bcff); }
+  to { filter: drop-shadow(0 4px 6px #ff2869); }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .dispatch-controls { justify-content: center; margin: .45em auto; }
+}
+@media (orientation: landscape) and (max-height: 575px) {
+  .dispatch-controls { font-size: .77rem; }
+  #liferoute-ai .product-visual[data-call] { width: min(95%, calc(42svh * var(--art-ratio))); }
+}
+@media (max-width: 350px), (orientation: landscape) and (max-height: 575px) {
+  .dispatch-controls button { padding-inline: .45em; }
+}

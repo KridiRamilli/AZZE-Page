@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 564">
+  <defs>
+    <linearGradient id="ground" x2="1" y2=".6">
+      <stop stop-color="#fbeaff"/><stop offset=".55" stop-color="#e7e5ff"/><stop offset="1" stop-color="#d9eeff"/>
+    </linearGradient>
+    <linearGradient id="water" x2=".7" y2="1">
+      <stop stop-color="#a6efff"/><stop offset="1" stop-color="#75c5ff"/>
+    </linearGradient>
+    <linearGradient id="roof" x2=".5" y2="1">
+      <stop stop-color="#fcf9ff"/><stop offset="1" stop-color="#dad7ff"/>
+    </linearGradient>
+    <linearGradient id="park" x2="1" y2=".65">
+      <stop stop-color="#c3fae9"/><stop offset="1" stop-color="#b4dfe9"/>
+    </linearGradient>
+    <path id="river" d="M445-32C446 91 577 122 502 297S560 479 541 603"/>
+    <path id="streets" d="M138 0V564M322 0V564M664 0V564M866 0V564M0 107H1000M0 270H1000M0 448H389M618 448H1000"/>
+    <path id="bridges" d="M441 107H574M452 270H574"/>
+    <g id="block" stroke-linejoin="round">
+      <path d="M0 0H113V39H42V78H0Z" fill="#aa9eee" opacity=".4" stroke="#aa9eee" stroke-width="11" transform="translate(4 11)"/>
+      <path d="M0 0H113V39H42V78H0Z" stroke="#fff" stroke-width="5" fill="url(#roof)"/>
+      <path d="M65 57H113V78H65Z" fill="#b9b4ed" stroke="#b9b4ed" stroke-width="4" transform="translate(1 8)"/>
+      <path d="M65 57H113V78H65Z" fill="url(#roof)" stroke="#fff" stroke-width="4"/>
+    </g>
+    <g id="tree">
+      <ellipse cx="4" cy="8" rx="15" ry="12" fill="#68a6bf" opacity=".24"/>
+      <circle r="14" fill="#72c3ba"/><circle cy="-4" r="13" fill="#93dfcd"/>
+      <circle cx="-4" cy="-8" r="6" fill="#bef5e0"/>
+    </g>
+    <g id="garden">
+      <rect width="145" height="113" rx="17" fill="url(#park)"/>
+      <path d="M-2 81Q42 86 64 49T146 26" fill="none" stroke="#f8ffff" stroke-width="9"/>
+      <use href="#tree" x="28" y="33"/><use href="#tree" x="44" y="49"/>
+      <use href="#tree" x="118" y="68"/><use href="#tree" x="93" y="80"/>
+    </g>
+  </defs>
+  <path fill="url(#ground)" d="M0 0H1000V564H0Z"/>
+  <g fill="none">
+    <path d="M0 36H416M589 38H1000M0 350H431M610 362H1000M0 531H428M603 525H1000M51 0V564M226 0V108M764 0V108M951 0V564M392 0V564M601 0V564" stroke="#ffffffad" stroke-width="13"/>
+    <use href="#river" stroke="#fff" stroke-width="96"/>
+    <use href="#river" stroke="url(#water)" stroke-width="83"/>
+    <use href="#river" stroke="#ffffff77" stroke-width="4" stroke-dasharray="52 96" transform="translate(-19)"/>
+    <use href="#bridges" stroke="#97aee4" stroke-width="60"/>
+    <use href="#streets" stroke="#c5c0f1" stroke-width="46" opacity=".65"/>
+    <use href="#streets" stroke="#fff" stroke-width="39"/>
+    <use href="#bridges" stroke="#fdfdff" stroke-width="48"/>
+    <use href="#streets" stroke="#c8c7ec" stroke-width="2.5" stroke-dasharray="16 11"/>
+  </g>
+  <use href="#block" x="-19" y="150"/>
+  <use href="#block" x="173" y="148"/>
+  <use href="#block" x="170" y="491"/>
+  <use href="#block" x="709" y="317"/>
+  <use href="#block" x="913" y="152"/>
+  <use href="#block" x="909" y="488"/>
+  <use href="#block" x="706" y="488"/>
+  <use href="#block" transform="translate(359 308) scale(.65 1.17)"/>
+  <use href="#block" transform="translate(354 144) scale(.83 1.11)"/>
+  <use href="#block" transform="translate(573 162) scale(.52 .85)"/>
+  <use href="#block" transform="translate(565 314) scale(.55 1.2)"/>
+  <use href="#block" transform="translate(172 -23) scale(1 .96)"/>
+  <use href="#block" transform="translate(-17 -13) scale(1 .94)"/>
+  <use href="#garden" x="693" y="133"/>
+  <use href="#garden" x="157" y="302"/>
+  <use href="#garden" x="892" y="300"/>
+  <use href="#garden" x="-35" y="294"/>
+  <use href="#tree" x="364" y="68"/><use href="#tree" x="388" y="49"/>
+  <use href="#tree" x="603" y="53"/><use href="#tree" x="629" y="64"/>
+  <use href="#tree" x="361" y="501"/><use href="#tree" x="387" y="519"/>
+  <use href="#tree" x="611" y="488"/><use href="#tree" x="629" y="507"/>
+  <use href="#tree" x="71" y="499"/><use href="#tree" x="94" y="523"/>
+</svg>

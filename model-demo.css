@@ -1,5 +1,5 @@
 #training-lab .product-copy { position: relative; }
-.model-hint {
+.model-progress {
   display: flex;
   align-items: center;
   gap: .5em;
@@ -8,7 +8,7 @@
   font-weight: 600;
   margin-top: .85em;
 }
-.model-hint::before {
+.model-progress::before {
   content: '';
   width: .54em;
   height: .54em;
@@ -76,5 +76,5 @@
   .model-inputs button { transition: box-shadow .16s ease; }
 }
 @media (max-width: 900px) and (orientation: portrait) {
-  .model-hint { justify-content: center; margin: .45em auto; }
+  .model-progress { justify-content: center; margin: .45em auto; }
 }

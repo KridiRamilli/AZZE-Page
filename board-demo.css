@@ -1,0 +1,80 @@
+.board-start {
+  position: absolute;
+  translate: -50% -50%;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 22%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.board-chip { left: 52.4%; top: 49.1%; width: 7%; height: 10%; }
+.board-triangle { left: 40.4%; top: 41.5%; width: 13%; height: 23%; }
+.board-cube { left: 67.5%; top: 43.7%; width: 15%; height: 24%; }
+.board-pen { left: 77.7%; top: 52.1%; width: 17%; height: 8%; rotate: -25deg; border-radius: 2em; }
+.board-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 9px 2px #89faffaa, inset 0 0 5px #fff9;
+}
+@media (hover: hover) {
+  .board-start:hover { background: radial-gradient(ellipse, #d6faff66, transparent 72%); }
+}
+.board-start:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.product-visual[data-lesson] :is(.board-start, .board-prism, .product-trace) { display: none; }
+.board-lesson {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.board-controls {
+  margin-top: .65em;
+  font-size: clamp(.82rem, 1.13vw, 1.1rem);
+}
+.board-controls:not([hidden]), .board-controls [role="group"]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+}
+.board-controls button {
+  border-radius: 2em;
+  border: 1px solid #d9d4fa;
+  background: #ffffffcb;
+  box-shadow: 0 4px 12px #5821b010;
+  padding: .45em .9em;
+  min-height: 2.8em;
+  min-width: 2.8em;
+  color: #5540bc;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.board-controls button[aria-label] {
+  min-width: 2.12em;
+  min-height: 2.12em;
+  font-size: 1.32em;
+  padding: 0;
+}
+.board-controls button:enabled:hover { background: #f3f0ff; border-color: #9485e8; }
+.board-controls button:focus-visible { outline: 2px solid #4427c8; outline-offset: 2px; }
+.board-controls button:disabled { color: #9a3759; border-color: #f0bbcf; background: #ffedf4; cursor: default; text-decoration: line-through; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .board-controls { justify-content: center; margin: .45em auto; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-playing:not([data-step]) .board-chip::after { animation: board-beacon 2.8s ease-out infinite; }
+  .board-lesson { animation: board-open .32s ease-out; }
+}
+@keyframes board-open { from { opacity: 0; } }
+@keyframes board-beacon {
+  0%, 100% { opacity: 0; }
+  25% { opacity: 1; }
+  78% { opacity: 0; scale: 1.45; }
+}
